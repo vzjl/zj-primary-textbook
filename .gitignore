@@ -1,0 +1,38 @@
+# Dependencies & build caches
+node_modules/
+.npm-cache/
+/dist/
+test-results/
+*.log
+__pycache__/
+*.pyc
+
+# Private student records & internal research notes (never publish!)
+docs/
+knowledge/
+Gemini4neon-拾阶数学交接.md
+
+# Large release binaries & Android SDK / signing secrets (never publish keystore!)
+delivery/
+android-sdk/
+android-app/build/
+android-app/assets/
+android-app/*.keystore
+android-app/*.jks
+*.apk
+*.zip
+
+# Keep only the 5 open-source reused models + licenses inside research/reuse/
+research/*
+!research/reuse/
+
+/.local/
+/web/
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env*
+/output/
+/my-materials/

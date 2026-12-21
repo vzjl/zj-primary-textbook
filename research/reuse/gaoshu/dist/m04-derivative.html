@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导数与切线逼近 · 不变量动态模型实验室</title>
+<style>
+/* invariant-lab · base.css — 共用设计系统
+   构建期内联进每个页面，dist 里仍是零外部请求的单文件。
+   改这里 = 改全部 25 个页面的底色、导航、按钮、卡片。 */
+
+:root{
+  /* 底色与文字 */
+  --bg:#F4F5FA;
+  --card:#fff;
+  --ink:#151826;
+  --ink-2:#333A4F;
+  --muted:#5C6478;
+  --faint:#8C93A6;
+  --line:#E5E7F0;
+  --line-soft:#EFF1F7;
+
+  /* 主色：靛蓝。教育行业要“可信”，高中生要“不土” */
+  --brand:#4B54E8;
+  --brand-2:#7A5CF0;
+  --brand-deep:#363CC0;
+  --brand-soft:#EEF0FE;
+  --brand-line:#D8DBFB;
+
+  /* 语义色：对 / 错 / 提示 / 信息 */
+  --teal:#0E9384;
+  --teal-soft:#E3F6F3;
+  --teal-line:#B7E4DD;
+  --amber:#B8730A;
+  --amber-soft:#FFF3E0;
+  --amber-line:#F3D8A6;
+  --red:#D93B4A;
+  --red-soft:#FDECEE;
+  --red-line:#F5C7CD;
+  --blue:#2C6BE0;
+  --blue-soft:#EAF1FE;
+  --blue-line:#C9DCFB;
+  --purple:#7A4FE0;
+
+  /* 兼容旧页面里沿用的变量名，改色只改上面一处 */
+  --teal-bg:var(--teal-soft);
+  --amber-bg:var(--amber-soft);
+  --red-bg:var(--red-soft);
+  --blue-bg:var(--blue-soft);
+
+  --sh-1:0 1px 2px rgba(21,24,38,.05);
+  --sh-2:0 1px 2px rgba(21,24,38,.04),0 8px 20px -10px rgba(21,24,38,.16);
+  --sh-3:0 2px 4px rgba(21,24,38,.04),0 18px 36px -20px rgba(21,24,38,.26);
+
+  --r:16px;
+  --r-sm:10px;
+  --r-xs:8px;
+
+  --font:"Inter","Segoe UI",system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);font:15px/1.65 var(--font);
+  background:
+    radial-gradient(920px 420px at 16% -8%,rgba(75,84,232,.13),transparent 72%),
+    radial-gradient(780px 420px at 88% -12%,rgba(122,92,240,.11),transparent 72%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+::selection{background:rgba(75,84,232,.18)}
+a{color:inherit}
+:where(a,button,input,select,textarea,summary):focus-visible{
+  outline:2px solid rgba(75,84,232,.55);outline-offset:2px
+}
+button{font-family:inherit}
+
+/* —————————————— 顶部导航 —————————————— */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid rgba(21,24,38,.07);
+}
+.nav-in{max-width:1080px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);flex:none;white-space:nowrap}
+.brand .mark{
+  position:relative;top:auto;bottom:auto;
+  width:30px;height:30px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,var(--brand-2),var(--brand));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;line-height:1;
+  box-shadow:0 6px 14px -8px rgba(75,84,232,.95);
+}
+.brand .bn{font-size:15px;font-weight:650;letter-spacing:.01em;line-height:1.15;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.brand .bn i{font-style:normal;font-size:11.5px;font-weight:400;color:var(--faint);letter-spacing:0}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:2px}
+.nav-links a{
+  font-size:13.5px;color:var(--muted);text-decoration:none;padding:7px 11px;border-radius:9px;
+  white-space:nowrap;transition:background .15s,color .15s;
+}
+.nav-links a:hover{background:var(--brand-soft);color:var(--brand-deep)}
+.nav-links a.on{background:var(--brand-soft);color:var(--brand-deep);font-weight:600}
+@media(max-width:760px){
+  .nav-in{height:56px;padding:0 14px;gap:8px}
+  .brand .bn i{display:none}
+  .brand .mark{width:28px;height:28px;border-radius:8px;font-size:15px}
+  /* 品牌本身就是回首页，手机上省掉「模型」这一项，五个标签才不挤成一团 */
+  .nav-links a:first-child{display:none}
+  .nav-links{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{padding:6px 8px;font-size:13px}
+}
+
+/* —————————————— 通用元件 —————————————— */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1)}
+.btn{
+  appearance:none;font:inherit;font-size:13px;font-weight:500;line-height:1.2;
+  padding:8px 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff;
+  color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;white-space:nowrap;transition:border-color .15s,color .15s,background .15s,transform .06s;
+}
+.btn:hover{border-color:var(--brand-line);color:var(--brand-deep);background:#FCFCFF}
+.btn:active{transform:translateY(1px)}
+.btn-primary{
+  border-color:transparent;color:#fff;
+  background:linear-gradient(135deg,#5A62F2,var(--brand));
+  box-shadow:0 8px 18px -10px rgba(75,84,232,.95);
+}
+.btn-primary:hover{color:#fff;background:linear-gradient(135deg,#4E56EC,#3F47DA)}
+.btn-soft{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-deep)}
+.btn-soft:hover{background:#E6E9FE}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn[disabled],.btn:disabled{opacity:.45;cursor:default;transform:none}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.5;
+  padding:2px 8px;border-radius:99px;background:var(--brand-soft);color:var(--brand-deep);
+  white-space:nowrap;
+}
+.pill.gray{background:#F2F3F8;color:var(--muted)}
+.field{
+  font:inherit;font-size:13px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:#fff;color:var(--ink);min-width:0;
+}
+.field::placeholder{color:var(--faint)}
+.field:focus{border-color:var(--brand-line);outline:0;box-shadow:0 0 0 3px rgba(75,84,232,.12)}
+.eyebrow{
+  font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--faint);
+  display:flex;align-items:center;gap:7px;margin:0 0 12px;
+}
+.eyebrow::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--brand)}
+.foot{
+  margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--faint);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;
+}
+.foot .dot{width:3px;height:3px;border-radius:50%;background:#CBD0DE}
+
+/* —————————————— 打印 —————————————— */
+@media print{
+  body{background:#fff}
+  .nav,.foot{display:none}
+  .card{box-shadow:none}
+}
+
+.wrap{max-width:1080px;margin:0 auto;padding:26px 20px 40px}
+
+/* —— 页头 —— */
+.phead{margin:0 0 18px}
+.phead h1{font-size:clamp(22px,2.5vw,27px);font-weight:750;letter-spacing:-.022em;
+  line-height:1.32;margin:0;display:inline;vertical-align:middle}
+.phead .tag{display:inline-flex;vertical-align:middle;margin-left:10px;
+  font:650 11px/1 var(--mono);letter-spacing:.03em;color:var(--brand-deep);
+  background:var(--brand-soft);border:1px solid var(--brand-line);padding:5px 8px;border-radius:7px}
+.claim{font-size:14.5px;color:var(--muted);margin:9px 0 0;line-height:1.78;max-width:840px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.46fr) minmax(312px,.54fr);gap:16px;align-items:start}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+.left{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* —— 画布 —— */
+.stage-card{padding:10px;border-radius:18px}
+.stage{position:relative;height:424px;border-radius:12px;overflow:hidden;background:#fff}
+@media(max-width:920px){.stage{height:340px}}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.act{cursor:grabbing}
+.hint{position:absolute;left:11px;bottom:11px;max-width:calc(100% - 22px);
+  font-size:11.5px;line-height:1.5;color:var(--faint);
+  background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:99px;
+  padding:4px 11px;pointer-events:none;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.tools{display:flex;gap:7px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.tools button{appearance:none;font:inherit;font-size:12px;padding:6px 11px;border-radius:8px;
+  border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;transition:.15s}
+.tools button:hover{border-color:var(--brand-line);color:var(--brand-deep);background:#FCFCFF}
+.tools input{flex:1;min-width:180px;font-family:var(--mono);font-size:11px;padding:6px 9px;
+  border:1px solid var(--line);border-radius:8px;background:#FBFBFE;color:var(--muted)}
+
+/* —— 解题路径 —— */
+.walk{padding:15px 17px 16px}
+.walk-h{display:flex;align-items:baseline;gap:9px;margin-bottom:12px;flex-wrap:wrap}
+.walk-h b{font-size:13px;font-weight:700;letter-spacing:-.005em}
+.walk-h span{font-size:11.5px;color:var(--faint)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:12.5px;padding:5px 12px 5px 6px;border:1px solid var(--line);
+  background:#fff;color:var(--ink-2);border-radius:99px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.chips button:hover{border-color:var(--brand-line)}
+.chips button i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#F1F2F8;
+  color:var(--faint);font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.chips button.on{border-color:var(--brand-line);background:var(--brand-soft);color:var(--brand-deep);font-weight:600}
+.chips button.on i{background:var(--brand);color:#fff}
+.walk-body{margin-top:12px;font-size:13px;line-height:1.85;color:var(--muted);min-height:64px}
+.walk-body .ph{font-size:12.5px;color:var(--faint)}
+.walk-body .step-t{font-size:11px;font-weight:650;letter-spacing:.08em;color:var(--brand);margin-bottom:3px}
+.walk-body b{color:var(--ink);font-weight:600}
+.walk-body em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--amber);font-weight:650;
+  background:var(--amber-soft);border-radius:4px;padding:0 4px}
+
+/* —— 控制面板 —— */
+.panel{padding:15px 16px 16px}
+.modes{display:flex;gap:3px;background:#F2F3F9;border-radius:11px;padding:3px;margin-bottom:16px}
+.modes button{flex:1;font:inherit;font-size:12.5px;padding:7px 0;border:0;background:transparent;
+  color:var(--muted);border-radius:9px;cursor:pointer;transition:.15s}
+.modes button:hover{color:var(--ink)}
+.modes button.on{background:#fff;color:var(--ink);font-weight:650;box-shadow:var(--sh-1)}
+
+.ctl{margin-bottom:13px}
+.ctl:last-child{margin-bottom:2px}
+.ctl label{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.ctl label b{font:650 11.5px/1 var(--mono);color:var(--brand-deep);background:var(--brand-soft);
+  border-radius:6px;padding:4px 7px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;accent-color:var(--brand);height:18px;cursor:pointer;display:block}
+
+.sec{border-top:1px solid var(--line);margin:15px 0 0;padding-top:14px}
+.sec h2{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--faint);margin:0 0 11px}
+.mrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.mrow .ml{width:56px;color:var(--muted);flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow b{width:50px;text-align:right;font-weight:650;font-size:12.5px;font-variant-numeric:tabular-nums;flex:none}
+.tw{position:relative;flex:1;min-width:0}
+.track{height:8px;background:#F1F2F8;border-radius:99px;overflow:hidden}
+.track.stack{display:flex;overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .08s linear}
+.seg{height:100%;transition:width .08s linear}
+.seg:first-child{border-radius:99px 0 0 99px}
+.seg:last-child{border-radius:0 99px 99px 0}
+.wmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--amber);border-radius:1px}
+.mrow.sum .ml{color:var(--ink);font-weight:600}
+.mrow.sum b{color:var(--ink)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;padding:5px 0;
+  border-bottom:1px dashed var(--line-soft)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:650;font-variant-numeric:tabular-nums}
+
+.verdict{background:var(--teal-soft);border:1px solid var(--teal-line);border-radius:11px;
+  padding:10px 12px;font-size:12.5px;line-height:1.72;color:#0A5A50;margin-top:12px}
+.verdict.warn{background:var(--red-soft);border-color:var(--red-line);color:#8A1F2A}
+.verdict.mid{background:var(--amber-soft);border-color:var(--amber-line);color:#6E4405}
+.verdict strong{font-weight:650}
+.btnrow{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btnrow button{font:inherit;font-size:11.5px;padding:5px 10px;border:1px solid var(--line);background:#fff;
+  color:var(--muted);border-radius:99px;cursor:pointer;transition:.15s}
+.btnrow button:hover{border-color:var(--brand-line);color:var(--brand-deep);background:var(--brand-soft)}
+
+.quiz{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+.quiz p.q{font-size:13px;line-height:1.72;margin:0 0 10px;color:var(--ink)}
+.quiz button{display:block;width:100%;text-align:left;font:inherit;font-size:12.5px;line-height:1.6;
+  padding:8px 11px;margin-bottom:6px;border:1px solid var(--line);background:#fff;border-radius:9px;
+  cursor:pointer;color:var(--ink-2);transition:.15s}
+.quiz button:hover{border-color:var(--brand-line);background:#FCFCFF}
+.quiz button.ok{background:var(--teal-soft);border-color:var(--teal-line);color:#0A5A50}
+.quiz button.no{background:var(--red-soft);border-color:var(--red-line);color:#8A1F2A}
+.quiz .fb{font-size:12px;line-height:1.75;color:var(--muted);margin:9px 0 0}
+
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:15px}
+.layer{border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:10.5px;line-height:1.5;
+  color:var(--faint);background:#FCFCFE}
+.layer b{display:block;font-size:11px;color:var(--ink-2);font-weight:650;margin-bottom:2px}
+
+body.embed .nav{display:none}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .phead,body.embed footer,body.embed .panel,
+body.embed .walk,body.embed .tools{display:none}
+body.embed .grid{grid-template-columns:1fr;gap:0}
+body.embed .card{border:0;border-radius:0;box-shadow:none}
+body.embed .stage-card{padding:0}
+body.embed .stage{height:100vh;border-radius:0}
+</style>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><span class="mark">不</span><span class="bn">不变量<i>动态模型实验室</i></span></a>
+  <nav class="nav-links"><a href="index.html" class="on">模型</a><a href="graph.html">图谱</a><a href="bank.html">题库</a><a href="practice.html">练习</a><a href="textbook.html">教材</a></nav>
+</div></header>
+<div class="wrap">
+  <div class="phead">
+    <h1 id="h-title"></h1><span class="tag" id="h-tag"></span>
+    <p class="claim" id="h-claim"></p>
+  </div>
+
+  <div class="grid">
+    <div class="left">
+      <div class="card stage-card">
+        <div class="stage">
+          <canvas id="stage" data-invariant="1" aria-label="动态模型交互区"></canvas>
+          <div class="hint" id="hint"></div>
+        </div>
+        <div class="tools">
+          <button id="btn-share">复制状态链接</button>
+          <button id="btn-png">导出 PNG</button>
+          <input id="share-out" readonly hidden aria-label="状态链接">
+        </div>
+      </div>
+
+      <div class="card walk">
+        <div class="walk-h">
+          <b>解题路径</b>
+          <span>点一步，看这一步该做什么</span>
+        </div>
+        <div class="chips" id="steps"></div>
+        <div class="walk-body" id="walk"><span class="ph">从上到下点一遍：设 → 代 → 算 → 收。</span></div>
+      </div>
+    </div>
+
+    <div class="card panel">
+      <div class="modes">
+        <button id="m-explore" class="on">探索</button>
+        <button id="m-guess">猜想</button>
+      </div>
+      <div id="controls"></div>
+      <div class="sec">
+        <h2 id="meter-title">守恒条</h2>
+        <div id="meter"></div>
+        <div class="verdict" id="verdict">—</div>
+        <div class="btnrow" id="presets"></div>
+      </div>
+      <div class="quiz" id="quiz" hidden>
+        <p class="q" id="q-text"></p>
+        <div id="q-opts"></div>
+        <p class="fb" id="q-fb"></p>
+      </div>
+      <div class="layers">
+        <div class="layer"><b>L1 拖一拖</b>看见它在动</div>
+        <div class="layer"><b>L2 为什么</b>找到不变量</div>
+        <div class="layer"><b>L3 换个数</b>还成立吗</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Apache-2.0</span><span class="dot"></span>
+    <span>单文件 · 零依赖 · 无任何外部请求</span><span class="dot"></span>
+    <span>模型命名与题面为自创，未使用任何机构术语</span>
+  </footer>
+</div>
+<script>/* invariant-lab · stage.js — 画布舞台：DPR、世界坐标、基础图元 */
+(function (global) {
+  'use strict';
+
+  function Stage(canvas, view) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.view = view || { xr: 6.4, yr: 4.4 };
+    this.W = 0; this.H = 0; this.s = 1; this.ox = 0; this.oy = 0;
+    // 每次 clear 后清空；label() 会往里登记文字包围盒，供布局自检与导出定位使用
+    this.labels = [];
+  }
+
+  // fit() 的默认行为是「按容器尺寸自适应」；
+  // 导出或校验时传入 {w,h,dpr} 可以强制指定，脱离真实 DOM。
+  Stage.prototype.fit = function (o) {
+    o = o || {};
+    var W = o.w || this.cv.clientWidth || 600;
+    var H = o.h || this.cv.clientHeight || 380;
+    var dpr = o.dpr || global.devicePixelRatio || 1;
+    var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (this.cv.width !== pw || this.cv.height !== ph) {
+      this.cv.width = pw; this.cv.height = ph;
+    }
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.W = W; this.H = H;
+    this.s = Math.min(W / (2 * this.view.xr), H / (2 * this.view.yr));
+    this.ox = W / 2 - (this.view.cx || 0) * this.s;
+    this.oy = H / 2 + (this.view.cy || 0) * this.s;
+    return this;
+  };
+
+  Stage.prototype.px = function (x) { return this.ox + x * this.s; };
+  Stage.prototype.py = function (y) { return this.oy - y * this.s; };
+
+  Stage.prototype.toWorld = function (cx, cy) {
+    var r = this.cv.getBoundingClientRect();
+    return {
+      x: (cx - r.left - this.ox) / this.s,
+      y: (this.oy - (cy - r.top)) / this.s
+    };
+  };
+
+  Stage.prototype.clear = function () {
+    this.ctx.clearRect(0, 0, this.W, this.H);
+    this.labels.length = 0;
+    return this;
+  };
+
+  Stage.prototype.grid = function (step) {
+    var c = this.ctx, i;
+    step = step || 1;
+    c.lineWidth = 1;
+    c.strokeStyle = '#E9ECF6';
+    for (i = -20; i <= 20; i++) {
+      var gx = i * step;
+      if (Math.abs(gx) > this.view.xr + step) continue;
+      c.beginPath(); c.moveTo(this.px(gx), 0); c.lineTo(this.px(gx), this.H); c.stroke();
+    }
+    for (i = -20; i <= 20; i++) {
+      var gy = i * step;
+      if (Math.abs(gy) > this.view.yr + step) continue;
+      c.beginPath(); c.moveTo(0, this.py(gy)); c.lineTo(this.W, this.py(gy)); c.stroke();
+    }
+    return this;
+  };
+
+  Stage.prototype.axes = function () {
+    var c = this.ctx;
+    c.strokeStyle = '#DADDEB'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(0, this.py(0)); c.lineTo(this.W, this.py(0)); c.stroke();
+    c.beginPath(); c.moveTo(this.px(0), 0); c.lineTo(this.px(0), this.H); c.stroke();
+    return this;
+  };
+
+  Stage.prototype.style = function (c, s) {
+    s = s || {};
+    c.strokeStyle = s.stroke || '#151826';
+    c.lineWidth = s.width == null ? 1.5 : s.width;
+    c.setLineDash(s.dash || []);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+  };
+
+  Stage.prototype.path = function (pts, style) {
+    if (!pts.length) return this;
+    var c = this.ctx, i;
+    this.style(c, style);
+    c.beginPath();
+    c.moveTo(this.px(pts[0].x), this.py(pts[0].y));
+    for (i = 1; i < pts.length; i++) c.lineTo(this.px(pts[i].x), this.py(pts[i].y));
+    c.stroke();
+    c.setLineDash([]);
+    return this;
+  };
+
+  Stage.prototype.fn = function (f, x0, x1, style, n) {
+    n = n || 320;
+    var pts = [], i, y;
+    for (i = 0; i <= n; i++) {
+      var x = x0 + (x1 - x0) * i / n;
+      y = f(x);
+      if (!isFinite(y) || Math.abs(y) > 1e4) y = null;
+      pts.push({ x: x, y: y });
+    }
+    var c = this.ctx;
+    this.style(c, style);
+    c.beginPath();
+    var started = false;
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i].y === null) { started = false; continue; }
+      var X = this.px(pts[i].x), Y = this.py(pts[i].y);
+      if (!started) { c.moveTo(X, Y); started = true; } else c.lineTo(X, Y);
+    }
+    c.stroke();
+    c.setLineDash([]);
+    return this;
+  };
+
+  Stage.prototype.seg = function (p, q, style) {
+    var c = this.ctx;
+    this.style(c, style);
+    c.beginPath();
+    c.moveTo(this.px(p.x), this.py(p.y));
+    c.lineTo(this.px(q.x), this.py(q.y));
+    c.stroke();
+    c.setLineDash([]);
+    return this;
+  };
+
+  Stage.prototype.poly = function (pts, style) {
+    if (pts.length < 3) return this;
+    var c = this.ctx, i;
+    style = style || {};
+    c.beginPath();
+    c.moveTo(this.px(pts[0].x), this.py(pts[0].y));
+    for (i = 1; i < pts.length; i++) c.lineTo(this.px(pts[i].x), this.py(pts[i].y));
+    c.closePath();
+    if (style.fill) { c.fillStyle = style.fill; c.fill(); }
+    if (style.stroke) {
+      this.style(c, style);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    return this;
+  };
+
+  Stage.prototype.dot = function (p, r, color, ring) {
+    var c = this.ctx;
+    c.beginPath();
+    c.arc(this.px(p.x), this.py(p.y), r || 5, 0, Math.PI * 2);
+    c.fillStyle = color || '#2C6BE0';
+    c.fill();
+    if (ring !== false) {
+      c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+    }
+    return this;
+  };
+
+  function boxOverlap(a, b) {
+    var ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+    var oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+    if (ox <= 0 || oy <= 0) return 0;
+    var am = (a.x1 - a.x0) * (a.y1 - a.y0);
+    var bm = (b.x1 - b.x0) * (b.y1 - b.y0);
+    return (ox * oy) / Math.max(1e-6, Math.min(am, bm));
+  }
+
+  // 屏幕坐标版：3D、投影类模型直接按像素定位文字，也必须登记包围盒。
+  // 带一步「让位」：优先选不出画布、不压住已有标签的位置，最多平移 19px。
+  Stage.prototype.text = function (X, Y, txt, opts) {
+    opts = opts || {};
+    var c = this.ctx;
+    // 窄画布（手机 320–380px）上字号自动降一档：
+    // 图变窄了字还是原来那么大，标签就必然挤在一起。
+    // 避让只能在 9 个候选位置里挪 ≤19px，窄屏下挪哪都是压盖，得先把字缩小才有腾挪空间。
+    var size = Math.max(10, Math.round((opts.size || 13) * (this.W < 480 ? 0.86 : 1)));
+    var align = opts.align || 'left';
+    var pad = opts.bg ? 4 : 0;
+    var self = this;
+    c.font = size + 'px system-ui,-apple-system,"Microsoft YaHei",sans-serif';
+    var w = c.measureText(txt).width;
+
+    // clamp：几何跑到画布外时，附注文字仍要留在画布里。
+    // 只夹第一候选，后面 9 个避让候选照常参与打分（出界会被扣 60 分）。
+    if (opts.clamp) {
+      var lx0 = align === 'right' ? X - w : (align === 'center' ? X - w / 2 : X);
+      var hh = size * 0.62 + pad * 0.5;
+      if (lx0 - pad < 2) X += 2 - (lx0 - pad);
+      else if (lx0 + w + pad > this.W - 2) X -= (lx0 + w + pad) - (this.W - 2);
+      if (Y - hh < 2) Y = 2 + hh;
+      else if (Y + hh > this.H - 2) Y = this.H - 2 - hh;
+    }
+
+    function makeBox(cx, cy) {
+      var lx = align === 'right' ? cx - w : (align === 'center' ? cx - w / 2 : cx);
+      return {
+        t: String(txt), cx: cx, cy: cy,
+        x0: lx - pad, x1: lx + w + pad,
+        y0: cy - size * 0.62 - pad * 0.5, y1: cy + size * 0.62 + pad * 0.5
+      };
+    }
+
+    var CAND = [[0, 0], [0, -10], [0, 10], [-10, 0], [10, 0], [0, -19], [0, 19], [-18, 0], [18, 0],
+      [0, -27], [0, 27], [-26, 0], [26, 0]];
+    var best = null, bestScore = 1e9, i, j;
+    for (i = 0; i < CAND.length; i++) {
+      var b = makeBox(X + CAND[i][0], Y + CAND[i][1]);
+      var score = (b.x0 < 1 || b.y0 < 1 || b.x1 > self.W - 1 || b.y1 > self.H - 1) ? 60 : 0;
+      for (j = 0; j < self.labels.length; j++) {
+        if (boxOverlap(b, self.labels[j]) > 0.12) score += 10;
+      }
+      if (score < bestScore) { bestScore = score; best = b; if (!score) break; }
+    }
+
+    this.labels.push(best);
+    c.fillStyle = opts.color || '#5C6478';
+    c.textAlign = align;
+    c.textBaseline = 'middle';
+    if (opts.bg) {
+      var bx = align === 'right' ? best.cx - w - 4 : (align === 'center' ? best.cx - w / 2 - 4 : best.cx - 4);
+      c.fillStyle = 'rgba(255,255,255,0.82)';
+      c.fillRect(bx, best.cy - 9, w + 8, 18);
+      c.fillStyle = opts.color || '#5C6478';
+    }
+    c.fillText(txt, best.cx, best.cy);
+    return this;
+  };
+
+  Stage.prototype.label = function (txt, p, opts) {
+    opts = opts || {};
+    var X = this.px(p.x), Y = this.py(p.y);
+    if (opts.dx) X += opts.dx;
+    if (opts.dy) Y += opts.dy;
+    return this.text(X, Y, txt, opts);
+  };
+
+  global.Stage = Stage;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* invariant-lab · lab.js — 注册、挂载、面板、守恒条、猜想模式 */
+(function (global) {
+  'use strict';
+
+  var LAB = { models: {}, current: null };
+  LAB.register = function (m) { LAB.models[m.id] = m; LAB.current = m; };
+  global.LAB = LAB;
+
+  function $(id) { return document.getElementById(id); }
+  function mk(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function fmt(v, f) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    return f ? f(v) : v.toFixed(2);
+  }
+
+  /* —————— URL 状态：?a=3.2&c=1.5&step=2&embed=1 —————— */
+  function readQuery() {
+    var out = {}, s = (global.location && global.location.search || '').replace(/^\?/, '');
+    if (!s) return out;
+    s.split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = i < 0 ? kv : kv.slice(0, i);
+      var v = i < 0 ? '' : kv.slice(i + 1);
+      try { out[decodeURIComponent(k)] = decodeURIComponent(v); } catch (e) {}
+    });
+    return out;
+  }
+
+  function pageURL() {
+    return (global.location ? global.location.href : '').split('#')[0].split('?')[0];
+  }
+
+  function stateLink(m, st, step) {
+    var q = [];
+    (m.controls || []).forEach(function (c) {
+      var v = st[c.key];
+      if (typeof v !== 'number' || !isFinite(v)) return;
+      q.push(c.key + '=' + (Math.round(v * 1000) / 1000));
+    });
+    if (step >= 0) q.push('step=' + step);
+    return pageURL() + (q.length ? '?' + q.join('&') : '');
+  }
+
+  // file:// 下 navigator.clipboard 通常不可用，必须留 execCommand 退路
+  function copyText(t, cb) {
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-999px;left:-999px;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    };
+    try {
+      if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { cb(true); }, function () { cb(fallback()); });
+        return;
+      }
+    } catch (e) {}
+    cb(fallback());
+  }
+
+  // 导出 2 倍图，否则贴进 PPT 会糊
+  function exportPNG(m, st, stage) {
+    var W = stage.W, H = stage.H, K = 2;
+    var cv = document.createElement('canvas');
+    var s2 = new Stage(cv, m.view);
+    s2.fit({ w: W, h: H, dpr: K });
+    s2.clear();
+    m.draw(s2, st);
+    var c = s2.ctx;
+    c.font = '11px system-ui,-apple-system,"Microsoft YaHei",sans-serif';
+    c.textAlign = 'right';
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = 'rgba(130,128,120,0.9)';
+    c.fillText((m.invariant || m.title) + ' · 不变量动态模型实验室', W - 10, H - 9);
+    var a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = m.id + '.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // 步内数值插值：{sum} 取两位小数，{sum:1} 取一位
+  function interp(tpl, vals) {
+    return String(tpl).replace(/\{(\w+)(?::(\d))?\}/g, function (all, k, d) {
+      var v = vals[k];
+      if (typeof v !== 'number' || !isFinite(v)) return all;
+      return '<em>' + v.toFixed(d == null ? 2 : parseInt(d, 10)) + '</em>';
+    });
+  }
+
+  function buildMeter(spec) {
+    var box = $('meter');
+    box.innerHTML = '';
+    var mode = spec.mode || 'separate';
+    var items = spec.items || [];
+    var rows = [];
+
+    if (mode === 'readout') {
+      items.forEach(function (it) {
+        var row = mk('div', 'kv');
+        row.appendChild(mk('span', null, it.label));
+        var b = mk('b', null, '0');
+        if (it.color) b.style.color = it.color;
+        row.appendChild(b);
+        box.appendChild(row);
+        rows.push({ it: it, node: b });
+      });
+      return {
+        update: function (vals) {
+          rows.forEach(function (r) {
+            r.node.textContent = fmt(vals[r.it.key], r.it.fmt);
+          });
+        }
+      };
+    }
+
+    if (mode === 'stacked') {
+      var srow = mk('div', 'mrow');
+      srow.appendChild(mk('span', 'ml', spec.leftLabel || ''));
+      var stw = mk('div', 'tw');
+      var strack = mk('div', 'track stack');
+      var segs = [];
+      items.forEach(function (it) {
+        var seg = mk('i', 'seg');
+        seg.style.background = it.color;
+        strack.appendChild(seg);
+        segs.push(seg);
+      });
+      stw.appendChild(strack);
+      srow.appendChild(stw);
+      var sb = mk('b', null, '1.00');
+      srow.appendChild(sb);
+      box.appendChild(srow);
+      var ref0 = spec.ref || 1;
+      return {
+        update: function (vals) {
+          var sum = 0;
+          segs.forEach(function (seg, i) {
+            var v = vals[items[i].key] || 0;
+            sum += v;
+            seg.style.width = Math.max(0, Math.min(100, v / ref0 * 100)) + '%';
+          });
+          sb.textContent = fmt(sum, spec.totalFmt);
+        }
+      };
+    }
+
+    // separate
+    items.forEach(function (it) {
+      var row = mk('div', 'mrow');
+      row.appendChild(mk('span', 'ml', it.label));
+      var tw = mk('div', 'tw');
+      var track = mk('div', 'track');
+      var fill = mk('div', 'fill');
+      fill.style.background = it.color;
+      track.appendChild(fill);
+      tw.appendChild(track);
+      row.appendChild(tw);
+      var b = mk('b', null, '0.00');
+      row.appendChild(b);
+      box.appendChild(row);
+      rows.push({ it: it, fill: fill, node: b });
+    });
+
+    var totalRow = null, totalFill = null, totalNode = null, marker = null;
+    if (spec.total) {
+      totalRow = mk('div', 'mrow sum');
+      totalRow.appendChild(mk('span', 'ml', spec.total.label));
+      var tw2 = mk('div', 'tw');
+      var tr2 = mk('div', 'track');
+      totalFill = mk('div', 'fill');
+      totalFill.style.background = spec.total.color || '#0f6e56';
+      tr2.appendChild(totalFill);
+      tw2.appendChild(tr2);
+      if (spec.marker) {
+        marker = mk('i', 'wmark');
+        tw2.appendChild(marker);
+      }
+      totalRow.appendChild(tw2);
+      totalNode = mk('b', null, '0.00');
+      totalRow.appendChild(totalNode);
+      box.appendChild(totalRow);
+    }
+
+    var ref = spec.ref || 10;
+    return {
+      update: function (vals) {
+        rows.forEach(function (r) {
+          var v = vals[r.it.key] || 0;
+          r.fill.style.width = Math.max(0, Math.min(100, v / ref * 100)) + '%';
+          r.node.textContent = fmt(v, r.it.fmt);
+        });
+        if (totalRow) {
+          var tv = vals[spec.total.key] || 0;
+          totalFill.style.width = Math.max(0, Math.min(100, tv / ref * 100)) + '%';
+          totalNode.textContent = fmt(tv, spec.total.fmt);
+        }
+        if (marker && spec.marker) {
+          var mv = spec.marker.value(vals);
+          marker.style.left = Math.max(0, Math.min(100, mv / ref * 100)) + '%';
+        }
+      }
+    };
+  }
+
+  LAB.boot = function () {
+    var m = LAB.current;
+    if (!m) return;
+
+    var st = {};
+    for (var k in m.state) st[k] = m.state[k];
+    st.__revealed = true;
+    st.__auto = false;
+    st.__answered = false;
+    st.__step = -1;
+
+    var params = readQuery();
+    (m.controls || []).forEach(function (c) {
+      if (!(c.key in params)) return;
+      var v = parseFloat(params[c.key]);
+      if (!isFinite(v)) return;
+      st[c.key] = Math.max(c.min, Math.min(c.max, v));
+    });
+    if (params.embed === '1') document.body.classList.add('embed');
+
+    document.title = m.title + ' · 不变量动态模型实验室';
+    $('h-title').textContent = m.title;
+    $('h-tag').textContent = m.id;
+    $('h-claim').textContent = m.claim || '';
+    $('hint').textContent = m.hint || '';
+
+    var stage = new Stage($('stage'), m.view || { xr: 6.4, yr: 4.4 });
+    var cv = $('stage');
+
+    var ctlBox = $('controls');
+    var ctlRefs = [];
+    (m.controls || []).forEach(function (c) {
+      var d = mk('div', 'ctl');
+      var lab = mk('label', null, '<span>' + c.label + '</span><b>' + fmt(st[c.key], c.fmt) + '</b>');
+      var inp = document.createElement('input');
+      inp.type = 'range';
+      inp.min = c.min; inp.max = c.max; inp.step = c.step;
+      inp.value = st[c.key];
+      inp.setAttribute('aria-label', c.label);
+      inp.addEventListener('input', function () {
+        st[c.key] = parseFloat(inp.value);
+        lab.querySelector('b').textContent = fmt(st[c.key], c.fmt);
+        if (m.onInput) m.onInput(st, c.key);
+      });
+      d.appendChild(lab);
+      d.appendChild(inp);
+      ctlBox.appendChild(d);
+      ctlRefs.push({ c: c, inp: inp, lab: lab });
+    });
+
+    function syncControls() {
+      ctlRefs.forEach(function (r) {
+        r.inp.value = st[r.c.key];
+        r.lab.querySelector('b').textContent = fmt(st[r.c.key], r.c.fmt);
+      });
+    }
+
+    if (m.meter && m.meter.title) $('meter-title').textContent = m.meter.title;
+    var meter = buildMeter(m.meter || { items: [] });
+
+    var pbox = $('presets');
+    (m.presets || []).forEach(function (p) {
+      var b = mk('button', null, p.label);
+      b.addEventListener('click', function () {
+        for (var kk in p.set) st[kk] = p.set[kk];
+        syncControls();
+        if (m.onInput) m.onInput(st, null);
+      });
+      pbox.appendChild(b);
+    });
+
+    var verd = $('verdict');
+
+    // —— 解题路径（断点引导）——
+    var walk = m.walk || [];
+    var stepBox = $('steps'), walkBody = $('walk');
+    var curStep = -1, stepSig = '';
+
+    walk.forEach(function (w, i) {
+      var b = mk('button', null, '<i>' + (i + 1) + '</i>' + w.k);
+      b.addEventListener('click', function () { setStep(curStep === i ? -1 : i); });
+      stepBox.appendChild(b);
+    });
+
+    function stepVals() {
+      var v = {}, kk;
+      for (kk in st) if (typeof st[kk] === 'number') v[kk] = st[kk];
+      var r = m.readout ? (m.readout(st) || {}) : {};
+      for (kk in r) v[kk] = r[kk];
+      return v;
+    }
+
+    function renderStep() {
+      if (curStep < 0 || !walk[curStep]) {
+        walkBody.innerHTML = '<span class="ph">从上到下点一遍：'
+          + walk.map(function (w) { return w.k; }).join(' → ') + '。</span>';
+        stepSig = '';
+        return;
+      }
+      var v = stepVals();
+      var sig = curStep + '|' + JSON.stringify(v);
+      if (sig === stepSig) return;
+      stepSig = sig;
+      walkBody.innerHTML = '<div class="step-t">第 ' + (curStep + 1) + ' 步 · ' + walk[curStep].k + '</div>'
+        + '<div>' + interp(walk[curStep].t, v) + '</div>';
+    }
+
+    function setStep(i) {
+      curStep = i;
+      st.__step = i;
+      var bs = stepBox.querySelectorAll('button');
+      for (var j = 0; j < bs.length; j++) bs[j].classList.toggle('on', j === i);
+      renderStep();
+      if (i >= 0 && m.onStep) m.onStep(st, walk[i] && walk[i].k);
+    }
+
+    // 猜想模式
+    var quiz = $('quiz'), qText = $('q-text'), qOpts = $('q-opts'), qFb = $('q-fb');
+    var btnE = $('m-explore'), btnG = $('m-guess');
+
+    function setMode(mode) {
+      var guess = (mode === 'guess');
+      btnE.classList.toggle('on', !guess);
+      btnG.classList.toggle('on', guess);
+      quiz.hidden = !guess;
+      if (guess) {
+        st.__revealed = st.__answered ? true : false;
+        st.__auto = !st.__answered;
+        $('hint').textContent = st.__answered ? '已揭示，继续拖动复核。' : '先别急着看结论，看这两条量怎么变。';
+      } else {
+        st.__revealed = true;
+        st.__auto = false;
+        $('hint').textContent = m.hint || '';
+      }
+    }
+    btnE.addEventListener('click', function () { setMode('explore'); });
+    btnG.addEventListener('click', function () { setMode('guess'); });
+
+    if (m.quiz) {
+      qText.textContent = m.quiz.q;
+      m.quiz.options.forEach(function (o) {
+        var b = mk('button', null, o.text);
+        b.setAttribute('data-k', o.key);
+        b.addEventListener('click', function () {
+          var all = qOpts.querySelectorAll('button');
+          for (var i = 0; i < all.length; i++) all[i].classList.remove('ok', 'no');
+          if (o.key === m.quiz.answer) {
+            b.classList.add('ok');
+            st.__answered = true;
+            st.__revealed = true;
+            st.__auto = false;
+            $('hint').textContent = '已揭示，继续拖动复核。';
+          } else {
+            b.classList.add('no');
+          }
+          var f = m.quiz.feedback && m.quiz.feedback[o.key];
+          qFb.innerHTML = typeof f === 'function' ? f(st) : (f || '');
+        });
+        qOpts.appendChild(b);
+      });
+    }
+
+    // —— 分享链接 / 导出 ——
+    var shareOut = $('share-out'), btnShare = $('btn-share');
+    btnShare.addEventListener('click', function () {
+      var link = stateLink(m, st, curStep);
+      shareOut.hidden = false;
+      shareOut.value = link;
+      copyText(link, function (ok) {
+        btnShare.textContent = ok ? '已复制' : '请手动复制';
+        shareOut.select();
+        setTimeout(function () { btnShare.textContent = '复制状态链接'; }, 1800);
+      });
+    });
+    $('btn-png').addEventListener('click', function () { exportPNG(m, st, stage); });
+
+    // 指针
+    var dragging = false;
+    cv.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      cv.classList.add('act');
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      if (m.onDrag) m.onDrag(st, stage.toWorld(e.clientX, e.clientY), e);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      if (m.onDrag) m.onDrag(st, stage.toWorld(e.clientX, e.clientY), e);
+    });
+    cv.addEventListener('pointerup', function () { dragging = false; cv.classList.remove('act'); });
+    cv.addEventListener('pointercancel', function () { dragging = false; cv.classList.remove('act'); });
+
+    var last = 0;
+    function frame(now) {
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (st.__auto && m.tick) m.tick(st, dt);
+      stage.fit().clear();
+      m.draw(stage, st);
+      var vals = m.readout ? (m.readout(st) || {}) : {};
+      meter.update(vals);
+      renderStep();
+      if (m.verdict) {
+        var v = m.verdict(st, vals);
+        verd.className = 'verdict' + (v.tone ? ' ' + v.tone : '');
+        verd.innerHTML = v.html;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    global.__LAB = { st: st, stage: stage, model: m, setMode: setMode, setStep: setStep };
+
+    var s0 = parseInt(params.step, 10);
+    if (isFinite(s0) && s0 >= 0 && s0 < walk.length) setStep(s0);
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>(function () {
+  'use strict';
+
+  function f(x) { return x * x / 4; }
+  function fp(x) { return x / 2; }
+
+  function slopes(st) {
+    var x0 = st.x0, h = st.h;
+    var kL = (f(x0) - f(x0 - h)) / h;
+    var kR = (f(x0 + h) - f(x0)) / h;
+    var kt = fp(x0);
+    return {
+      kL: kL, kR: kR, kt: kt,
+      gap: Math.max(Math.abs(kL - kt), Math.abs(kR - kt))
+    };
+  }
+
+  function lineAt(p, k) {
+    return function (x) { return p.y + k * (x - p.x); };
+  }
+
+  function legend(S, rows) {
+    var c = S.ctx;
+    c.font = '12px system-ui,-apple-system,"Microsoft YaHei",sans-serif';
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    var w = 0, j;
+    for (j = 0; j < rows.length; j++) w = Math.max(w, c.measureText(rows[j].text).width);
+    c.fillStyle = 'rgba(255,255,255,0.93)';
+    c.fillRect(8, 9, w + 60, rows.length * 19 + 12);
+    for (var i = 0; i < rows.length; i++) {
+      var y = 22 + i * 19;
+      c.beginPath();
+      c.moveTo(16, y);
+      c.lineTo(42, y);
+      c.strokeStyle = rows[i].color;
+      c.lineWidth = rows[i].width || 2;
+      c.setLineDash(rows[i].dash || []);
+      c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = rows[i].color;
+      c.fillText(rows[i].text, 50, y);
+    }
+  }
+
+  LAB.register({
+    id: 'm04-derivative',
+    title: '导数与切线逼近',
+    claim: '「可导」的意思很朴素：不管从左边还是右边逼近，都落到同一个斜率上。',
+    state: { x0: 2, h: 0.8 },
+    view: { xr: 4.0, yr: 2.45 },
+    hint: '把 h 一点点拖小，看两条虚线怎么并进那条实线',
+
+    controls: [
+      { key: 'x0', label: '切点横坐标 x₀', min: -2.8, max: 2.8, step: 0.1, fmt: function (v) { return v.toFixed(1); } },
+      { key: 'h', label: '步长 h', min: 0.02, max: 2, step: 0.02, fmt: function (v) { return v.toFixed(2); } }
+    ],
+
+    walk: [
+      { k: '设', t: '在 x₀ = <em>{x0}</em> 处左右各取一点作割线。要看的是 h 变小时，两条割线往哪儿去。' },
+      { k: '算', t: 'h = <em>{h}</em> 时左割线斜率 <em>{kL}</em>、右割线斜率 <em>{kR}</em>，最大偏差 <em>{gap}</em>。h 越接近 0，两个数越往 f′(x₀) = <b>{kt}</b> 上夹。' }
+    ],
+    meter: {
+      mode: 'readout',
+      title: '斜率读数',
+      items: [
+        { key: 'kL', label: '左割线斜率', color: '#E8663C' },
+        { key: 'kR', label: '右割线斜率', color: '#2C6BE0' },
+        { key: 'kt', label: '切线斜率 f′(x₀)', color: '#151826' },
+        { key: 'gap', label: '最大偏差', color: '#B8730A', fmt: function (v) { return v.toFixed(4); } }
+      ]
+    },
+
+    presets: [
+      { label: 'h = 0.80', set: { x0: 2, h: 0.8 } },
+      { label: 'h = 0.30', set: { x0: 2, h: 0.3 } },
+      { label: 'h = 0.02（逼近）', set: { x0: 2, h: 0.02 } },
+      { label: '切点移到最低点 x₀=0', set: { x0: 0, h: 0.6 } }
+    ],
+
+    quiz: {
+      q: 'h 越取越小，左右两条割线的斜率会怎样？',
+      options: [
+        { key: 'same', text: '都趋近同一个值' },
+        { key: 'diff', text: '各自趋近不同的值' },
+        { key: 'fixed', text: '基本保持不变' },
+        { key: 'blow', text: '一起无限增大' }
+      ],
+      answer: 'same',
+      feedback: {
+        same: '对。两个斜率从两侧夹住切线斜率，h→0 时一起落到 f′(x₀)。这个「共同落点」存在，才叫可导；不存在，就是不可导。',
+        diff: '如果两侧落到不同的值，那正是不可导的情形（比如尖点）。这里两条割线始终夹着同一条切线，不会分开。',
+        fixed: '它们会随 h 变化，只是变得越来越接近 —— 把 h 从 0.8 拖到 0.02 看一眼就知道。',
+        blow: '斜率不会无限增大。切点选在曲线陡的地方时它可能很大，但 h→0 时它有确定的极限。'
+      }
+    },
+
+    draw: function (S, st) {
+      var x0 = st.x0, h = st.h;
+      var P = { x: x0, y: f(x0) };
+      var A = { x: x0 - h, y: f(x0 - h) };
+      var B = { x: x0 + h, y: f(x0 + h) };
+      var sl = slopes(st);
+
+      S.grid(1).axes();
+      S.fn(f, -4.0, 4.0, { stroke: '#0E9384', width: 2.4 });
+
+      S.fn(lineAt(P, sl.kL), -4.0, 4.0, { stroke: '#E8663C', width: 1.5, dash: [6, 4] });
+      S.fn(lineAt(P, sl.kR), -4.0, 4.0, { stroke: '#2C6BE0', width: 1.5, dash: [6, 4] });
+      S.fn(lineAt(P, sl.kt), -4.0, 4.0, { stroke: '#151826', width: 1.8 });
+
+      S.dot(A, 4.5, '#E8663C');
+      S.dot(B, 4.5, '#2C6BE0');
+      S.dot(P, 6, '#151826');
+
+      S.label('A', A, { dx: -12, dy: -12, color: '#E8663C', bg: true });
+      S.label('P', P, { dx: 9, dy: -13, color: '#151826', bg: true });
+      S.label('B', B, { dx: 9, dy: -12, color: '#2C6BE0', bg: true });
+
+      legend(S, [
+        { text: '切线  k = ' + sl.kt.toFixed(2), color: '#151826', width: 2 },
+        { text: '左割线 k = ' + sl.kL.toFixed(2), color: '#E8663C', width: 1.5, dash: [5, 4] },
+        { text: '右割线 k = ' + sl.kR.toFixed(2), color: '#2C6BE0', width: 1.5, dash: [5, 4] }
+      ]);
+    },
+
+    readout: function (st) {
+      return slopes(st);
+    },
+
+    verdict: function (st, v) {
+      if (st.h <= 0.06) {
+        return {
+          html: 'h = ' + st.h.toFixed(2) + ' 时，三条线已经看不出是三条了，最大偏差 <strong>' + v.gap.toFixed(4) + '</strong>。这就是「逼近」的意思 —— 不是相等，是可以要多近有多近。'
+        };
+      }
+      if (Math.abs(st.x0) < 0.15) {
+        return {
+          tone: 'mid',
+          html: '切点正好在最低点，切线斜率 f′(x₀) = ' + v.kt.toFixed(2) + '，水平。左右割线一负一正地夹过来，最后还是落到 0。'
+        };
+      }
+      return {
+        html: '两条割线从两侧夹住切线：左边 ' + v.kL.toFixed(2) + '，右边 ' + v.kR.toFixed(2) + '，切线 ' + v.kt.toFixed(2) + '。h → 0，它们一起落到同一个数。'
+      };
+    },
+
+    onDrag: function (st, w) {
+      st.x0 = Math.max(-2.8, Math.min(2.8, w.x));
+    },
+
+    selfTest: function () {
+      var out = [], ok = true, detail = '';
+      var xs = [-2, -0.7, 0, 0.8, 1.9];
+      for (var i = 0; i < xs.length; i++) {
+        var s = slopes({ x0: xs[i], h: 1e-6 });
+        if (Math.abs(s.kL - s.kt) > 1e-4 || Math.abs(s.kR - s.kt) > 1e-4) {
+          ok = false; detail = 'x0=' + xs[i] + ' 时未收敛';
+        }
+      }
+      out.push({ name: 'h→0 时左右割线同收敛于切线斜率', ok: ok, detail: detail });
+
+      var big = slopes({ x0: 2, h: 0.8 });
+      var small = slopes({ x0: 2, h: 0.02 });
+      out.push({ name: '偏差随 h 减小而收紧', ok: small.gap < big.gap });
+
+      var sym = slopes({ x0: 2, h: 0.8 });
+      out.push({
+        name: '二次函数上两侧对称夹逼',
+        ok: Math.abs((sym.kL + sym.kR) / 2 - sym.kt) < 1e-9
+      });
+      return out;
+    }
+  });
+})();
+</script>
+<script>LAB.boot();</script>
+</body>
+</html>

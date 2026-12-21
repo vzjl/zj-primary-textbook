@@ -1,0 +1,37 @@
+.pwa-status {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  margin-top: 20px;
+  padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  background: #f7f8f4;
+  color: #233f40;
+  font: 14px/1.45 system-ui, sans-serif;
+  text-align: center;
+  border-top: 1px solid #e1e9e3;
+}
+.pwa-status[hidden] {
+  display: none;
+}
+.pwa-status button {
+  background: #fcfcf9;
+  border: 1px solid #d7dfd9;
+  color: #1d6f52;
+  padding: 0.4rem 0.75rem;
+  border-radius: 12px;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.pwa-status button[hidden] {
+  display: none;
+}
+
+@media (display-mode: standalone) {
+  .pwa-status {
+    /* 主屏幕 App 底部无浏览器工具栏，留出整块安全区，翻译成更稳妥的常驻高度 */
+    padding-bottom: calc(0.6rem + max(env(safe-area-inset-bottom, 0px), 8px));
+  }
+}

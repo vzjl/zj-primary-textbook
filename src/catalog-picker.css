@@ -1,0 +1,47 @@
+.trial .catalog-picker { position: relative; color: #233f40; }
+.trial .catalog-picker-button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px; padding: 8px 12px; text-align: left;
+  border: 1px solid #d7dfd9; border-radius: 12px; background: #fcfcf9; color: #233f40;
+}
+.catalog-picker-button svg { flex: none; color: #5a7070; transition: transform 180ms cubic-bezier(0.22,1,0.36,1); }
+.catalog-picker-button[aria-expanded=true] svg { transform: rotate(180deg); }
+.catalog-picker-dropdown {
+  position: absolute; inset: calc(100% + 6px) auto auto 0; z-index: 5;
+  width: min(100%, 360px); padding: 4px; border: 1px solid #e4e8e2; border-radius: 14px;
+  background: #fcfcf9; box-shadow: 0 12px 32px rgba(20,42,40,.12);
+  animation: catalog-in 180ms cubic-bezier(0.22,1,0.36,1);
+}
+.catalog-picker-list { overflow-y: auto; overscroll-behavior: contain; max-height: min(330px, 45dvh); }
+.catalog-picker-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; padding: 12px 16px; box-sizing: border-box; line-height: 1.45;
+  overflow-wrap: anywhere; border-radius: 8px; color: #233f40; cursor: pointer;
+}
+.catalog-picker-option[aria-selected=true] {
+  background: #eaf5ee; box-shadow: inset 3px 0 #1d6f52; color: #1d6f52;
+}
+.catalog-picker-option[data-active=true] { outline: 1px solid #1d6f52; outline-offset: -1px; }
+.catalog-picker-option svg { flex: none; }
+.trial dialog.catalog-picker-sheet {
+  position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 76dvh;
+  border: 0; border-radius: 20px 20px 0 0; padding: 0; box-sizing: border-box; background: #fcfcf9;
+  animation: catalog-in 180ms cubic-bezier(0.22,1,0.36,1);
+}
+.catalog-picker-sheet::backdrop { background: rgba(18,32,33,.42); backdrop-filter: blur(2px); }
+.catalog-picker-sheet-content {
+  display: flex; flex-direction: column; max-height: 76dvh; box-sizing: border-box;
+  padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); color: #233f40; overflow: hidden;
+}
+.catalog-picker-sheet .catalog-picker-list { max-height: none; min-height: 0; }
+.catalog-picker-handle { width: 36px; height: 4px; flex: none; background: #cfd7d2; border-radius: 4px; margin: 0 auto 4px; }
+.catalog-picker-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px; }
+.trial .catalog-picker-heading h3 { margin: 0; font-size: 1rem; }
+.trial .catalog-picker-heading button {
+  display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0;
+  color: #5a7070; background: #f7f8f4; border: 1px solid #e4e8e2; border-radius: 12px;
+}
+@keyframes catalog-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-picker-button svg, .catalog-picker-dropdown, .trial dialog.catalog-picker-sheet { animation: none; transition: none; }
+}

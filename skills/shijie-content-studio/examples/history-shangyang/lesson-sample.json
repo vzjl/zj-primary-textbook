@@ -1,0 +1,45 @@
+{
+  "id": "shangyang",
+  "scope": {
+    "subject": "history",
+    "course": "shangyang-demo"
+  },
+  "subjectType": "humanities",
+  "stage": 0,
+  "name": "商鞅变法 · 秦国为何能由弱转强",
+  "book": "普通高中历史 · 中外历史纲要（上）· 第 2 课",
+  "exam": "高频材料母题 · 《史记·商君列传》与社会结构转型",
+  "source": {
+    "title": "普通高中教科书·中外历史纲要（上）",
+    "chapter": "第一单元 第 2 课 诸侯纷争与变法运动",
+    "page": 11
+  },
+  "questionSource": {
+    "title": "商鞅变法基层治理综合辨析示例",
+    "chapter": "史料实证与历史解释"
+  },
+  "solutionSource": {
+    "title": "解析要点（小农家庭与县制联动逻辑）"
+  },
+  "interactiveDesign": {
+    "type": "timeline + comparison",
+    "tabs": ["变法背景", "核心措施", "影响与局限", "分封 vs 县制"],
+    "avoidMathTemplates": true
+  },
+  "figuresDesign": {
+    "stem": null,
+    "helper": "按需展开的史料断句与关键词拆解卡（分异 / 倍其赋 / 县制）",
+    "solution": "作答后挂载的双措施因果汇合 SVG"
+  },
+  "quiz": {
+    "test": "商鞅推行“民有二男以上不分异者，倍其赋”与普遍推行县制，这两项措施的共同目的是？",
+    "options": [
+      "扩大工商业规模，促进城市商品经济繁荣",
+      "恢复西周分封制，安抚旧贵族阶层利益",
+      "强化国家对基层人口的控制与赋税征收",
+      "减轻农民赋税徭役负担，缓和社会矛盾"
+    ],
+    "correct": 2
+  },
+  "recallEnabled": false
+}

@@ -1,0 +1,46 @@
+{
+  "id": "newton2",
+  "scope": {
+    "subject": "physics",
+    "course": "newton2-demo"
+  },
+  "subjectType": "stem",
+  "stage": 0,
+  "name": "牛顿第二定律 · 合外力如何决定加速度",
+  "book": "普通高中物理 · 必修第一册 · 第四章第 2 节",
+  "exam": "力学高频母题 · 受力合成与撤力瞬间突变",
+  "source": {
+    "title": "普通高中教科书·物理 必修第一册",
+    "chapter": "第四章 第 2 节 牛顿第二定律",
+    "page": 89
+  },
+  "questionSource": {
+    "title": "牛顿第二定律概念辨析示例题",
+    "chapter": "矢量同向性与瞬时性"
+  },
+  "solutionSource": {
+    "title": "解析要点（合外力、加速度与速度的区分）"
+  },
+  "figuresDesign": {
+    "stem": "嵌入式 data:image/svg+xml 滑块水平受力情景图（不标注加速度答案）",
+    "helper": "可展开交互对照卡（F合 vs a、a vs v、m 固有属性）",
+    "solution": "首次作答后挂载的四项辨析结论总览 SVG"
+  },
+  "quiz": {
+    "test": "关于牛顿第二定律 $F_{\\text{合}} = ma$，下列说法正确的是？",
+    "options": [
+      "物体所受合外力越大，物体的速度一定越大",
+      "物体的合外力突然减小，物体的速度一定立即减小",
+      "物体的加速度方向始终与所受合外力的方向相同",
+      "由 $m = F_{\\text{合}}/a$ 可知，质量与合外力成正比、与加速度成反比"
+    ],
+    "correct": 2
+  },
+  "recallRounds": [
+    { "round": 0, "m": 2, "F1": 10, "F2": 4, "Fnet": 6, "answer": 3 },
+    { "round": 1, "m": 3, "F1": 15, "F2": 3, "Fnet": 12, "answer": 4 },
+    { "round": 2, "m": 4, "F1": 20, "F2": 8, "Fnet": 12, "answer": 3 },
+    { "round": 3, "m": 5, "F1": 15, "F2": 5, "Fnet": 10, "answer": 2 },
+    { "round": 4, "m": 2, "F1": 16, "F2": 6, "Fnet": 10, "answer": 5 }
+  ]
+}

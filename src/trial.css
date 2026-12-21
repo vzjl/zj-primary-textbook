@@ -1,0 +1,58 @@
+.trial{min-height:100vh;background:#f7f8f4;color:#233f40}
+.trial header{position:sticky;top:0;z-index:12}.trial main{width:min(740px,94%);margin:0 auto;padding:16px 0 44px}
+.trial header .top{max-width:740px;justify-content:space-between}
+.trial h2{margin:20px 0 10px;font-size:20px;display:block}
+.trial h1{font-size:23px}
+.trial .cover{display:flex;align-items:start;text-align:left;flex-direction:column;width:100%;padding:24px;border-radius:22px;background:radial-gradient(circle at 93% 0%,#44887a 0 19%,transparent 19.2%),radial-gradient(circle at 92% 0%,#337669 0 32%,transparent 32.2%),#165951;color:white;gap:14px}
+.trial .cover small{display:flex;align-items:center;color:#c3ede5}
+.trial .cover strong{font-size:clamp(22px,5vw,32px);line-height:1.45}
+.trial .cover span{color:#ffe7a6;font-size:14px}
+.trial .bands{display:flex;gap:5px;flex-wrap:wrap}
+.trial .bands button{flex:auto;font-weight:bold;min-width:76px;background:#e2ede9;font-size:14px}
+.trial button[aria-pressed=true],.trial .turns button:last-child{background:#176455;color:white}
+.trial .note{font-size:14px;color:#637471;margin:10px 0}
+.trial section,.trial .leaf{background:white;border:1px solid #dfe9e6;border-radius:18px;padding:16px;margin:12px 0}
+.trial section h3{font-size:15px;margin:0 0 6px;color:#6b519c}
+.trial section:nth-of-type(even) h3{color:#ab572a}
+.trial section :is(a,button){width:100%;text-align:left;justify-content:space-between;border-top:1px solid #f0f2f1;border-radius:0;padding:12px 0;margin:0}
+.trial small{display:block;font-size:13px;color:#5c7373;line-height:1.6}
+.trial b+small{margin-top:5px}
+.trial pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.trial .leaf p{margin:8px 0 13px;line-height:1.7}
+.trial .leaf h2{margin-top:5px}
+.trial .leaf iframe{width:100%;display:block;border:none;background:#fff}
+.trial summary{padding:14px 0;color:#245c75;cursor:pointer}
+.trial .prism{touch-action:none;width:100%;max-height:350px;display:block;background:linear-gradient(#f5f9fe,#fff);border-radius:14px;user-select:none}
+.trial .readout{border-radius:10px;background:#fff4dc;color:#754516;font-size:15px;text-align:center;padding:10px 5px;margin:5px auto 12px}
+.trial input[type=range]{width:100%;height:35px;margin:0;accent-color:#207963}
+.trial .tools,.trial .turns,.trial .pathway{display:flex;gap:6px;flex-wrap:wrap;margin:6px auto}
+.trial .pathway{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.trial .pathway button{min-width:0;font-size:13px}
+.trial .tools button,.trial .turns button{flex:auto;padding:0 8px;font-weight:600}
+.trial .tools button:not([aria-pressed=true]),.trial .pathway button[aria-pressed=false],.trial .turns button:first-child{background:#eaf1f6;color:#224f72}
+.trial .tools.pick button:not([aria-pressed=true]){background:#e4f3ea;color:#19634d}
+@media(max-width:430px){.trial .leaf{padding:12px}.trial .pathway{grid-template-columns:repeat(4,1fr)}.trial .bands button{min-width:29%}.trial .cover{padding:19px}}
+
+.trial .focus h1{font-size:clamp(19px,4.8vw,25px);line-height:1.5;margin:6px 0}
+.trial .source,.trial .examtag{color:#86501d;font-size:13px;line-height:1.65}
+.trial .examtag{display:inline-block;background:#fff4df;padding:3px 9px;border-radius:7px;margin-top:6px}
+.focus .pathway{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.trial .focus svg[viewBox="0 0 340 220"]{display:block;width:100%;max-height:300px;background:#f6f9fc;border-radius:16px;font-size:14px}
+.trial .derive{text-align:center;font-size:clamp(13px,3.5vw,18px);padding:6px 0 14px}
+.focus .derive .formula{max-width:100%;font-size:.91em}
+.trial .jump{display:flex;width:100%;font-size:14px;justify-content:flex-start;text-align:left;color:#316d80;border-top:1px solid #dfede9;border-radius:0;padding:10px 0}
+.focus form{display:flex;align-items:end;gap:8px;margin-top:18px}
+.focus form label{font-size:14px;flex:1;min-width:0}
+.focus form input{display:block;width:100%;border:1px solid #87a6a2;border-radius:10px;min-height:46px;margin-top:7px;font-size:17px;padding:8px}
+.focus form button,.trial .reveal{background:#e4f2ed;color:#14624b;padding:0 15px}
+.focus [role=status]:not(:empty),.trial p.clue{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff5df;line-height:1.7}
+.trial p.clue{background:#edf4fc}
+.trial .focus .turns{position:sticky;bottom:0;background:#fffe;padding:7px 0;z-index:4;margin:14px 0}
+.trial .focus .turns button:first-child{background:#e7eef5}
+.trial :is(.pathway,.bands) button{transition:none}
+.trial .focus:has(.pathway button:nth-child(5)) .pathway{grid-template-columns:repeat(5,minmax(0,1fr))}
+.trial .focus:has(.pathway button:nth-child(5)) .pathway button{font-size:12px}
+.trial .focus summary,.trial .focus button{scroll-margin:80px 0}
+.focus .tools{flex-wrap:wrap}
+.trial .focus p{overflow-wrap:anywhere}
+.trial .focus .readout{font-variant-numeric:tabular-nums}

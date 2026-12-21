@@ -1,0 +1,45 @@
+{
+  "name": "mathsteps",
+  "version": "2027.5.0",
+  "engines": {
+    "node": ">=26.13.0"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node assets.mjs && vite",
+    "build": "node assets.mjs && tsc && vite build",
+    "start": "node server.mjs",
+    "bundle": "npm run build:pages && node offline.mjs --first && node scripts/run-package.mjs",
+    "test:public": "npm run build && node scripts/test-public.mjs",
+    "test": "playwright test",
+    "build:pages": "node assets.mjs && tsc && vite build --mode pages",
+    "curriculum": "node scripts/course-manifest.mjs",
+    "test:pages": "node tests/pages-acceptance.mjs"
+  },
+  "dependencies": {
+    "@cortex-js/compute-engine": "^0.220.0",
+    "@types/three": "^0.187.0",
+    "idb": "^8.0.4",
+    "jsxgraph": "^1.14.4",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.91.0",
+    "mathlive": "^0.111.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.2",
+    "qrcode": "^1.5.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  }
+}

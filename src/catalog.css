@@ -1,0 +1,42 @@
+.catalog header small{margin-left:auto;color:#567168}
+.catalog main.wrap{padding:28px 0 44px}
+.catalog-lead{background:#155846;color:#fff;border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:28px 36px;gap:16px;font-size:16px}
+.catalog-lead small,.paths h3{display:flex;gap:9px;align-items:center}
+.catalog-lead small{color:#c4edda;font-size:15px}
+.catalog-lead h1{font-size:27px;color:white;margin:10px 0 6px}
+.catalog-lead a{background:#ffe19a;color:#283d32;padding:0 20px;font-weight:650;flex:none;min-height:48px}
+.catalog-head,.catalog-head>div{display:flex;align-items:center;justify-content:space-between}
+.catalog-head{margin:24px 0 14px;gap:8px;flex-wrap:wrap}
+.catalog-head h2{font-size:22px;margin:0}
+.catalog-head button{font-weight:550;font-size:15px;padding:0 15px}
+.catalog-head button[aria-pressed=true]{background:#dceee5;color:#125942}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.paths section{--accent:#176b53;background:white;border:1px solid var(--line);border-radius:18px;padding:20px}
+.paths section[data-stage="1"]{--accent:#30598c}
+.paths section[data-stage="2"]{--accent:#915329}
+.paths h3{color:var(--accent);margin:0;font-size:19px}
+.paths p,.catalog-note,.paths a span{color:#586e67;font-size:14px;line-height:1.65}
+.paths p{margin:6px 0 15px}
+.paths a{display:flex;border-top:1px solid var(--line);border-radius:0;padding:15px 0 12px;justify-content:space-between;margin:0;color:inherit;background:none;font-size:16px;font-weight:400}
+.paths a:hover{background:#f5faf7}
+.paths a span,.paths a small{display:block;margin-top:5px}
+.paths a small,.paths a svg{color:var(--accent)}
+.paths.filtered{grid-template-columns:1fr}
+.paths.filtered section{display:grid;grid-template-columns:1fr 1fr;gap:0 25px}
+.paths.filtered h3,.paths.filtered p{grid-column:1/-1}
+.catalog-note{margin:18px 0}
+@media(max-width:900px){
+.paths,.paths.filtered section{display:grid;grid-template-columns:1fr}
+.catalog main.wrap{padding-top:16px}
+.catalog-lead{padding:20px;align-items:flex-start;flex-direction:column;font-size:15px}
+.catalog-lead h1{font-size:22px}
+.catalog-lead a{width:100%}
+.catalog-head{margin:20px 0 10px}
+.catalog-head>div{width:100%}
+.catalog-head button{padding:0 9px;font-size:14px}
+.paths section{padding:17px}
+.paths a{padding:12px 0}
+.paths a div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;flex:1}
+.paths a span{order:3;width:100%;margin:0}
+.paths a small{margin:0 0 0 auto;font-size:12px}
+}

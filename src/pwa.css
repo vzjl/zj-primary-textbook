@@ -1,0 +1,9 @@
+.pwa-status {
+  display: flex; justify-content: center; flex-wrap: wrap; align-items: center; gap: .35rem .8rem;
+  padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
+  background: #f7f8f4; color: #233f40; font: 14px/1.45 system-ui, sans-serif;
+}
+.pwa-status button {
+  background: #fcfcf9; border: 1px solid #d7dfd9; color: #1d6f52; padding: .4rem .75rem;
+  border-radius: 12px; min-height: 44px; font: inherit; cursor: pointer;
+}

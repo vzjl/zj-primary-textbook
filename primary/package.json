@@ -1,0 +1,14 @@
+{
+  "name": "zj-primary-textbook",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node offline.mjs",
+    "build:math": "node offline.mjs --only math",
+    "build:chinese": "node offline.mjs --only chinese",
+    "build:web": "node pwa.mjs",
+    "serve:web": "node serve-web.mjs",
+    "check": "node validate-content.mjs && tsc --noEmit"
+  }
+}

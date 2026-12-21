@@ -1,0 +1,28 @@
+import { test, expect } from '@playwright/test'
+for (const width of [320, 390, 1366])
+  test('catalog ' + width, async ({ page: p }) => {
+    await p.setViewportSize({ width, height: 850 })
+    await p.goto('/')
+    await expect(p.locator('.paths a')).toHaveCount(11)
+    await p.screenshot({ path: 'docs/advanced/catalog-' + width + '.png', fullPage: true })
+    for (const [i, n] of [11, 4, 3, 4].entries()) {
+      await p.locator('.catalog-head button').nth(i).click()
+      await expect(p.locator('.paths a')).toHaveCount(n)
+      expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+    }
+    await p.locator('[data-item=transfer]').click()
+    await expect(p.locator('.segments button').last()).toHaveAttribute('aria-pressed', 'true')
+    await p.getByRole('link', { name: '课程目录' }).click()
+    await expect(p.locator('.catalog-lead')).toContainText('迁移解答')
+    await p.locator('[data-item=quad]').click()
+    await expect(p.locator('h1')).toContainText('二次函数')
+    await p.getByRole('link', { name: '课程目录' }).click()
+    await expect(p.locator('.catalog-lead')).toContainText('二次函数')
+    await p.locator('[data-item=main]').click()
+    await expect(p.locator('.segments button').first()).toHaveAttribute('aria-pressed', 'true')
+    await p.locator('.segments button').last().click()
+    await p.reload()
+    await expect(p.locator('.segments button').last()).toHaveAttribute('aria-pressed', 'true')
+    await p.getByRole('link', { name: '课程目录' }).click()
+    await expect(p.locator('.catalog-lead')).toContainText('同类变式')
+  })

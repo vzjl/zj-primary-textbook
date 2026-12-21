@@ -1,6 +1,6 @@
-/* 拾阶小学互动教材 Service Worker —— 由 primary/pwa.mjs 生成，版本 202612210827。
+/* 拾阶小学互动教材 Service Worker —— 由 primary/pwa.mjs 生成，版本 202612210931。
    只缓存课程文件；学习进度仍由页面自己存在 localStorage，不经过这里。 */
-const VERSION = "202612210827"
+const VERSION = "202612210931"
 const SCOPE = self.registration.scope
 const PREFIX = 'zj-primary-precache-'
 const CACHE = PREFIX + 'v1-' + SCOPE

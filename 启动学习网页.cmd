@@ -44,9 +44,9 @@ if errorlevel 1 (
 rem === 5. Open the learning page ===
 start "" "http://127.0.0.1:4173/"
 chcp 65001 >nul
-if exist "/¨ô.txt" type "/¨ô.txt"
+if exist "launch-note.txt" type "launch-note.txt"
 echo.
-timeout /t 15 >nul
+ping -n 16 127.0.0.1 >nul
 exit /b 0
 
 :no_node

@@ -1,3 +1,5 @@
+import { cleanLayer, getLayer, replaceLayer, type DiagnosisLayer } from './diagnosis.ts'
+
 export type Rec = { hands?: boolean; done?: boolean; score?: number; paperScore?: number; paperTotal?: number }
 
 /** 一道错题：按科目 + 题目定位存储，重做时只重放这些题目。 */
@@ -17,7 +19,7 @@ export interface WrongItem {
 const KEY = 'zj-primary-v1'
 const WRONG_KEY = 'zj-primary-wrong-v1'
 const FORMAT = 'zj-primary-progress'
-const VERSION = 2
+const VERSION = 3
 const MAX_BACKUP_BYTES = 512 * 1024
 const MAX_RECORDS = 500
 const MAX_SCORE = 9999
@@ -184,7 +186,14 @@ export function resetWrong(subject?: 'math' | 'chinese', gradeId?: string) {
 /** 导出为 JSON 文本，用于换设备或清理浏览器数据前备份。 */
 export function exportRecs(): string {
   return JSON.stringify(
-    { format: FORMAT, version: VERSION, exportedAt: new Date().toISOString(), records: memory, wrong },
+    {
+      format: FORMAT,
+      version: VERSION,
+      exportedAt: new Date().toISOString(),
+      records: memory,
+      wrong,
+      diagnosis: getLayer(),
+    },
     null,
     1,
   )
@@ -206,9 +215,12 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error('备份格式不对。')
   const b = data as Record<string, unknown>
   if (b.format !== FORMAT) throw new Error('这不是拾阶小学的学习进度备份。')
-  if (b.version !== 1 && b.version !== VERSION) throw new Error('备份版本与本教材不兼容。')
+  if (b.version !== 1 && b.version !== 2 && b.version !== VERSION) throw new Error('备份版本与本教材不兼容。')
   for (const k of Object.keys(b)) {
-    if (!['format', 'version', 'exportedAt', 'records', 'wrong'].includes(k)) throw new Error('备份里含有无法识别的字段：' + k)
+    if (!['format', 'version', 'exportedAt', 'records', 'wrong', 'diagnosis'].includes(k)) throw new Error('备份里含有无法识别的字段：' + k)
+  }
+  if (b.diagnosis !== undefined) {
+    if (typeof b.diagnosis !== 'object' || b.diagnosis === null || Array.isArray(b.diagnosis)) throw new Error('备份里的诊断数据格式不对。')
   }
   if (typeof b.records !== 'object' || b.records === null || Array.isArray(b.records)) throw new Error('备份里没有学习进度记录。')
   const entries = Object.entries(b.records as Record<string, unknown>)
@@ -242,10 +254,12 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
 /** 用备份内容替换本机全部进度。先调用 previewRecs 校验。 */
 export function importRecs(raw: string): number {
   const info = previewRecs(raw)
-  const data = JSON.parse(raw) as { records: Record<string, unknown>; wrong?: unknown[] }
+  const data = JSON.parse(raw) as { records: Record<string, unknown>; wrong?: unknown[]; diagnosis?: unknown }
   memory = cleanAll(data.records)
   wrong = Array.isArray(data.wrong) ? data.wrong.map(cleanWrong).filter((x): x is WrongItem => x !== null) : []
   persist()
   persistWrong()
+  // 诊断层：有 diagnosis 则清洗后导入；旧备份（v1/v2，无 diagnosis）视为空诊断层，不清空已有诊断数据
+  if (data.diagnosis !== undefined) replaceLayer(cleanLayer(data.diagnosis))
   return info.records
 }

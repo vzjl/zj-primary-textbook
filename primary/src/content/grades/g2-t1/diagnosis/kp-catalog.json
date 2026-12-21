@@ -1,0 +1,580 @@
+{
+  "gradeId": "g2-t1",
+  "points": [
+    {
+      "kpId": "CN-FOU-001",
+      "subject": "chinese",
+      "name": "汉语拼音复习与生字认读"
+    },
+    {
+      "kpId": "CN-FOU-002",
+      "subject": "chinese",
+      "name": "笔画与笔顺规则"
+    },
+    {
+      "kpId": "CN-FOU-003",
+      "subject": "chinese",
+      "name": "偏旁部首与字形结构"
+    },
+    {
+      "kpId": "CN-FOU-004",
+      "subject": "chinese",
+      "name": "部首查字法"
+    },
+    {
+      "kpId": "CN-FOU-005",
+      "subject": "chinese",
+      "name": "正确、流利朗读"
+    },
+    {
+      "kpId": "CN-FOU-006",
+      "subject": "chinese",
+      "name": "有感情朗读与人物语气"
+    },
+    {
+      "kpId": "CN-FOU-007",
+      "subject": "chinese",
+      "name": "古诗节奏与诵读"
+    },
+    {
+      "kpId": "CN-FOU-008",
+      "subject": "chinese",
+      "name": "默读（不出声、不动唇）"
+    },
+    {
+      "kpId": "CN-WRD-001",
+      "subject": "chinese",
+      "name": "生字认读（五级层次总纲）"
+    },
+    {
+      "kpId": "CN-WRD-002",
+      "subject": "chinese",
+      "name": "生字书写"
+    },
+    {
+      "kpId": "CN-WRD-003",
+      "subject": "chinese",
+      "name": "理解字义"
+    },
+    {
+      "kpId": "CN-WRD-004",
+      "subject": "chinese",
+      "name": "组词"
+    },
+    {
+      "kpId": "CN-WRD-005",
+      "subject": "chinese",
+      "name": "词语在句中运用"
+    },
+    {
+      "kpId": "CN-WRD-006",
+      "subject": "chinese",
+      "name": "形近字辨析"
+    },
+    {
+      "kpId": "CN-WRD-007",
+      "subject": "chinese",
+      "name": "同音字辨析"
+    },
+    {
+      "kpId": "CN-WRD-008",
+      "subject": "chinese",
+      "name": "多音字辨析"
+    },
+    {
+      "kpId": "CN-WRD-009",
+      "subject": "chinese",
+      "name": "近义词辨析（含动词精选）"
+    },
+    {
+      "kpId": "CN-WRD-010",
+      "subject": "chinese",
+      "name": "反义词辨析"
+    },
+    {
+      "kpId": "CN-WRD-011",
+      "subject": "chinese",
+      "name": "量词搭配"
+    },
+    {
+      "kpId": "CN-WRD-012",
+      "subject": "chinese",
+      "name": "词语积累与搭配（叠词/颜色词/成语）"
+    },
+    {
+      "kpId": "CN-SEN-001",
+      "subject": "chinese",
+      "name": "理解句子的意思"
+    },
+    {
+      "kpId": "CN-SEN-002",
+      "subject": "chinese",
+      "name": "句中词语理解（加点词）"
+    },
+    {
+      "kpId": "CN-SEN-003",
+      "subject": "chinese",
+      "name": "句子扩展（写具体）"
+    },
+    {
+      "kpId": "CN-SEN-004",
+      "subject": "chinese",
+      "name": "句子排序"
+    },
+    {
+      "kpId": "CN-SEN-005",
+      "subject": "chinese",
+      "name": "句子仿写"
+    },
+    {
+      "kpId": "CN-SEN-006",
+      "subject": "chinese",
+      "name": "标点符号（问号/感叹号/句号）"
+    },
+    {
+      "kpId": "CN-SEN-007",
+      "subject": "chinese",
+      "name": "反问句与陈述句转换"
+    },
+    {
+      "kpId": "CN-SEN-008",
+      "subject": "chinese",
+      "name": "「把」字句与「被」字句"
+    },
+    {
+      "kpId": "CN-SEN-009",
+      "subject": "chinese",
+      "name": "比喻句"
+    },
+    {
+      "kpId": "CN-SEN-010",
+      "subject": "chinese",
+      "name": "句式造句（有时候…有时候…／如果…就…／只要…就…）"
+    },
+    {
+      "kpId": "CN-REA-001",
+      "subject": "chinese",
+      "name": "读准：读通课文、不添字漏字"
+    },
+    {
+      "kpId": "CN-REA-002",
+      "subject": "chinese",
+      "name": "读懂词语"
+    },
+    {
+      "kpId": "CN-REA-003",
+      "subject": "chinese",
+      "name": "读懂句子"
+    },
+    {
+      "kpId": "CN-REA-004",
+      "subject": "chinese",
+      "name": "提取信息并指读原句"
+    },
+    {
+      "kpId": "CN-REA-005",
+      "subject": "chinese",
+      "name": "分析推断（原因、想法、道理）"
+    },
+    {
+      "kpId": "CN-REA-006",
+      "subject": "chinese",
+      "name": "概括表达"
+    },
+    {
+      "kpId": "CN-REA-007",
+      "subject": "chinese",
+      "name": "图文结合理解"
+    },
+    {
+      "kpId": "CN-REA-008",
+      "subject": "chinese",
+      "name": "证据意识：答案来自哪句话"
+    },
+    {
+      "kpId": "CN-EXP-001",
+      "subject": "chinese",
+      "name": "复述（按顺序说完整）"
+    },
+    {
+      "kpId": "CN-EXP-002",
+      "subject": "chinese",
+      "name": "描述（说清楚、说具体）"
+    },
+    {
+      "kpId": "CN-EXP-003",
+      "subject": "chinese",
+      "name": "创作与想象表达"
+    },
+    {
+      "kpId": "CN-EXP-004",
+      "subject": "chinese",
+      "name": "口语交际：商量"
+    },
+    {
+      "kpId": "CN-EXP-005",
+      "subject": "chinese",
+      "name": "称赞别人（说具体、说真诚）"
+    },
+    {
+      "kpId": "CN-EXP-006",
+      "subject": "chinese",
+      "name": "按顺序说（先…再…然后…最后…）"
+    },
+    {
+      "kpId": "CN-WRI-001",
+      "subject": "chinese",
+      "name": "写话格式与标点"
+    },
+    {
+      "kpId": "CN-WRI-002",
+      "subject": "chinese",
+      "name": "看图写话（四要素）"
+    },
+    {
+      "kpId": "CN-WRI-003",
+      "subject": "chinese",
+      "name": "用「好像／真像」写景物"
+    },
+    {
+      "kpId": "CN-WRI-004",
+      "subject": "chinese",
+      "name": "留言条"
+    },
+    {
+      "kpId": "CN-WRI-005",
+      "subject": "chinese",
+      "name": "写一句完整的话"
+    },
+    {
+      "kpId": "CN-WRI-006",
+      "subject": "chinese",
+      "name": "连句成段"
+    },
+    {
+      "kpId": "CN-WRI-007",
+      "subject": "chinese",
+      "name": "写出感受"
+    },
+    {
+      "kpId": "CN-WRI-008",
+      "subject": "chinese",
+      "name": "写话修改（读一读、改一改）"
+    },
+    {
+      "kpId": "MA-NUM-001",
+      "subject": "math",
+      "name": "100 以内进位加法/退位减的位值理解"
+    },
+    {
+      "kpId": "MA-NUM-002",
+      "subject": "math",
+      "name": "100 以内数的认识：数位、大小、序数"
+    },
+    {
+      "kpId": "MA-NUM-003",
+      "subject": "math",
+      "name": "整十数加减与不进位/不退位两位数加减"
+    },
+    {
+      "kpId": "MA-NUM-004",
+      "subject": "math",
+      "name": "两位数进位加法竖式算法"
+    },
+    {
+      "kpId": "MA-NUM-005",
+      "subject": "math",
+      "name": "两位数退位减法竖式算法"
+    },
+    {
+      "kpId": "MA-NUM-006",
+      "subject": "math",
+      "name": "连加、连减的运算顺序"
+    },
+    {
+      "kpId": "MA-NUM-007",
+      "subject": "math",
+      "name": "加减混合与小括号"
+    },
+    {
+      "kpId": "MA-NUM-008",
+      "subject": "math",
+      "name": "加减估算与验算"
+    },
+    {
+      "kpId": "MA-NUM-009",
+      "subject": "math",
+      "name": "万以内数的认识"
+    },
+    {
+      "kpId": "MA-NUM-010",
+      "subject": "math",
+      "name": "万以内数的比较与近似数"
+    },
+    {
+      "kpId": "MA-NUM-011",
+      "subject": "math",
+      "name": "三位数加减法"
+    },
+    {
+      "kpId": "MA-MUL-001",
+      "subject": "math",
+      "name": "乘法意义与口诀应用（求几个相同加数的和）"
+    },
+    {
+      "kpId": "MA-MUL-002",
+      "subject": "math",
+      "name": "乘法算式各部分名称与读写"
+    },
+    {
+      "kpId": "MA-MUL-003",
+      "subject": "math",
+      "name": "5 的乘法口诀"
+    },
+    {
+      "kpId": "MA-MUL-004",
+      "subject": "math",
+      "name": "2、3、4 的乘法口诀"
+    },
+    {
+      "kpId": "MA-MUL-005",
+      "subject": "math",
+      "name": "6 的乘法口诀"
+    },
+    {
+      "kpId": "MA-MUL-006",
+      "subject": "math",
+      "name": "7、8、9 的乘法口诀"
+    },
+    {
+      "kpId": "MA-MUL-007",
+      "subject": "math",
+      "name": "乘加、乘减两步运算"
+    },
+    {
+      "kpId": "MA-MUL-008",
+      "subject": "math",
+      "name": "平均分与除法意义（等分除/包含除）"
+    },
+    {
+      "kpId": "MA-MUL-009",
+      "subject": "math",
+      "name": "用 2～6 的乘法口诀求商"
+    },
+    {
+      "kpId": "MA-MUL-010",
+      "subject": "math",
+      "name": "用 7～9 的乘法口诀求商"
+    },
+    {
+      "kpId": "MA-MUL-011",
+      "subject": "math",
+      "name": "乘除两步解决问题"
+    },
+    {
+      "kpId": "MA-MUL-012",
+      "subject": "math",
+      "name": "有余数除法"
+    },
+    {
+      "kpId": "MA-MEA-001",
+      "subject": "math",
+      "name": "统一长度单位的必要性"
+    },
+    {
+      "kpId": "MA-MEA-002",
+      "subject": "math",
+      "name": "厘米的认识与用尺测量"
+    },
+    {
+      "kpId": "MA-MEA-003",
+      "subject": "math",
+      "name": "米的认识与米厘米换算"
+    },
+    {
+      "kpId": "MA-MEA-004",
+      "subject": "math",
+      "name": "线段的认识与画线段"
+    },
+    {
+      "kpId": "MA-MEA-005",
+      "subject": "math",
+      "name": "长度估测、单位选择与解决问题"
+    },
+    {
+      "kpId": "MA-MEA-006",
+      "subject": "math",
+      "name": "身体尺与非标准测量"
+    },
+    {
+      "kpId": "MA-MEA-007",
+      "subject": "math",
+      "name": "认识钟面、整时与半时"
+    },
+    {
+      "kpId": "MA-MEA-008",
+      "subject": "math",
+      "name": "几时几分与分钟"
+    },
+    {
+      "kpId": "MA-MEA-009",
+      "subject": "math",
+      "name": "克与千克"
+    },
+    {
+      "kpId": "MA-GEO-001",
+      "subject": "math",
+      "name": "角的初步认识：顶点与两条边"
+    },
+    {
+      "kpId": "MA-GEO-002",
+      "subject": "math",
+      "name": "直角、锐角、钝角的辨认"
+    },
+    {
+      "kpId": "MA-GEO-003",
+      "subject": "math",
+      "name": "观察物体：从不同方向看"
+    },
+    {
+      "kpId": "MA-GEO-004",
+      "subject": "math",
+      "name": "方向与位置：东、南、西、北"
+    },
+    {
+      "kpId": "MA-GEO-005",
+      "subject": "math",
+      "name": "图形的运动：平移、旋转、轴对称"
+    },
+    {
+      "kpId": "MA-GEO-006",
+      "subject": "math",
+      "name": "平面图形的认识（一年级衔接）"
+    },
+    {
+      "kpId": "MA-GEO-007",
+      "subject": "math",
+      "name": "图形拼组与计数（一年级衔接）"
+    },
+    {
+      "kpId": "MA-REL-001",
+      "subject": "math",
+      "name": "相同加数求和的乘法模型"
+    },
+    {
+      "kpId": "MA-REL-002",
+      "subject": "math",
+      "name": "平均分模型：等分除与包含除"
+    },
+    {
+      "kpId": "MA-REL-003",
+      "subject": "math",
+      "name": "相差关系：比多、比少"
+    },
+    {
+      "kpId": "MA-REL-004",
+      "subject": "math",
+      "name": "倍数关系初步"
+    },
+    {
+      "kpId": "MA-REL-005",
+      "subject": "math",
+      "name": "单价×数量=总价"
+    },
+    {
+      "kpId": "MA-REL-006",
+      "subject": "math",
+      "name": "两步应用题的关系链（先求…再求…）"
+    },
+    {
+      "kpId": "MA-REL-007",
+      "subject": "math",
+      "name": "有余数除法中的数量关系"
+    },
+    {
+      "kpId": "MA-LOG-001",
+      "subject": "math",
+      "name": "按给定标准分类并表示结果"
+    },
+    {
+      "kpId": "MA-LOG-002",
+      "subject": "math",
+      "name": "逐层分类与多维标准"
+    },
+    {
+      "kpId": "MA-LOG-003",
+      "subject": "math",
+      "name": "数学广角：搭配（排列与组合）"
+    },
+    {
+      "kpId": "MA-LOG-004",
+      "subject": "math",
+      "name": "找规律：乘法口诀表中的规律"
+    },
+    {
+      "kpId": "MA-LOG-005",
+      "subject": "math",
+      "name": "判断与简单推理（够不够、对不对）"
+    },
+    {
+      "kpId": "MA-LOG-006",
+      "subject": "math",
+      "name": "数据分类与统计推理"
+    },
+    {
+      "kpId": "MA-EXP-001",
+      "subject": "math",
+      "name": "用图表/算式表达分类与数量结果"
+    },
+    {
+      "kpId": "MA-EXP-002",
+      "subject": "math",
+      "name": "竖式规范表达计算过程"
+    },
+    {
+      "kpId": "MA-EXP-003",
+      "subject": "math",
+      "name": "用数学语言说明算法与理由"
+    },
+    {
+      "kpId": "MA-EXP-004",
+      "subject": "math",
+      "name": "用口诀与符号表达规律"
+    },
+    {
+      "kpId": "MA-EXP-005",
+      "subject": "math",
+      "name": "数据收集与整理表达（统计表/条形图）"
+    },
+    {
+      "kpId": "MA-APP-001",
+      "subject": "math",
+      "name": "应用题建模五步法"
+    },
+    {
+      "kpId": "MA-APP-002",
+      "subject": "math",
+      "name": "测量类实际问题"
+    },
+    {
+      "kpId": "MA-APP-003",
+      "subject": "math",
+      "name": "购物与生活两步问题"
+    },
+    {
+      "kpId": "MA-APP-004",
+      "subject": "math",
+      "name": "校园小导游路线设计"
+    },
+    {
+      "kpId": "MA-APP-005",
+      "subject": "math",
+      "name": "身体尺估测实践"
+    },
+    {
+      "kpId": "MA-APP-006",
+      "subject": "math",
+      "name": "统计应用"
+    }
+  ]
+}

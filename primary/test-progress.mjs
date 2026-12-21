@@ -33,7 +33,7 @@ ok('未学课时为空', JSON.stringify(p.getRec('x9')) === '{}')
 
 const raw = p.exportRecs()
 const data = JSON.parse(raw)
-ok('导出格式', data.format === 'zj-primary-progress' && data.version === 2 && typeof data.exportedAt === 'string')
+ok('导出格式', data.format === 'zj-primary-progress' && data.version === 3 && typeof data.exportedAt === 'string')
 ok('导出含两条', Object.keys(data.records).length === 2)
 
 ok('预览返回条数', p.previewRecs(raw).records === 2)
@@ -46,7 +46,7 @@ ok('空进度也能导出', JSON.parse(p.exportRecs()).records && Object.keys(JS
 
 throws('非 JSON', () => p.previewRecs('hello'), '无法读取 JSON')
 throws('非本应用备份', () => p.previewRecs('{"format":"other","version":1,"records":{}}'), '不是拾阶小学')
-throws('版本不兼容', () => p.previewRecs('{"format":"zj-primary-progress","version":3,"records":{"m01":{}}}'), '不兼容')
+throws('版本不兼容', () => p.previewRecs('{"format":"zj-primary-progress","version":9,"records":{"m01":{}}}'), '不兼容')
 throws('未知顶层字段', () =>
   p.previewRecs('{"format":"zj-primary-progress","version":1,"records":{"m01":{}},"evil":1}'), '无法识别的字段',
 )

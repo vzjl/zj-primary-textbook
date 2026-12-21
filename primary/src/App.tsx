@@ -10,6 +10,10 @@ import {
 } from './progress'
 import { HandsView } from './Hands'
 import { PaperView } from './Paper'
+import { D0View, LearningMap } from './DiagView'
+import { NineStepView } from './NineStep'
+import { findD0, kpsOfLesson } from './diagContent'
+import { localDate, recordAnswer } from './diagnosis'
 
 type PaperMode = 'full' | 'wrong'
 type View =
@@ -18,6 +22,9 @@ type View =
   | { kind: 'lesson'; id: string }
   | { kind: 'paper'; id: string; mode: PaperMode }
   | { kind: 'wrongbook'; subject?: Subject }
+  | { kind: 'diag' }
+  | { kind: 'd0'; id: string }
+  | { kind: 'nine'; kpId: string }
 
 const SUBJECT_ICON: Record<Subject, string> = { math: '🧮', chinese: '📖' }
 const GRADE_KEY = 'zj-primary-grade'
@@ -62,9 +69,47 @@ export function App() {
         onPick={(subject) => setView({ kind: 'subject', subject })}
         onOpenPaper={(id, mode = 'full') => setView({ kind: 'paper', id, mode })}
         onWrongBook={(subject) => setView({ kind: 'wrongbook', subject })}
+        onDiag={() => setView({ kind: 'diag' })}
         onChange={bump}
       />
     )
+  if (view.kind === 'diag') {
+    return (
+      <LearningMap
+        gradeId={gradeId}
+        onStartD0={(id) => setView({ kind: 'd0', id })}
+        onOpenLesson={(id) => setView({ kind: 'lesson', id })}
+        onStartNine={(kpId) => setView({ kind: 'nine', kpId })}
+        onBack={() => setView({ kind: 'home' })}
+        onChange={bump}
+      />
+    )
+  }
+  if (view.kind === 'nine') {
+    return (
+      <NineStepView
+        key={view.kpId}
+        gradeId={gradeId}
+        kpId={view.kpId}
+        onExit={() => setView({ kind: 'diag' })}
+        onOpenLesson={(id) => setView({ kind: 'lesson', id })}
+        onChange={bump}
+      />
+    )
+  }
+  if (view.kind === 'd0') {
+    const paper = findD0(view.id)
+    if (!paper) return <div className="page">没有找到这张摸底卷。</div>
+    return (
+      <D0View
+        key={paper.id}
+        paper={paper}
+        gradeId={gradeId}
+        onDone={bump}
+        onBack={() => setView({ kind: 'diag' })}
+      />
+    )
+  }
   if (view.kind === 'wrongbook') {
     return (
       <WrongBookView
@@ -179,12 +224,13 @@ function PaperList({ gradeId, onOpenPaper }: { gradeId: string; onOpenPaper: (id
   )
 }
 
-function Home({ gradeId, onGrade, onPick, onOpenPaper, onWrongBook, onChange }: {
+function Home({ gradeId, onGrade, onPick, onOpenPaper, onWrongBook, onDiag, onChange }: {
   gradeId: string
   onGrade: (id: string) => void
   onPick: (s: Subject) => void
   onOpenPaper: (id: string, mode?: PaperMode) => void
   onWrongBook: (subject?: Subject) => void
+  onDiag: () => void
   onChange: () => void
 }) {
   const g = gradeOf(gradeId)
@@ -229,6 +275,7 @@ function Home({ gradeId, onGrade, onPick, onOpenPaper, onWrongBook, onChange }: 
         ))}
       </div>
       <div className="home-quick">
+        <button className="btn primary" onClick={onDiag}>🧭 我的学习地图（摸底 · 今日任务 · 复习 · 周报）</button>
         <button className="btn ghost" onClick={() => onWrongBook()}>📕 我的错题本{wrongTotal > 0 ? `（${wrongTotal}）` : ''}</button>
       </div>
       <PaperList gradeId={gradeId} onOpenPaper={onOpenPaper} />
@@ -622,9 +669,29 @@ function LessonView(props: {
           key={`${lesson.id}-quiz`}
           quiz={lesson.quiz}
           done={!!rec.done}
-          onFinish={(right, total) => {
+          onFinish={(right, total, picked) => {
             setQuizScore({ right, total })
             saveRec(lesson.id, { done: true, score: right })
+            // 写入诊断层：把本节检测题按知识点记录作答（第一题基础，最后一题变式）
+            const kps = kpsOfLesson(lesson.id)
+            const qs = lesson.quiz
+            if (kps.length > 0) {
+              qs.forEach((q, qi) => {
+                const kpId = kps[qi % kps.length]
+                const difficulty = qi === qs.length - 1 && qs.length > 1 ? 'variant' : 'basic'
+                recordAnswer({
+                  gradeId,
+                  subject: lesson.subject,
+                  kpId,
+                  lessonId: lesson.id,
+                  questionKey: `${lesson.id}-q${qi}`,
+                  correct: picked[qi] === q.answer,
+                  difficulty,
+                  estSec: 30,
+                  today: localDate(),
+                })
+              })
+            }
             onChange()
           }}
         />
@@ -671,7 +738,7 @@ function blockLabel(kind?: string) {
   }
 }
 
-function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFinish: (right: number, total: number) => void }) {
+function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFinish: (right: number, total: number, picked: Record<number, number>) => void }) {
   const [picked, setPicked] = useState<Record<number, number>>({})
   const [finished, setFinished] = useState(false)
   const all = quiz.length
@@ -684,7 +751,7 @@ function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFin
     if (Object.keys(next).length === all && !finished) {
       setFinished(true)
       const right = quiz.reduce((n, q, i) => n + (next[i] === q.answer ? 1 : 0), 0)
-      onFinish(right, all)
+      onFinish(right, all, next)
     }
   }
 

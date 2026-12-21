@@ -9,6 +9,7 @@
     "build:chinese": "node offline.mjs --only chinese",
     "build:web": "node pwa.mjs",
     "serve:web": "node serve-web.mjs",
-    "check": "node validate-content.mjs && tsc --noEmit"
+    "check": "node validate-content.mjs && node validate-diagnosis.mjs && tsc --noEmit",
+    "test": "node test-progress.mjs && node test-diagnosis.mjs"
   }
 }

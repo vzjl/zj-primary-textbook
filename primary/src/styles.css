@@ -1757,3 +1757,90 @@ button:active {
     flex-wrap: wrap;
   }
 }
+
+/* ===== 个性化学习地图（诊断层） ===== */
+.diag-page, .d0-page { padding-bottom: 48px; }
+.diag-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+.diag-tabs .chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line, #dfe3da); background: #fff; cursor: pointer; font-size: 15px; }
+.diag-tabs .chip.active { background: #2f6f4f; color: #fff; border-color: #2f6f4f; }
+.diag-card { background: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.diag-card h3 { margin: 0 0 8px; font-size: 18px; }
+.diag-card h4 { margin: 14px 0 8px; font-size: 15px; color: #555; }
+.diag-card p { margin: 6px 0; line-height: 1.6; }
+.diag-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
+.diag-row label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #555; }
+.diag-row select, .diag-row input { padding: 8px 10px; border-radius: 10px; border: 1px solid #cfd6cb; font-size: 15px; min-width: 96px; }
+.state-bars { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.state-bar { display: flex; flex-direction: column; align-items: center; min-width: 72px; padding: 8px 10px; border-radius: 12px; background: #f3f5f0; }
+.state-bar .sb-name { font-size: 12px; color: #666; }
+.state-bar .sb-num { font-size: 20px; font-weight: 700; }
+.state-bar.st-exposed { background: #fde8e8; }
+.state-bar.st-learning { background: #fff3d6; }
+.state-bar.st-proficient { background: #e3f2e6; }
+.state-bar.st-mastered { background: #d7ecdf; }
+.kp-group { margin-top: 10px; }
+.kp-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.kp-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 13px; background: #f3f5f0; color: #444; border: 1px solid transparent; }
+.kp-chip .kp-state { font-weight: 700; font-size: 12px; opacity: .8; }
+.kp-chip.st-untouched { background: #f3f5f0; color: #888; }
+.kp-chip.st-exposed { background: #fde8e8; color: #9b2c2c; }
+.kp-chip.st-learning { background: #fff3d6; color: #8a5a00; }
+.kp-chip.st-proficient { background: #e3f2e6; color: #2f6f4f; }
+.kp-chip.st-mastered { background: #d7ecdf; color: #1e5636; }
+.task-list, .review-list, .err-list { display: flex; flex-direction: column; gap: 8px; }
+.task-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #f7f8f4; }
+.task-item.track-review { background: #eef4ff; }
+.task-item.track-gap { background: #fff7e6; }
+.task-track { font-size: 13px; white-space: nowrap; }
+.task-main { flex: 1; display: flex; flex-direction: column; font-size: 15px; }
+.task-main small { color: #777; font-size: 12px; }
+.review-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #f7f8f4; font-size: 14px; flex-wrap: wrap; }
+.review-item.due { background: #eef4ff; }
+.review-kp { flex: 1; min-width: 120px; }
+.review-state { color: #666; font-size: 12px; }
+.review-due { color: #2f6f4f; font-size: 13px; }
+.report-note { color: #777; font-size: 13px; }
+.report-grid { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.report-grid > div { flex: 1 1 120px; display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: #f7f8f4; }
+.report-grid span { font-size: 12px; color: #777; }
+.report-grid strong { font-size: 20px; }
+.focus-list { margin: 0; padding-left: 18px; }
+.focus-list li { margin: 6px 0; }
+.focus-list small { margin-left: 6px; color: #888; }
+.err-item { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff6f6; }
+.err-tag { flex: 0 0 auto; align-self: flex-start; padding: 3px 8px; border-radius: 8px; background: #fde8e8; color: #9b2c2c; font-size: 12px; font-weight: 700; }
+.err-main { flex: 1; font-size: 14px; }
+.err-main small { color: #888; margin-left: 6px; }
+.err-action { color: #555; font-size: 13px; margin-top: 4px; line-height: 1.5; }
+
+/* D0 摸底卷 */
+.d0-progress { margin: 12px 0; font-size: 14px; color: #555; }
+.d0-bar { height: 8px; border-radius: 999px; background: #e8ece4; overflow: hidden; margin-top: 6px; }
+.d0-bar span { display: block; height: 100%; background: #2f6f4f; transition: width .2s; }
+.d0-q { margin-bottom: 12px; }
+.d0-tier { display: inline-block; padding: 1px 7px; border-radius: 6px; background: #eef2ea; color: #555; font-size: 12px; margin-right: 6px; }
+.d0-tier.oral { background: #eef4ff; color: #2c5282; }
+.d0-passage { background: #f7f8f4; border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 15px; line-height: 1.8; }
+.d0-passage summary { font-weight: 700; cursor: pointer; }
+.d0-passage p { margin: 6px 0; }
+.d0-open { width: 100%; min-height: 64px; resize: vertical; font-family: inherit; }
+.d0-self { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; margin: -6px 0 12px; font-size: 14px; color: #555; }
+@media (max-width: 560px) {
+  .diag-card { padding: 14px; }
+  .state-bar { min-width: 60px; padding: 6px 8px; }
+  .diag-row label { flex: 1 1 40%; }
+}
+
+/* ===== 九步教学模板 ===== */
+.ns-page { padding-bottom: 48px; }
+.ns-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0 16px; }
+.ns-step { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; border: 1px solid #dfe3da; background: #fff; font-size: 13px; cursor: pointer; color: #555; }
+.ns-step.active { background: #2f6f4f; color: #fff; border-color: #2f6f4f; }
+.ns-step.done { background: #e3f2e6; border-color: #b8dcc3; color: #2f6f4f; }
+.ns-step-dot { font-size: 14px; }
+.ns-tag { display: inline-block; padding: 2px 10px; border-radius: 8px; background: #fde8e8; color: #9b2c2c; }
+.ns-item { margin: 10px 0 16px; }
+.ns-demo { background: #f7f8f4; border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+.ns-encourage { font-size: 17px; color: #2f6f4f; font-weight: 600; }
+.kp-chip { cursor: pointer; font-family: inherit; }
+button.kp-chip:hover { border-color: #2f6f4f; }

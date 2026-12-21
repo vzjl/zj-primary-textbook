@@ -1,0 +1,13 @@
+{
+  "defaultGrade": "g2-t1",
+  "grades": [
+    {
+      "id": "g2-t1",
+      "name": "二年级上册",
+      "short": "二上",
+      "grade": 2,
+      "term": 1,
+      "subjects": ["math", "chinese"]
+    }
+  ]
+}

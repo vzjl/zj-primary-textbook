@@ -1,85 +1,239 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Lesson, Quiz, Subject } from './types'
-import { SUBJECT_NAME, SUBJECT_TAGLINE, forSubject, findLesson, unitsOf } from './content'
-import { allRecs, exportRecs, getRec, importRecs, previewRecs, resetRecs, saveRec } from './progress'
+import {
+  SUBJECT_NAME, SUBJECT_TAGLINE, forSubject, findLesson, findPaper, papersOf, unitsOf,
+  grades, DEFAULT_GRADE, GradeInfo,
+} from './content'
+import {
+  allRecs, exportRecs, getRec, importRecs, previewRecs, resetRecs, saveRec,
+  allWrong, wrongOf, wrongCount, addWrong, removeWrong, resetWrong, WrongItem,
+} from './progress'
 import { HandsView } from './Hands'
+import { PaperView } from './Paper'
 
-type View = { kind: 'home' } | { kind: 'subject'; subject: Subject } | { kind: 'lesson'; id: string }
+type PaperMode = 'full' | 'wrong'
+type View =
+  | { kind: 'home' }
+  | { kind: 'subject'; subject: Subject }
+  | { kind: 'lesson'; id: string }
+  | { kind: 'paper'; id: string; mode: PaperMode }
+  | { kind: 'wrongbook'; subject?: Subject }
 
 const SUBJECT_ICON: Record<Subject, string> = { math: '🧮', chinese: '📖' }
+const GRADE_KEY = 'zj-primary-grade'
+
+function loadGrade(): string {
+  try {
+    const v = localStorage.getItem(GRADE_KEY)
+    if (v && grades.some((g) => g.id === v)) return v
+  } catch { /* ignore */ }
+  return DEFAULT_GRADE
+}
+
+function gradeName(id: string): string {
+  return grades.find((g) => g.id === id)?.name || id
+}
+
+function gradeOf(id: string): GradeInfo {
+  return grades.find((g) => g.id === id) || grades[0]
+}
 
 export function App() {
   const [view, setView] = useState<View>({ kind: 'home' })
+  const [gradeId, setGradeId] = useState<string>(loadGrade)
   const [, setTick] = useState(0)
   const bump = () => setTick((t) => t + 1)
 
+  const pickGrade = (id: string) => {
+    setGradeId(id)
+    try { localStorage.setItem(GRADE_KEY, id) } catch { /* ignore */ }
+    setView({ kind: 'home' })
+  }
+
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [view])
+  }, [view, gradeId])
 
-  if (view.kind === 'home') return <Home onPick={(subject) => setView({ kind: 'subject', subject })} onChange={bump} />
+  if (view.kind === 'home')
+    return (
+      <Home
+        gradeId={gradeId}
+        onGrade={pickGrade}
+        onPick={(subject) => setView({ kind: 'subject', subject })}
+        onOpenPaper={(id, mode = 'full') => setView({ kind: 'paper', id, mode })}
+        onWrongBook={(subject) => setView({ kind: 'wrongbook', subject })}
+        onChange={bump}
+      />
+    )
+  if (view.kind === 'wrongbook') {
+    return (
+      <WrongBookView
+        gradeId={gradeId}
+        initialSubject={view.subject}
+        onHome={() => setView({ kind: 'home' })}
+        onOpenPaper={(id) => setView({ kind: 'paper', id, mode: 'wrong' })}
+        onChange={bump}
+      />
+    )
+  }
   if (view.kind === 'subject') {
     return (
       <SubjectView
+        gradeId={gradeId}
         subject={view.subject}
         onHome={() => setView({ kind: 'home' })}
         onSwitch={(s) => setView({ kind: 'subject', subject: s })}
         onOpen={(id) => setView({ kind: 'lesson', id })}
+        onOpenPaper={(id, mode) => setView({ kind: 'paper', id, mode: mode ?? 'full' })}
+        onWrongBook={() => setView({ kind: 'wrongbook', subject: view.subject })}
       />
     )
   }
-  const lesson = findLesson(view.id)
+  if (view.kind === 'paper') {
+    const paper = findPaper(view.id, gradeId)
+    if (!paper) return <div className="page">没有找到这张卷子。</div>
+    const wrongs = wrongOf(paper.subject, gradeId).filter((w) => w.paperId === paper.id)
+    if (view.mode === 'wrong' && wrongs.length === 0) {
+      return (
+        <div className="page">
+          <TopBar onHome={() => setView({ kind: 'subject', subject: paper.subject })} title="重做错题" />
+          <div className="intro-card"><span className="mascot">🎉</span><p>这张卷子暂时没有错题，不需要重做。</p></div>
+        </div>
+      )
+    }
+    return (
+      <PaperView
+        key={`${paper.id}-${view.mode}`}
+        paper={paper}
+        gradeId={gradeId}
+        mode={view.mode}
+        wrongItems={wrongs}
+        onBack={() => setView({ kind: 'subject', subject: paper.subject })}
+        onFinish={(score, total, newWrongs, fixedKeys) => {
+          saveRec(paper.id, { done: true, paperScore: score, paperTotal: total })
+          if (view.mode === 'wrong') {
+            for (const key of fixedKeys) removeWrong(paper.subject, gradeId, paper.id, key)
+          } else {
+            for (const w of newWrongs) addWrong(w)
+          }
+          bump()
+        }}
+      />
+    )
+  }
+  const lesson = findLesson(view.id, gradeId)
   if (!lesson) return <div className="page">没有找到这一节内容。</div>
   return (
     <LessonView
       key={lesson.id}
+      gradeId={gradeId}
       lesson={lesson}
       onBack={() => setView({ kind: 'subject', subject: lesson.subject })}
       onOpen={(id) => setView({ kind: 'lesson', id })}
+      onOpenPaper={(id, mode) => setView({ kind: 'paper', id, mode: mode ?? 'full' })}
       onChange={bump}
     />
   )
 }
 
-function ProgressBadge({ subject }: { subject: Subject }) {
-  const ls = forSubject(subject)
+function ProgressBadge({ subject, gradeId }: { subject: Subject; gradeId: string }) {
+  const ls = forSubject(subject, gradeId)
   const recs = allRecs()
   const done = ls.filter((l) => recs[l.id]?.done).length
+  return <span className="badge">已完成 {done}/{ls.length}</span>
+}
+
+function PaperList({ gradeId, onOpenPaper }: { gradeId: string; onOpenPaper: (id: string, mode?: PaperMode) => void }) {
+  const list = papersOf('math', gradeId).concat(papersOf('chinese', gradeId))
+  if (list.length === 0) return null
+  const recs = allRecs()
   return (
-    <span className="badge">
-      已完成 {done}/{ls.length}
-    </span>
+    <section className="paper-entry">
+      <h3>📝 闯关测评卷</h3>
+      <div className="paper-entry-list">
+        {list.map((p) => {
+          const r = recs[p.id] || {}
+          const n = wrongOf(p.subject, gradeId).filter((w) => w.paperId === p.id).length
+          return (
+            <div key={p.id} className={`paper-entry-card ${r.done ? 'done' : ''}`}>
+              <button className="pe-open" onClick={() => onOpenPaper(p.id)}>
+                <span className="pe-icon">📄</span>
+                <span className="pe-main">
+                  <span className="pe-title">{p.title}</span>
+                  <span className="pe-sub">
+                    {SUBJECT_NAME[p.subject]}
+                    {r.done ? ` · 得分 ${r.paperScore}/${r.paperTotal}` : ' · 还没做'}
+                    {n > 0 ? ` · ❌ 错题 ${n}` : ''}
+                  </span>
+                </span>
+                <span className="lc-state">{r.done ? '✓' : '›'}</span>
+              </button>
+              {n > 0 ? (
+                <button className="pe-redo" onClick={() => onOpenPaper(p.id, 'wrong')}>只重做 {n} 道错题</button>
+              ) : null}
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
-function Home({ onPick, onChange }: { onPick: (s: Subject) => void; onChange: () => void }) {
+function Home({ gradeId, onGrade, onPick, onOpenPaper, onWrongBook, onChange }: {
+  gradeId: string
+  onGrade: (id: string) => void
+  onPick: (s: Subject) => void
+  onOpenPaper: (id: string, mode?: PaperMode) => void
+  onWrongBook: (subject?: Subject) => void
+  onChange: () => void
+}) {
+  const g = gradeOf(gradeId)
+  const wrongTotal = g.subjects.reduce((n, s) => n + wrongCount(s, gradeId), 0)
   return (
     <div className="page home">
       <header className="hero">
         <div className="logo">拾阶小学</div>
-        <h1>二年级上册 · 互动教材</h1>
+        <h1>{g.name} · 互动教材</h1>
         <p className="sub">会讲解 · 能动手 · 纯离线</p>
       </header>
+      {grades.length > 1 ? (
+        <div className="grade-switch">
+          <span className="grade-label">选择年级学期</span>
+          <div className="grade-chips">
+            {grades.map((x) => (
+              <button key={x.id} className={`chip ${x.id === gradeId ? 'active' : ''}`} onClick={() => onGrade(x.id)}>
+                {x.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <div className="subject-cards">
-        {(Object.keys(SUBJECT_NAME) as Subject[]).map((s) => (
+        {g.subjects.map((s) => (
           <button key={s} className={`subject-card ${s}`} onClick={() => onPick(s)}>
             <span className="sc-icon">{SUBJECT_ICON[s]}</span>
             <span className="sc-name">{SUBJECT_NAME[s]}</span>
             <span className="sc-tag">{SUBJECT_TAGLINE[s]}</span>
-            <ProgressBadge subject={s} />
+            <ProgressBadge subject={s} gradeId={gradeId} />
+            {wrongCount(s, gradeId) > 0 ? <span className="badge wrong-badge">错题 {wrongCount(s, gradeId)}</span> : null}
           </button>
         ))}
       </div>
+      <div className="home-quick">
+        <button className="btn ghost" onClick={() => onWrongBook()}>📕 我的错题本{wrongTotal > 0 ? `（${wrongTotal}）` : ''}</button>
+      </div>
+      <PaperList gradeId={gradeId} onOpenPaper={onOpenPaper} />
       <p className="footnote">进度保存在本机浏览器里，不上传网络；换电脑或清浏览器数据会清空进度。</p>
-      <BackupPanel onChange={onChange} />
+      <BackupPanel onChange={onChange} gradeId={gradeId} />
     </div>
   )
 }
 
-/** 进度备份与恢复：导出为本机 JSON 文件，换设备/清缓存前先存一份。 */
-function BackupPanel({ onChange }: { onChange: () => void }) {
+/** 进度备份、恢复与重置。 */
+function BackupPanel({ onChange, gradeId }: { onChange: () => void; gradeId: string }) {
   const [msg, setMsg] = useState('')
   const [pending, setPending] = useState<{ raw: string; count: number } | null>(null)
+  const [resetTarget, setResetTarget] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const save = () => {
@@ -107,9 +261,9 @@ function BackupPanel({ onChange }: { onChange: () => void }) {
     try {
       if (file.size > 512 * 1024) throw new Error('备份文件超过 512 KB，不像是本教材的进度备份。')
       const raw = await file.text()
-      const count = previewRecs(raw)
-      setPending({ raw, count })
-      setMsg(`校验通过，共 ${count} 条记录。导入后会替换本机全部学习进度。`)
+      const info = previewRecs(raw)
+      setPending({ raw, count: info.records })
+      setMsg(`校验通过，共 ${info.records} 条学习记录、${info.wrong} 条错题。导入后会替换本机全部进度。`)
     } catch (e) {
       setMsg(e instanceof Error ? e.message : '无法读取这个文件。')
     }
@@ -128,17 +282,45 @@ function BackupPanel({ onChange }: { onChange: () => void }) {
     }
   }
 
+  const doReset = () => {
+    const t = resetTarget
+    setResetTarget(null)
+    if (!t) return
+    if (t === 'all') {
+      resetRecs()
+      resetWrong()
+      setMsg('已清空全部学习进度和错题本。')
+    } else if (t === 'allWrong') {
+      resetWrong()
+      setMsg('已清空全部错题本。')
+    } else if (t.startsWith('subject:')) {
+      const s = t.slice(8) as Subject
+      resetRecs(forSubject(s, gradeId).map((l) => l.id).concat(papersOf(s, gradeId).map((p) => p.id)))
+      resetWrong(s)
+      setMsg(`已清空${SUBJECT_NAME[s]}的进度和错题。`)
+    } else if (t.startsWith('subjectWrong:')) {
+      const s = t.slice(13) as Subject
+      resetWrong(s)
+      setMsg(`已清空${SUBJECT_NAME[s]}的错题本。`)
+    }
+    onChange()
+  }
+
+  const g = gradeOf(gradeId)
+  const resetOptions: { id: string; label: string }[] = [
+    { id: 'allWrong', label: '清空全部错题本' },
+    ...g.subjects.map((s) => ({ id: `subjectWrong:${s}`, label: `清空${SUBJECT_NAME[s]}错题` })),
+    ...g.subjects.map((s) => ({ id: `subject:${s}`, label: `重置${SUBJECT_NAME[s]}全部进度` })),
+    { id: 'all', label: '重置全部进度（含错题本）' },
+  ]
+
   return (
     <details className="backup">
       <summary>进度与备份</summary>
       <p>进度只存在这台设备的浏览器里。换设备、清理浏览器数据或重置前，先导出备份；导入会替换本机全部进度。</p>
       <div className="backup-actions">
-        <button type="button" className="btn ghost" onClick={save}>
-          导出进度
-        </button>
-        <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}>
-          导入进度
-        </button>
+        <button type="button" className="btn ghost" onClick={save}>导出进度</button>
+        <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}>导入进度</button>
         <input
           ref={fileRef}
           type="file"
@@ -152,63 +334,69 @@ function BackupPanel({ onChange }: { onChange: () => void }) {
       </div>
       {pending && (
         <div className="backup-confirm">
-          <button type="button" className="btn primary" onClick={confirmImport}>
-            确认导入
-          </button>
-          <button
-            type="button"
-            className="btn ghost"
-            onClick={() => {
-              setPending(null)
-              setMsg('已取消，进度未更改。')
-            }}
-          >
-            取消
-          </button>
+          <button type="button" className="btn primary" onClick={confirmImport}>确认导入</button>
+          <button type="button" className="btn ghost" onClick={() => { setPending(null); setMsg('已取消，进度未更改。') }}>取消</button>
         </div>
       )}
-      {msg ? (
-        <p className="backup-msg" role="status">
-          {msg}
-        </p>
-      ) : null}
+      <div className="reset-list">
+        <span className="reset-label">重置进度</span>
+        {resetOptions.map((o) => (
+          <button key={o.id} type="button" className="linklike danger" onClick={() => setResetTarget(o.id)}>{o.label}</button>
+        ))}
+      </div>
+      {resetTarget && (
+        <div className="backup-confirm">
+          <span>确定要执行吗？此操作不能撤销。</span>
+          <button type="button" className="btn danger" onClick={doReset}>确定重置</button>
+          <button type="button" className="btn ghost" onClick={() => setResetTarget(null)}>取消</button>
+        </div>
+      )}
+      {msg ? <p className="backup-msg" role="status">{msg}</p> : null}
     </details>
   )
 }
 
-function SubjectView(props: { subject: Subject; onHome: () => void; onSwitch: (s: Subject) => void; onOpen: (id: string) => void }) {
-  const { subject, onHome, onSwitch, onOpen } = props
-  const units = unitsOf(subject)
+function SubjectView(props: {
+  gradeId: string
+  subject: Subject
+  onHome: () => void
+  onSwitch: (s: Subject) => void
+  onOpen: (id: string) => void
+  onOpenPaper: (id: string, mode?: PaperMode) => void
+  onWrongBook: () => void
+}) {
+  const { gradeId, subject, onHome, onSwitch, onOpen, onOpenPaper, onWrongBook } = props
+  const units = unitsOf(subject, gradeId)
   const recs = allRecs()
+  const papers = papersOf(subject, gradeId)
+  const wrongN = wrongCount(subject, gradeId)
   return (
     <div className="page">
       <TopBar
         onHome={onHome}
         right={
           <div className="switch">
-            {(Object.keys(SUBJECT_NAME) as Subject[]).map((s) => (
-              <button key={s} className={`chip ${s === subject ? 'active' : ''}`} onClick={() => onSwitch(s)}>
-                {SUBJECT_NAME[s]}
-              </button>
+            {gradeOf(gradeId).subjects.map((s) => (
+              <button key={s} className={`chip ${s === subject ? 'active' : ''}`} onClick={() => onSwitch(s)}>{SUBJECT_NAME[s]}</button>
             ))}
           </div>
         }
       />
       <div className={`subject-head ${subject}`}>
         <div>
-          <h2>
-            {SUBJECT_ICON[subject]} {SUBJECT_NAME[subject]} · 二年级上册
-          </h2>
+          <h2>{SUBJECT_ICON[subject]} {SUBJECT_NAME[subject]} · {gradeName(gradeId)}</h2>
           <p>{SUBJECT_TAGLINE[subject]}</p>
         </div>
-        <ProgressBadge subject={subject} />
+        <ProgressBadge subject={subject} gradeId={gradeId} />
       </div>
+      {wrongN > 0 ? (
+        <button className="wrongbook-strip" onClick={onWrongBook}>
+          📕 本科错题本有 <strong>{wrongN}</strong> 道题，点此重做 →
+        </button>
+      ) : null}
       {units.map((u) => (
         <section key={u.unitNo} className="unit">
-          <h3>
-            <span className="unit-no">{u.unitNo}</span>
-            {u.unit}
-          </h3>
+          <h3><span className="unit-no">{u.unitNo}</span>{u.unit}</h3>
           <div className="lesson-grid">
             {u.lessons.map((l) => {
               const r = recs[l.id] || {}
@@ -217,10 +405,7 @@ function SubjectView(props: { subject: Subject; onHome: () => void; onSwitch: (s
                   <span className="lc-no">{l.no}</span>
                   <span className="lc-main">
                     <span className="lc-title">{l.title}</span>
-                    <span className="lc-sub">
-                      {l.page ? `教材第 ${l.page} 页` : ''}
-                      {r.hands ? ' · ✋ 已动手' : ''}
-                    </span>
+                    <span className="lc-sub">{l.page ? `教材第 ${l.page} 页` : ''}{r.hands ? ' · ✋ 已动手' : ''}</span>
                   </span>
                   <span className="lc-state">{r.done ? '✓' : '›'}</span>
                 </button>
@@ -229,6 +414,109 @@ function SubjectView(props: { subject: Subject; onHome: () => void; onSwitch: (s
           </div>
         </section>
       ))}
+      {papers.length > 0 ? (
+        <section className="unit">
+          <h3><span className="unit-no">📝</span>闯关测评卷</h3>
+          <div className="lesson-grid">
+            {papers.map((p) => {
+              const r = recs[p.id] || {}
+              const n = wrongOf(subject, gradeId).filter((w) => w.paperId === p.id).length
+              return (
+                <div key={p.id} className={`paper-card ${r.done ? 'done' : ''}`}>
+                  <button className="lesson-card-inner" onClick={() => onOpenPaper(p.id)}>
+                    <span className="lc-no">卷</span>
+                    <span className="lc-main">
+                      <span className="lc-title">{p.title}</span>
+                      <span className="lc-sub">{r.done ? `得分 ${r.paperScore}/${r.paperTotal}` : '还没做 · 点我闯关'}{n > 0 ? ` · ❌ ${n} 道错题` : ''}</span>
+                    </span>
+                    <span className="lc-state">{r.done ? '✓' : '›'}</span>
+                  </button>
+                  {n > 0 ? <button className="pe-redo" onClick={() => onOpenPaper(p.id, 'wrong')}>只重做 {n} 道错题</button> : null}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+function WrongBookView({ gradeId, initialSubject, onHome, onOpenPaper, onChange }: {
+  gradeId: string
+  initialSubject?: Subject
+  onHome: () => void
+  onOpenPaper: (id: string) => void
+  onChange: () => void
+}) {
+  const subjects = gradeOf(gradeId).subjects
+  const [subject, setSubject] = useState<Subject>(initialSubject && subjects.includes(initialSubject) ? initialSubject : subjects[0])
+  const [confirmClear, setConfirmClear] = useState(false)
+  const items = wrongOf(subject, gradeId)
+  const byPaper = new Map<string, WrongItem[]>()
+  for (const w of items) {
+    if (!byPaper.has(w.paperId)) byPaper.set(w.paperId, [])
+    byPaper.get(w.paperId)!.push(w)
+  }
+  const clear = () => {
+    setConfirmClear(false)
+    resetWrong(subject, gradeId)
+    onChange()
+  }
+  return (
+    <div className="page">
+      <TopBar onHome={onHome} title="📕 我的错题本" />
+      <div className="subject-head">
+        <div>
+          <h2>📕 我的错题本</h2>
+          <p>{gradeName(gradeId)} · 做错的试卷题会收在这里，按科目分开保存。</p>
+        </div>
+      </div>
+      <div className="switch wrongbook-switch">
+        {subjects.map((s) => (
+          <button key={s} className={`chip ${s === subject ? 'active' : ''}`} onClick={() => setSubject(s)}>
+            {SUBJECT_ICON[s]} {SUBJECT_NAME[s]}（{wrongCount(s, gradeId)}）
+          </button>
+        ))}
+      </div>
+      {items.length === 0 ? (
+        <div className="intro-card"><span className="mascot">🎉</span><p>{SUBJECT_NAME[subject]}还没有错题。做闯关卷时答错的题会自动收进这里。</p></div>
+      ) : (
+        <>
+          {[...byPaper.entries()].map(([paperId, list]) => {
+            const paper = findPaper(paperId, gradeId)
+            return (
+              <section key={paperId} className="unit">
+                <h3><span className="unit-no">📄</span>{paper?.title || paperId}</h3>
+                <button className="btn primary redo-wrong-btn" onClick={() => onOpenPaper(paperId)}>只重做这 {list.length} 道错题 →</button>
+                <div className="wrong-list">
+                  {list.map((w) => (
+                    <div key={w.key} className="wrong-item">
+                      <div className="wrong-q"><span className="qno">{w.key.split('-')[1]}</span>{w.q}</div>
+                      <div className="wrong-ans">我的答案：<span className="bad">{w.mine}</span> · 正确答案：<span className="good">{w.answer}</span></div>
+                      <div className="wrong-explain">{w.explain}</div>
+                      <div className="wrong-meta">做错 {w.times} 次 · {new Date(w.at).toLocaleString('zh-CN')}</div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+        </>
+      )}
+      {items.length > 0 ? (
+        <div className="wrongbook-foot">
+          {confirmClear ? (
+            <>
+              <span>确定清空{SUBJECT_NAME[subject]}的全部错题吗？</span>
+              <button className="btn danger" onClick={clear}>确定清空</button>
+              <button className="btn ghost" onClick={() => setConfirmClear(false)}>取消</button>
+            </>
+          ) : (
+            <button className="linklike danger" onClick={() => setConfirmClear(true)}>清空{SUBJECT_NAME[subject]}错题本</button>
+          )}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -236,9 +524,7 @@ function SubjectView(props: { subject: Subject; onHome: () => void; onSwitch: (s
 function TopBar({ onHome, right, title }: { onHome: () => void; right?: React.ReactNode; title?: string }) {
   return (
     <div className="topbar">
-      <button className="back" onClick={onHome}>
-        ← 首页
-      </button>
+      <button className="back" onClick={onHome}>← 首页</button>
       {title && <span className="topbar-title">{title}</span>}
       <span style={{ flex: 1 }} />
       {right}
@@ -246,11 +532,18 @@ function TopBar({ onHome, right, title }: { onHome: () => void; right?: React.Re
   )
 }
 
-function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: string) => void; onChange: () => void }) {
-  const { lesson, onBack, onOpen, onChange } = props
+function LessonView(props: {
+  gradeId: string
+  lesson: Lesson
+  onBack: () => void
+  onOpen: (id: string) => void
+  onOpenPaper: (id: string, mode?: PaperMode) => void
+  onChange: () => void
+}) {
+  const { gradeId, lesson, onBack, onOpen, onChange } = props
   const [step, setStep] = useState(0)
   const rec = getRec(lesson.id)
-  const list = forSubject(lesson.subject)
+  const list = forSubject(lesson.subject, gradeId)
   const idx = list.findIndex((l) => l.id === lesson.id)
   const next = list[idx + 1]
   const [quizScore, setQuizScore] = useState<{ right: number; total: number } | null>(null)
@@ -262,19 +555,13 @@ function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: st
         <div className="lh-no">{lesson.no}</div>
         <div>
           <h2>{lesson.title}</h2>
-          <p>
-            {lesson.unit}
-            {lesson.page ? ` · 教材第 ${lesson.page} 页` : ''}
-          </p>
+          <p>{lesson.unit}{lesson.page ? ` · 教材第 ${lesson.page} 页` : ''}</p>
         </div>
       </div>
       <ol className="steps">
         {['讲解', '动手', '检测'].map((t, i) => (
           <li key={t}>
-            <button
-              className={`step-tab ${step === i ? 'active' : ''} ${i === 0 && true ? 'ok' : ''}`}
-              onClick={() => setStep(i)}
-            >
+            <button className={`step-tab ${step === i ? 'active' : ''} ${i === 0 && true ? 'ok' : ''}`} onClick={() => setStep(i)}>
               <span className="step-dot">{i + 1}</span>
               <span>{t}</span>
               {i === 1 && rec.hands ? <span className="mini-check">✓</span> : null}
@@ -286,15 +573,8 @@ function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: st
 
       {step === 0 && (
         <div className="panel explain">
-          <div className="intro-card">
-            <span className="mascot">🦉</span>
-            <p>{lesson.intro}</p>
-          </div>
-          {lesson.story.map((s, i) => (
-            <p key={i} className="story">
-              {s}
-            </p>
-          ))}
+          <div className="intro-card"><span className="mascot">🦉</span><p>{lesson.intro}</p></div>
+          {lesson.story.map((s, i) => <p key={i} className="story">{s}</p>)}
           {lesson.explain.map((b, i) => (
             <div key={i} className={`eblock kind-${b.kind || 'why'}`}>
               <div className="eb-title">{blockLabel(b.kind)} {b.title}</div>
@@ -302,33 +582,15 @@ function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: st
               {b.table ? (
                 <div className="table-wrap">
                   <table>
-                    <thead>
-                      <tr>
-                        {b.table.head.map((h, j) => (
-                          <th key={j}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {b.table.rows.map((row, j) => (
-                        <tr key={j}>
-                          {row.map((c, k) => (
-                            <td key={k}>{c}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
+                    <thead><tr>{b.table.head.map((h, j) => <th key={j}>{h}</th>)}</tr></thead>
+                    <tbody>{b.table.rows.map((row, j) => <tr key={j}>{row.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
                   </table>
                 </div>
               ) : null}
             </div>
           ))}
           {lesson.tip ? <div className="tip">💡 {lesson.tip}</div> : null}
-          <div className="actions">
-            <button className="btn primary" onClick={() => setStep(1)}>
-              我会了，去动手 →
-            </button>
-          </div>
+          <div className="actions"><button className="btn primary" onClick={() => setStep(1)}>我会了，去动手 →</button></div>
         </div>
       )}
 
@@ -337,24 +599,18 @@ function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: st
           <HandsView
             key={lesson.id}
             hands={lesson.hands}
-            onDone={() => {
-              saveRec(lesson.id, { hands: true })
-              onChange()
-            }}
+            onDone={() => { saveRec(lesson.id, { hands: true }); onChange() }}
           />
           <div className="actions">
-            <button className="btn ghost" onClick={() => setStep(0)}>
-              ← 再看讲解
-            </button>
-            <button className="btn primary" onClick={() => setStep(2)}>
-              去检测 →
-            </button>
+            <button className="btn ghost" onClick={() => setStep(0)}>← 再看讲解</button>
+            <button className="btn primary" onClick={() => setStep(2)}>去检测 →</button>
           </div>
         </div>
       )}
 
       {step === 2 && (
         <QuizView
+          key={`${lesson.id}-quiz`}
           quiz={lesson.quiz}
           done={!!rec.done}
           onFinish={(right, total) => {
@@ -367,21 +623,13 @@ function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: st
 
       {step === 2 && quizScore && (
         <div className="result">
-          <div className="result-score">
-            答对 {quizScore.right} / {quizScore.total} 题 🎉
-          </div>
+          <div className="result-score">答对 {quizScore.right} / {quizScore.total} 题 🎉</div>
           <div className="actions">
-            <button className="btn ghost" onClick={() => setStep(1)}>
-              ← 再动手
-            </button>
+            <button className="btn ghost" onClick={() => setStep(1)}>← 再动手</button>
             {next && next.subject === lesson.subject ? (
-              <button className="btn primary" onClick={() => onOpen(next.id)}>
-                下一节：{next.title} →
-              </button>
+              <button className="btn primary" onClick={() => onOpen(next.id)}>下一节：{next.title} →</button>
             ) : (
-              <button className="btn primary" onClick={onBack}>
-                本科目学完了，回目录
-              </button>
+              <button className="btn primary" onClick={onBack}>本科目学完了，回目录</button>
             )}
           </div>
         </div>
@@ -392,13 +640,11 @@ function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: st
           className="linklike"
           onClick={() => {
             if (confirm(`清空${SUBJECT_NAME[lesson.subject]}的学习进度？另一科不受影响。`)) {
-              resetRecs(forSubject(lesson.subject).map((l) => l.id))
+              resetRecs(forSubject(lesson.subject, gradeId).map((l) => l.id))
               onChange()
             }
           }}
-        >
-          重置进度
-        </button>
+        >重置进度</button>
       </div>
     </div>
   )
@@ -406,27 +652,19 @@ function LessonView(props: { lesson: Lesson; onBack: () => void; onOpen: (id: st
 
 function blockLabel(kind?: string) {
   switch (kind) {
-    case 'why':
-      return '🤔 为什么'
-    case 'how':
-      return '🧭 怎么做'
-    case 'note':
-      return '📌 记一记'
-    case 'poem':
-      return '🖋'
-    case 'table':
-      return '📊'
-    case 'method':
-      return '🔑 好方法'
-    default:
-      return '💬'
+    case 'why': return '🤔 为什么'
+    case 'how': return '🧭 怎么做'
+    case 'note': return '📌 记一记'
+    case 'poem': return '🖋'
+    case 'table': return '📊'
+    case 'method': return '🔑 好方法'
+    default: return '💬'
   }
 }
 
 function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFinish: (right: number, total: number) => void }) {
   const [picked, setPicked] = useState<Record<number, number>>({})
   const [finished, setFinished] = useState(false)
-
   const all = quiz.length
   const answered = Object.keys(picked).length
 
@@ -448,10 +686,7 @@ function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFin
         const p = picked[qi]
         return (
           <div key={qi} className="qcard">
-            <div className="qtitle">
-              <span className="qno">{qi + 1}</span>
-              {q.q}
-            </div>
+            <div className="qtitle"><span className="qno">{qi + 1}</span>{q.q}</div>
             <div className="options">
               {q.options.map((o, oi) => {
                 let cls = 'option'
@@ -462,16 +697,14 @@ function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFin
                 }
                 return (
                   <button key={oi} className={cls} onClick={() => choose(qi, oi)} disabled={p !== undefined}>
-                    <span className="opt-key">{'ABCD'[oi]}</span>
-                    {o}
+                    <span className="opt-key">{'ABCD'[oi]}</span>{o}
                   </button>
                 )
               })}
             </div>
             {p !== undefined && (
               <div className={`qexplain ${p === q.answer ? 'ok' : 'no'}`}>
-                {p === q.answer ? '✅ 答对了！' : '❌ 再想想看——'}
-                {q.explain}
+                {p === q.answer ? '✅ 答对了！' : '❌ 再想想看——'}{q.explain}
               </div>
             )}
           </div>

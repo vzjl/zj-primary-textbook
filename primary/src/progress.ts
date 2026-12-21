@@ -1,11 +1,27 @@
-export type Rec = { hands?: boolean; done?: boolean; score?: number }
+export type Rec = { hands?: boolean; done?: boolean; score?: number; paperScore?: number; paperTotal?: number }
+
+/** 一道错题：按科目 + 题目定位存储，重做时只重放这些题目。 */
+export interface WrongItem {
+  subject: 'math' | 'chinese'
+  gradeId: string
+  paperId: string
+  key: string // `${sectionIndex}-${questionIndex}`
+  q: string
+  answer: string // 正确答案的可读文本
+  mine: string // 孩子当时的作答
+  explain: string
+  at: string // ISO 时间
+  times: number // 累计做错次数
+}
 
 const KEY = 'zj-primary-v1'
+const WRONG_KEY = 'zj-primary-wrong-v1'
 const FORMAT = 'zj-primary-progress'
-const VERSION = 1
+const VERSION = 2
 const MAX_BACKUP_BYTES = 512 * 1024
 const MAX_RECORDS = 500
 const MAX_SCORE = 9999
+const MAX_WRONG = 500
 
 function cleanRec(v: unknown): Rec {
   const out: Rec = {}
@@ -14,6 +30,8 @@ function cleanRec(v: unknown): Rec {
   if (r.hands === true) out.hands = true
   if (r.done === true) out.done = true
   if (typeof r.score === 'number' && Number.isSafeInteger(r.score) && r.score >= 0 && r.score <= MAX_SCORE) out.score = r.score
+  if (typeof r.paperScore === 'number' && Number.isFinite(r.paperScore) && r.paperScore >= 0 && r.paperScore <= MAX_SCORE) out.paperScore = r.paperScore
+  if (typeof r.paperTotal === 'number' && Number.isSafeInteger(r.paperTotal) && r.paperTotal > 0 && r.paperTotal <= MAX_SCORE) out.paperTotal = r.paperTotal
   return out
 }
 
@@ -27,6 +45,32 @@ function cleanAll(v: unknown): Record<string, Rec> {
   return out
 }
 
+function str(v: unknown, max = 2000): string {
+  return typeof v === 'string' && v.length <= max ? v : ''
+}
+
+function cleanWrong(v: unknown): WrongItem | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null
+  const r = v as Record<string, unknown>
+  if (r.subject !== 'math' && r.subject !== 'chinese') return null
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(r.gradeId || ''))) return null
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(r.paperId || ''))) return null
+  if (!/^\d+-\d+$/.test(String(r.key || ''))) return null
+  const times = typeof r.times === 'number' && Number.isSafeInteger(r.times) && r.times >= 1 && r.times <= 999 ? r.times : 1
+  return {
+    subject: r.subject,
+    gradeId: String(r.gradeId),
+    paperId: String(r.paperId),
+    key: String(r.key),
+    q: str(r.q),
+    answer: str(r.answer),
+    mine: str(r.mine),
+    explain: str(r.explain),
+    at: str(r.at, 40),
+    times,
+  }
+}
+
 let memory: Record<string, Rec> = {}
 try {
   memory = cleanAll(JSON.parse(localStorage.getItem(KEY) || '{}'))
@@ -34,11 +78,27 @@ try {
   memory = {}
 }
 
+let wrong: WrongItem[] = []
+try {
+  const raw = JSON.parse(localStorage.getItem(WRONG_KEY) || '[]')
+  if (Array.isArray(raw)) wrong = raw.map(cleanWrong).filter((x): x is WrongItem => x !== null).slice(0, MAX_WRONG)
+} catch {
+  wrong = []
+}
+
 function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(memory))
   } catch {
     /* 浏览器禁止本地存储时，仅本次会话内有效 */
+  }
+}
+
+function persistWrong() {
+  try {
+    localStorage.setItem(WRONG_KEY, JSON.stringify(wrong))
+  } catch {
+    /* ignore */
   }
 }
 
@@ -72,13 +132,66 @@ export function resetRecs(ids?: string[]) {
   persist()
 }
 
-/** 导出为 JSON 文本，用于换设备或清理浏览器数据前备份。 */
-export function exportRecs(): string {
-  return JSON.stringify({ format: FORMAT, version: VERSION, exportedAt: new Date().toISOString(), records: memory }, null, 1)
+/** 错题本：按科目分开，保留全部年级/学期的错题。 */
+export function allWrong(): WrongItem[] {
+  return wrong
 }
 
-/** 只校验、不写入。通过则返回可导入的记录数，否则抛出中文错误。 */
-export function previewRecs(raw: string): number {
+export function wrongOf(subject: 'math' | 'chinese', gradeId?: string): WrongItem[] {
+  return wrong.filter((w) => w.subject === subject && (gradeId === undefined || w.gradeId === gradeId))
+}
+
+export function wrongCount(subject: 'math' | 'chinese', gradeId?: string): number {
+  return wrongOf(subject, gradeId).length
+}
+
+function wrongKey(w: Pick<WrongItem, 'subject' | 'gradeId' | 'paperId' | 'key'>): string {
+  return `${w.subject}|${w.gradeId}|${w.paperId}|${w.key}`
+}
+
+/** 记录/更新错题。同一题再次做错会累计次数。 */
+export function addWrong(item: Omit<WrongItem, 'at' | 'times'>) {
+  const k = wrongKey(item)
+  const i = wrong.findIndex((w) => wrongKey(w) === k)
+  if (i >= 0) {
+    wrong[i] = { ...wrong[i], ...item, times: wrong[i].times + 1, at: new Date().toISOString() }
+  } else {
+    wrong = [...wrong.slice(-(MAX_WRONG - 1)), { ...item, at: new Date().toISOString(), times: 1 }]
+  }
+  persistWrong()
+}
+
+/** 重做答对后从错题本移除。 */
+export function removeWrong(subject: 'math' | 'chinese', gradeId: string, paperId: string, key: string) {
+  const k = wrongKey({ subject, gradeId, paperId, key })
+  const next = wrong.filter((w) => wrongKey(w) !== k)
+  if (next.length !== wrong.length) {
+    wrong = next
+    persistWrong()
+  }
+}
+
+/** 清空错题本：不传科目清空全部；传科目只清该科（可再限定年级）。 */
+export function resetWrong(subject?: 'math' | 'chinese', gradeId?: string) {
+  if (!subject) {
+    wrong = []
+  } else {
+    wrong = wrong.filter((w) => !(w.subject === subject && (gradeId === undefined || w.gradeId === gradeId)))
+  }
+  persistWrong()
+}
+
+/** 导出为 JSON 文本，用于换设备或清理浏览器数据前备份。 */
+export function exportRecs(): string {
+  return JSON.stringify(
+    { format: FORMAT, version: VERSION, exportedAt: new Date().toISOString(), records: memory, wrong },
+    null,
+    1,
+  )
+}
+
+/** 只校验、不写入。通过则返回 {records, wrong} 条数，否则抛出中文错误。 */
+export function previewRecs(raw: string): { records: number; wrong: number } {
   if (new Blob([raw]).size > MAX_BACKUP_BYTES) throw new Error('备份文件超过 512 KB，不像是本教材的进度备份。')
   let data: unknown
   try {
@@ -93,13 +206,13 @@ export function previewRecs(raw: string): number {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error('备份格式不对。')
   const b = data as Record<string, unknown>
   if (b.format !== FORMAT) throw new Error('这不是拾阶小学的学习进度备份。')
-  if (b.version !== VERSION) throw new Error('备份版本与本教材不兼容。')
+  if (b.version !== 1 && b.version !== VERSION) throw new Error('备份版本与本教材不兼容。')
   for (const k of Object.keys(b)) {
-    if (!['format', 'version', 'exportedAt', 'records'].includes(k)) throw new Error('备份里含有无法识别的字段：' + k)
+    if (!['format', 'version', 'exportedAt', 'records', 'wrong'].includes(k)) throw new Error('备份里含有无法识别的字段：' + k)
   }
   if (typeof b.records !== 'object' || b.records === null || Array.isArray(b.records)) throw new Error('备份里没有学习进度记录。')
   const entries = Object.entries(b.records as Record<string, unknown>)
-  if (entries.length === 0) throw new Error('备份里没有学习进度记录。')
+  if (entries.length === 0 && !(Array.isArray(b.wrong) && b.wrong.length > 0)) throw new Error('备份里没有学习进度记录。')
   if (entries.length > MAX_RECORDS) throw new Error('备份里的记录太多，无法导入。')
   for (const [id, rec] of entries) {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('备份里有无法识别的课时编号：' + id.slice(0, 20))
@@ -107,19 +220,32 @@ export function previewRecs(raw: string): number {
     for (const [k, v] of Object.entries(rec as Record<string, unknown>)) {
       if (k === 'hands' || k === 'done') {
         if (typeof v !== 'boolean') throw new Error(`记录 ${id} 的 ${k} 只能是 true 或 false。`)
-      } else if (k === 'score') {
-        if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > MAX_SCORE) throw new Error(`记录 ${id} 的 score 无效。`)
+      } else if (k === 'score' || k === 'paperTotal') {
+        if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > MAX_SCORE) throw new Error(`记录 ${id} 的 ${k} 无效。`)
+      } else if (k === 'paperScore') {
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > MAX_SCORE) throw new Error(`记录 ${id} 的 paperScore 无效。`)
       } else throw new Error(`记录 ${id} 含有无法识别的字段：${k}`)
     }
   }
-  return entries.length
+  let wrongCountInBackup = 0
+  if (b.wrong !== undefined) {
+    if (!Array.isArray(b.wrong)) throw new Error('备份里的错题本格式不对。')
+    if (b.wrong.length > MAX_WRONG) throw new Error('备份里的错题太多，无法导入。')
+    for (const w of b.wrong) {
+      if (cleanWrong(w) === null) throw new Error('备份里有无法识别的错题记录。')
+      wrongCountInBackup++
+    }
+  }
+  return { records: entries.length, wrong: wrongCountInBackup }
 }
 
 /** 用备份内容替换本机全部进度。先调用 previewRecs 校验。 */
 export function importRecs(raw: string): number {
-  const count = previewRecs(raw)
-  const data = JSON.parse(raw) as { records: Record<string, unknown> }
+  const info = previewRecs(raw)
+  const data = JSON.parse(raw) as { records: Record<string, unknown>; wrong?: unknown[] }
   memory = cleanAll(data.records)
+  wrong = Array.isArray(data.wrong) ? data.wrong.map(cleanWrong).filter((x): x is WrongItem => x !== null) : []
   persist()
-  return count
+  persistWrong()
+  return info.records
 }

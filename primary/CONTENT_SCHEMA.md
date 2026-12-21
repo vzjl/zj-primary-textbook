@@ -1,11 +1,11 @@
 # 拾阶小学 · 二年级上册互动教材 内容 JSON 规范
 
-每个课时 = 一个 JSON 文件，放在：
+每个课时 = 一个 JSON 文件，按年级/学期放在 `primary/src/content/grades/<年级学期>/` 下（当前为 `g2-t1`）：
 
-- 数学：`primary/src/content/math/<id>.json` → `primary/src/content/math/` （`subject: "math"`）
-- 语文：`primary/src/content/chinese/<id>.json` → `primary/src/content/chinese/`（`subject: "chinese"`）
+- 数学：`primary/src/content/grades/g2-t1/math/<id>.json`（`subject: "math"`）
+- 语文：`primary/src/content/grades/g2-t1/chinese/<id>.json`（`subject: "chinese"`）
 
-文件内容为 **单个 Lesson 对象**（不是数组）。目录里所有 `.json` 都会被 `import.meta.glob` 静态内联进离线 HTML，**不得引用网络图片/字体/音频**。
+文件内容为 **单个 Lesson 对象**（不是数组）。`import.meta.glob('./content/grades/*/{math,chinese}/*.json')` 会把所有年级目录下的课时 JSON 静态内联进离线 HTML，**不得引用网络图片/字体/音频**。新增年级时先在 `primary/src/content/grades/index.json` 登记。
 
 ## 1. Lesson 顶层字段
 

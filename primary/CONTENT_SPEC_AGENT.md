@@ -1,10 +1,10 @@
 # 拾阶小学 · 二上互动教材内容编写规范（子任务用）
 
 ## 0. 交付物
-在 `zj-primary-textbook/primary/src/content/` 下写 JSON 文件（UTF-8，无 BOM，纯 JSON，无注释/尾逗号）：
+在 `zj-primary-textbook/primary/src/content/grades/g2-t1/` 下写 JSON 文件（UTF-8，无 BOM，纯 JSON，无注释/尾逗号）：
 
-- 数学：`zj-primary-textbook/primary/src/content/math/m01.json` … `m26.json`
-- 语文：`zj-primary-textbook/primary/src/content/chinese/c01.json` … `c35.json`
+- 数学：`zj-primary-textbook/primary/src/content/grades/g2-t1/math/m01.json` … `m26.json`
+- 语文：`zj-primary-textbook/primary/src/content/grades/g2-t1/chinese/c01.json` … `c35.json`
 
 每个文件 = 一个 Lesson 对象（不是数组）。文件名 = `id`.json。
 **写完必须自检**：在 `zj-primary-textbook/primary/` 下运行

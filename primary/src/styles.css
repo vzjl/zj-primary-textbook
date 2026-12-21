@@ -1273,3 +1273,448 @@ button:active {
   color: #164f3e;
   margin-top: 8px;
 }
+
+/* ---------- 闯关测评卷 ---------- */
+.paper-entry {
+  margin-top: 22px;
+  text-align: left;
+}
+.paper-entry h3 {
+  font-size: 17px;
+  margin: 0 0 10px;
+  color: var(--green);
+}
+.paper-entry-list {
+  display: grid;
+  gap: 10px;
+}
+.paper-entry-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 2px solid #e6d9f2;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.paper-entry-card.done {
+  border-color: #bfe0d2;
+  background: #f4fbf7;
+}
+.pe-icon {
+  font-size: 26px;
+}
+.pe-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+.pe-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+.pe-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.paper-head {
+  text-align: center;
+  margin-bottom: 16px;
+}
+.paper-badge {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #7b5599;
+  background: #f2eafa;
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+.paper-head h2 {
+  font-size: clamp(20px, 4vw, 28px);
+  margin: 10px 0 4px;
+}
+.paper-sub {
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+}
+.paper-progress {
+  color: var(--green);
+  font-weight: 600;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.paper-page > .intro-card {
+  margin-bottom: 18px;
+}
+.paper-section {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.paper-section h3 {
+  font-size: 16px;
+  margin: 0 0 12px;
+  color: #4a3a5c;
+  border-bottom: 2px solid #f0e9f7;
+  padding-bottom: 8px;
+}
+.paper-q {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.paper-q:last-child {
+  border-bottom: 0;
+}
+.paper-q-title {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.paper-q-title .qno {
+  flex: 0 0 auto;
+  background: #f2eafa;
+  color: #7b5599;
+  border-radius: 8px;
+  padding: 1px 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.paper-q-score {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.paper-q-label {
+  font-size: 13px;
+  color: var(--muted);
+  margin: -2px 0 8px;
+}
+.paper-fill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.fill-input {
+  border: 2px solid #d9c9e8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 16px;
+  min-width: 90px;
+  min-height: 44px;
+}
+.fill-input.good {
+  border-color: #7bbf9c;
+  background: #f0faf4;
+}
+.fill-input.bad {
+  border-color: #d98e83;
+  background: #fdf1ef;
+}
+.fill-choice {
+  display: inline-flex;
+  gap: 6px;
+}
+.fill-choice .chip {
+  border: 2px solid #d9c9e8;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 16px;
+  min-height: 44px;
+}
+.fill-choice .chip.sel {
+  background: #efe4f9;
+  border-color: #9b78bb;
+  font-weight: 700;
+}
+.fill-choice.bad .chip.sel {
+  background: #fdf1ef;
+  border-color: #d98e83;
+}
+.paper-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paper-options .option {
+  border: 2px solid #d9c9e8;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  min-height: 44px;
+  text-align: left;
+}
+.paper-options .option.sel {
+  border-color: #9b78bb;
+  background: #f6eefc;
+}
+.paper-options .option.right {
+  border-color: #7bbf9c;
+  background: #f0faf4;
+}
+.paper-options .option.wrong {
+  border-color: #d98e83;
+  background: #fdf1ef;
+}
+.paper-sort {
+  display: grid;
+  gap: 10px;
+}
+.sort-answer {
+  min-height: 44px;
+  background: #faf6fe;
+  border: 2px dashed #d9c9e8;
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sort-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paper-sort .chip-item,
+.paper-sort .pool-item {
+  border: 2px solid #d9c9e8;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.paper-draw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.draw-guide {
+  flex: 1 1 240px;
+  background: #fdf8ec;
+  color: #7a5c1e;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0 8px;
+}
+.paper-score {
+  font-size: 18px;
+  color: #164f3e;
+}
+.paper-score strong {
+  font-size: 26px;
+  color: var(--green);
+}
+
+/* ---------- 年级切换 ---------- */
+.grade-switch {
+  margin: 0 0 20px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.grade-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.grade-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.grade-chips .chip {
+  min-width: 96px;
+}
+.home-quick {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* ---------- 错题本与分级重置 ---------- */
+.wrong-badge {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.wrongbook-strip {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--red-soft);
+  color: #7e3429;
+  border: 1px solid #f0c9c1;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  margin-bottom: 16px;
+  min-height: 44px;
+}
+.wrongbook-switch {
+  margin-bottom: 16px;
+}
+.wrong-list {
+  display: grid;
+  gap: 12px;
+}
+.wrong-item {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.wrong-q {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.wrong-q .qno {
+  display: inline-block;
+  background: var(--red-soft);
+  color: var(--red);
+  border-radius: 999px;
+  padding: 0 8px;
+  margin-right: 8px;
+  font-size: 12px;
+}
+.wrong-ans .bad {
+  color: var(--red);
+  font-weight: 600;
+}
+.wrong-ans .good {
+  color: var(--green);
+  font-weight: 600;
+}
+.wrong-explain {
+  color: var(--muted);
+  font-size: 13px;
+}
+.wrong-meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.redo-wrong-btn {
+  margin-bottom: 12px;
+}
+.wrongbook-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.reset-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 12px;
+}
+.reset-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.linklike.danger:hover {
+  color: var(--red);
+}
+.btn.danger {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+.btn.danger:hover {
+  background: #973d31;
+}
+
+/* ---------- 试卷目录卡片 ---------- */
+.pe-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0;
+}
+.pe-redo {
+  align-self: flex-start;
+  margin-top: 8px;
+  border: 1px solid #f0c9c1;
+  background: var(--red-soft);
+  color: var(--red);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  min-height: 36px;
+}
+.paper-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid #e6d9f2;
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.paper-card.done {
+  border-color: #bfe0d2;
+  background: #f4fbf7;
+}
+.lesson-card-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0;
+}
+@media (max-width: 560px) {
+  .grade-chips .chip {
+    min-width: 0;
+    flex: 1 1 44%;
+  }
+  .paper-entry-card,
+  .paper-card {
+    padding: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .paper-section {
+    padding: 12px;
+  }
+  .paper-q-title {
+    flex-wrap: wrap;
+  }
+}

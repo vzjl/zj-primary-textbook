@@ -40,3 +40,34 @@ export interface Lesson {
   quiz: Quiz[]
   tip?: string
 }
+
+interface PaperQuestionBase {
+  q: string
+  score: number
+  explain: string
+  label?: string
+  hint?: string
+}
+
+export type PaperQuestion =
+  | (PaperQuestionBase & { type: 'fill'; answers: string[][]; choices?: string[] })
+  | (PaperQuestionBase & { type: 'judge'; answer: boolean })
+  | (PaperQuestionBase & { type: 'choice'; options: string[]; answer: number })
+  | (PaperQuestionBase & { type: 'sort'; items: string[]; answer: string[] })
+  | (PaperQuestionBase & { type: 'draw'; guide?: string })
+
+export interface PaperSection {
+  title: string
+  questions: PaperQuestion[]
+}
+
+export interface Paper {
+  id: string
+  subject: Subject
+  order: number
+  title: string
+  subtitle?: string
+  intro: string
+  sections: PaperSection[]
+  tip?: string
+}

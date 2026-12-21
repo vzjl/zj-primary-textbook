@@ -33,10 +33,10 @@ ok('未学课时为空', JSON.stringify(p.getRec('x9')) === '{}')
 
 const raw = p.exportRecs()
 const data = JSON.parse(raw)
-ok('导出格式', data.format === 'zj-primary-progress' && data.version === 1 && typeof data.exportedAt === 'string')
+ok('导出格式', data.format === 'zj-primary-progress' && data.version === 2 && typeof data.exportedAt === 'string')
 ok('导出含两条', Object.keys(data.records).length === 2)
 
-ok('预览返回条数', p.previewRecs(raw) === 2)
+ok('预览返回条数', p.previewRecs(raw).records === 2)
 p.resetRecs(['m01'])
 ok('按科清空只删指定', p.getRec('m01').done === undefined && p.getRec('c02').hands === true)
 ok('导入后替换全部', p.importRecs(raw) === 2 && p.getRec('m01').score === 3 && p.getRec('c02').hands === true)
@@ -46,7 +46,7 @@ ok('空进度也能导出', JSON.parse(p.exportRecs()).records && Object.keys(JS
 
 throws('非 JSON', () => p.previewRecs('hello'), '无法读取 JSON')
 throws('非本应用备份', () => p.previewRecs('{"format":"other","version":1,"records":{}}'), '不是拾阶小学')
-throws('版本不兼容', () => p.previewRecs('{"format":"zj-primary-progress","version":2,"records":{}}'), '不兼容')
+throws('版本不兼容', () => p.previewRecs('{"format":"zj-primary-progress","version":3,"records":{"m01":{}}}'), '不兼容')
 throws('未知顶层字段', () =>
   p.previewRecs('{"format":"zj-primary-progress","version":1,"records":{"m01":{}},"evil":1}'), '无法识别的字段',
 )
@@ -76,6 +76,26 @@ throws('超 512KB', () => p.previewRecs(big), '超过 512 KB')
 let many = {}
 for (let i = 0; i < 501; i++) many['m' + i] = { done: true }
 throws('超 500 条', () => p.previewRecs(JSON.stringify({ format: 'zj-primary-progress', version: 1, records: many })), '记录太多')
+
+// —— 错题本 ——
+p.addWrong({ subject: 'math', gradeId: 'g2-t1', paperId: 'p-math-w01', key: '0-1', q: '3+4=?', answer: '7', mine: '6', explain: '三加四等于七' })
+p.addWrong({ subject: 'math', gradeId: 'g2-t1', paperId: 'p-math-w01', key: '0-1', q: '3+4=?', answer: '7', mine: '5', explain: '三加四等于七' })
+p.addWrong({ subject: 'chinese', gradeId: 'g2-t1', paperId: 'p-chi-w01', key: '1-0', q: '看拼音写词', answer: '天空', mine: '天工', explain: '空是工字上面加宝盖' })
+ok('错题按科目分开', p.wrongOf('math').length === 1 && p.wrongOf('chinese').length === 1)
+ok('同题重复累计次数', p.wrongOf('math')[0].times === 2 && p.wrongOf('math')[0].mine === '5')
+ok('按年级过滤错题', p.wrongOf('math', 'g2-t1').length === 1 && p.wrongOf('math', 'g3-t1').length === 0)
+const wrongBackup = p.exportRecs()
+ok('备份含错题本', Array.isArray(JSON.parse(wrongBackup).wrong) && JSON.parse(wrongBackup).wrong.length === 2)
+ok('预览含错题条数', p.previewRecs(wrongBackup).wrong === 2)
+p.removeWrong('math', 'g2-t1', 'p-math-w01', '0-1')
+ok('重做答对移除错题', p.wrongOf('math').length === 0 && p.wrongOf('chinese').length === 1)
+p.resetWrong('chinese')
+ok('按科目清空错题', p.allWrong().length === 0)
+p.addWrong({ subject: 'math', gradeId: 'g2-t1', paperId: 'p-math-w01', key: '0-1', q: '1+1', answer: '2', mine: '3', explain: '一加一等于二' })
+p.importRecs(wrongBackup)
+ok('导入恢复错题本', p.wrongOf('math').length === 1 && p.wrongOf('chinese').length === 1)
+p.resetWrong()
+ok('清空全部错题', p.allWrong().length === 0)
 
 // 校验失败时不得改动现有进度
 const before = JSON.stringify(p.allRecs())

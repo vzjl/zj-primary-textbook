@@ -9,5 +9,18 @@
       "term": 1,
       "subjects": ["math", "chinese"]
     }
+  ],
+  "planned": [
+    { "id": "g1-t1", "name": "一年级上册", "short": "一上", "grade": 1, "term": 1, "status": "规划中" },
+    { "id": "g1-t2", "name": "一年级下册", "short": "一下", "grade": 1, "term": 2, "status": "规划中" },
+    { "id": "g2-t2", "name": "二年级下册", "short": "二下", "grade": 2, "term": 2, "status": "规划中" },
+    { "id": "g3-t1", "name": "三年级上册", "short": "三上", "grade": 3, "term": 1, "status": "规划中" },
+    { "id": "g3-t2", "name": "三年级下册", "short": "三下", "grade": 3, "term": 2, "status": "规划中" },
+    { "id": "g4-t1", "name": "四年级上册", "short": "四上", "grade": 4, "term": 1, "status": "规划中" },
+    { "id": "g4-t2", "name": "四年级下册", "short": "四下", "grade": 4, "term": 2, "status": "规划中" },
+    { "id": "g5-t1", "name": "五年级上册", "short": "五上", "grade": 5, "term": 1, "status": "规划中" },
+    { "id": "g5-t2", "name": "五年级下册", "short": "五下", "grade": 5, "term": 2, "status": "规划中" },
+    { "id": "g6-t1", "name": "六年级上册", "short": "六上", "grade": 6, "term": 1, "status": "规划中" },
+    { "id": "g6-t2", "name": "六年级下册", "short": "六下", "grade": 6, "term": 2, "status": "规划中" }
   ]
 }

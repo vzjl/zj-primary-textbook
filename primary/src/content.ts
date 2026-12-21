@@ -12,6 +12,16 @@ export interface GradeInfo {
 
 export const grades: GradeInfo[] = gradeIndex.grades as GradeInfo[]
 export const DEFAULT_GRADE = gradeIndex.defaultGrade
+export interface PlannedGrade {
+  id: string
+  name: string
+  short: string
+  grade: number
+  term: number
+  status: string
+}
+
+export const plannedGrades: PlannedGrade[] = (gradeIndex.planned || []) as PlannedGrade[]
 
 // 每个年级一个目录：grades/<年级学期>/{math,chinese,papers}/*.json
 // 新增年级/学期只需在 grades/index.json 登记，并复制目录结构放入课程 JSON。

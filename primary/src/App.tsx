@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Lesson, Quiz, Subject } from './types'
 import {
   SUBJECT_NAME, SUBJECT_TAGLINE, forSubject, findLesson, findPaper, papersOf, unitsOf,
-  grades, DEFAULT_GRADE, GradeInfo,
+  grades, plannedGrades, DEFAULT_GRADE, GradeInfo,
 } from './content'
 import {
   allRecs, exportRecs, getRec, importRecs, previewRecs, resetRecs, saveRec,
@@ -196,18 +196,27 @@ function Home({ gradeId, onGrade, onPick, onOpenPaper, onWrongBook, onChange }: 
         <h1>{g.name} · 互动教材</h1>
         <p className="sub">会讲解 · 能动手 · 纯离线</p>
       </header>
-      {grades.length > 1 ? (
-        <div className="grade-switch">
-          <span className="grade-label">选择年级学期</span>
-          <div className="grade-chips">
-            {grades.map((x) => (
-              <button key={x.id} className={`chip ${x.id === gradeId ? 'active' : ''}`} onClick={() => onGrade(x.id)}>
-                {x.name}
-              </button>
+      <div className="grade-switch">
+        <span className="grade-label">年级学期 · 当前可选</span>
+        <div className="grade-chips">
+          {grades.map((x) => (
+            <button key={x.id} className={`chip grade-chip ${x.id === gradeId ? 'active' : ''}`} onClick={() => onGrade(x.id)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+        <div className="grade-future">
+          <span className="grade-future-label">未来规划（暂未开课）</span>
+          <div className="grade-future-chips">
+            {plannedGrades.map((x) => (
+              <span key={x.id} className="chip grade-chip planned" title={`${x.name}：内容制作中`}>
+                {x.short} · 规划中
+              </span>
             ))}
           </div>
+          <p className="grade-future-note">教材按年级学期分册制作；新增一册后，这里会出现可点击的入口，学习进度按年级独立保存。</p>
         </div>
-      ) : null}
+      </div>
       <div className="subject-cards">
         {g.subjects.map((s) => (
           <button key={s} className={`subject-card ${s}`} onClick={() => onPick(s)}>

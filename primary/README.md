@@ -11,7 +11,7 @@
 ## 目录
 
 - `primary/`：React + TypeScript 源码、内容 JSON（26 节数学 + 35 节语文 + 4 套试卷）、构建脚本。
-- `grades/`：按年级 / 学期组织的内容目录（当前 `g2-t1`）。
+- `src/content/grades/`：按年级 / 学期组织的内容目录（当前 `g2-t1`）。`index.json` 的 `grades` 是已开课年级，`planned` 是未来规划清单；首页会同时展示两者（规划项不可点击）。新增年级时只需加入目录、在 `grades` 登记，并用 `offline.mjs` 的 `TITLES` 补标题。
 - `delivery/`：单文件离线 HTML（构建产物，不入库）。
 - `web/`：PWA 构建产物（不入库）。
 - `site/`：GitHub Pages 发布树（构建产物，不入库）。

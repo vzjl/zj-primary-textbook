@@ -58,9 +58,9 @@ node test-sw.mjs              # Service Worker 缓存逻辑测试
 
 ### 新增年级 / 学期
 
-1. 在 `primary/src/content/grades/index.json` 登记新年级（如 `g3-t1`），建 `grades/<id>/{math,chinese,papers}/` 目录；
+1. 在 `primary/src/content/grades/index.json` 的 `grades` 登记新年级（如 `g3-t1`），建 `grades/<id>/{math,chinese,papers}/` 目录；同时从 `planned` 规划清单移除该年级（首页「未来规划」会同步更新）；
 2. 按 [`CONTENT_SCHEMA.md`](primary/CONTENT_SCHEMA.md) 与 [`PAPER_SCHEMA.md`](primary/PAPER_SCHEMA.md) 编写 JSON，运行 `node validate-content.mjs`；
-3. 首页年级切换会列出所有已登记年级；progress 与错题本按年级隔离存储。
+3. 首页「当前可选」会列出所有已开课年级，未来年级先在「未来规划（暂未开课）」展示；progress 与错题本按年级隔离存储。
    > 当前离线 HTML 的标题/文件名仍写死「二年级上册」，新增年级时需同步修改 `primary/build-html.mjs` 的 `TITLES`、`primary/offline.mjs` 的文件名和 `primary/pwa.mjs` 的 manifest 文案。
 
 ## 说明

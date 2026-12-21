@@ -1551,6 +1551,42 @@ button:active {
 .grade-chips .chip {
   min-width: 96px;
 }
+.grade-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.grade-future {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.grade-future-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.grade-future-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.grade-chip.planned {
+  min-width: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  background: #f5f6f3;
+  border-style: dashed;
+  cursor: default;
+}
+.grade-future-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
 .home-quick {
   display: flex;
   justify-content: center;
@@ -1704,6 +1740,9 @@ button:active {
   .grade-chips .chip {
     min-width: 0;
     flex: 1 1 44%;
+  }
+  .grade-chip.planned {
+    flex: 0 1 auto;
   }
   .paper-entry-card,
   .paper-card {

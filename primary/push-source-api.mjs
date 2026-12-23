@@ -1,4 +1,4 @@
-// 用 GitHub REST API 同步本地 main 分支的源码树到 source 分支（Node fetch，避开 Windows git/curl TLS 问题）。
+// 用 GitHub REST API 同步本地 source 分支的源码树到远程 source 分支（Node fetch，避开 Windows git/curl TLS 问题）。
 // 用法：GH_TOKEN=$(gh auth token) node push-source-api.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -28,8 +28,8 @@ const api = async (method, url, body) => {
   return data
 }
 
-// 获取本地 main 分支的完整文件列表（尊重 .gitignore）
-const files = await git.listFiles({ fs, dir: ROOT, ref: 'refs/heads/main' })
+// 获取本地 source 分支的完整文件列表（尊重 .gitignore）
+const files = await git.listFiles({ fs, dir: ROOT, ref: 'refs/heads/source' })
 console.log('源码文件数：', files.length)
 
 // 获取 source 分支当前树（用于 base_tree 保留未变化文件）
@@ -52,11 +52,9 @@ for (const rel of files) {
 }
 console.log('已上传 blob：', tree.length)
 
-const newTree = await api('POST', `/repos/${REPO}/git/trees`, {
-  tree, ...(parentCommit ? { base_tree: parentCommit.tree.sha } : {}),
-})
+const newTree = await api('POST', `/repos/${REPO}/git/trees`, { tree })
 const now = new Date().toISOString()
-const message = `同步源码：拾阶小学互动教材与工程文档（${now.slice(0, 16).replace('T', ' ')} UTC）`
+const message = `同步源码：V1.1 融合改造与完整工程文档（${now.slice(0, 16).replace('T', ' ')} UTC）`
 const commit = await api('POST', `/repos/${REPO}/git/commits`, {
   message, tree: newTree.sha, parents: parent ? [parent] : [],
 })

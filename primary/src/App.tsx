@@ -6,13 +6,16 @@ import {
 } from './content'
 import {
   allRecs, exportRecs, getRec, importRecs, previewRecs, resetRecs, saveRec,
-  allWrong, wrongOf, wrongCount, addWrong, removeWrong, resetWrong, WrongItem,
+  allWrong, wrongOf, wrongCount, addWrong, resetWrong, WrongItem,
+  markWrongRight, setWrongStage, FAIL_STAGE_NAME, FailStage,
 } from './progress'
 import { HandsView } from './Hands'
 import { PaperView } from './Paper'
 import { D0View, LearningMap } from './DiagView'
 import { NineStepView } from './NineStep'
 import { V1PaperView, V1MapView, V1ManualView } from './V1View'
+import { MathLabView } from './MathLab'
+import { CnPracticeView } from './ChinesePractice'
 import type { V1Phase } from './v1Model'
 import { findD0, kpsOfLesson } from './diagContent'
 import { localDate, recordAnswer } from './diagnosis'
@@ -30,6 +33,8 @@ type View =
   | { kind: 'v1paper'; subject: Subject; phase: V1Phase }
   | { kind: 'v1map' }
   | { kind: 'v1manual' }
+  | { kind: 'mathlab'; unit?: number }
+  | { kind: 'cnpractice' }
 
 const SUBJECT_ICON: Record<Subject, string> = { math: '🧮', chinese: '📖' }
 const GRADE_KEY = 'zj-primary-grade'
@@ -114,6 +119,23 @@ export function App() {
       />
     )
   }
+  if (view.kind === 'mathlab') {
+    return (
+      <MathLabView
+        initialUnit={view.unit}
+        onBack={() => setView({ kind: 'subject', subject: 'math' })}
+        onChange={bump}
+      />
+    )
+  }
+  if (view.kind === 'cnpractice') {
+    return (
+      <CnPracticeView
+        onBack={() => setView({ kind: 'subject', subject: 'chinese' })}
+        onChange={bump}
+      />
+    )
+  }
   if (view.kind === 'v1manual') {
     return <V1ManualView onBack={() => setView({ kind: 'diag' })} />
   }
@@ -163,6 +185,8 @@ export function App() {
         onOpen={(id) => setView({ kind: 'lesson', id })}
         onOpenPaper={(id, mode) => setView({ kind: 'paper', id, mode: mode ?? 'full' })}
         onWrongBook={() => setView({ kind: 'wrongbook', subject: view.subject })}
+        onOpenLab={(unit) => setView({ kind: 'mathlab', unit })}
+        onOpenCnPractice={() => setView({ kind: 'cnpractice' })}
       />
     )
   }
@@ -189,7 +213,7 @@ export function App() {
         onFinish={(score, total, newWrongs, fixedKeys) => {
           saveRec(paper.id, { done: true, paperScore: score, paperTotal: total })
           if (view.mode === 'wrong') {
-            for (const key of fixedKeys) removeWrong(paper.subject, gradeId, paper.id, key)
+            for (const key of fixedKeys) markWrongRight(paper.subject, gradeId, paper.id, key)
           } else {
             for (const w of newWrongs) addWrong(w)
           }
@@ -208,6 +232,7 @@ export function App() {
       onBack={() => setView({ kind: 'subject', subject: lesson.subject })}
       onOpen={(id) => setView({ kind: 'lesson', id })}
       onOpenPaper={(id, mode) => setView({ kind: 'paper', id, mode: mode ?? 'full' })}
+      onOpenLab={(unit) => setView({ kind: 'mathlab', unit })}
       onChange={bump}
     />
   )
@@ -456,8 +481,10 @@ function SubjectView(props: {
   onOpen: (id: string) => void
   onOpenPaper: (id: string, mode?: PaperMode) => void
   onWrongBook: () => void
+  onOpenLab: (unit?: number) => void
+  onOpenCnPractice: () => void
 }) {
-  const { gradeId, subject, onHome, onSwitch, onOpen, onOpenPaper, onWrongBook } = props
+  const { gradeId, subject, onHome, onSwitch, onOpen, onOpenPaper, onWrongBook, onOpenLab, onOpenCnPractice } = props
   const units = unitsOf(subject, gradeId)
   const recs = allRecs()
   const papers = papersOf(subject, gradeId)
@@ -486,6 +513,15 @@ function SubjectView(props: {
           📕 本科错题本有 <strong>{wrongN}</strong> 道题，点此重做 →
         </button>
       ) : null}
+      {subject === 'math' ? (
+        <button className="lab-strip" onClick={() => onOpenLab()}>
+          🧪 数学实验室：8 个单元「动手做 → 算式同步」演示 →
+        </button>
+      ) : (
+        <button className="lab-strip" onClick={onOpenCnPractice}>
+          ✍️ 语文练习角：朗读 · 背诵 · 写字 · 扩句 →
+        </button>
+      )}
       {units.map((u) => (
         <section key={u.unitNo} className="unit">
           <h3><span className="unit-no">{u.unitNo}</span>{u.unit}</h3>
@@ -587,6 +623,19 @@ function WrongBookView({ gradeId, initialSubject, onHome, onOpenPaper, onChange 
                       <div className="wrong-q"><span className="qno">{w.key.split('-')[1]}</span>{w.q}</div>
                       <div className="wrong-ans">我的答案：<span className="bad">{w.mine}</span> · 正确答案：<span className="good">{w.answer}</span></div>
                       <div className="wrong-explain">{w.explain}</div>
+                      <div className="wrong-stage">
+                        <span>错在哪一步：</span>
+                        <select
+                          value={w.failStage || 'answer'}
+                          aria-label="错在哪一步"
+                          onChange={(e) => { setWrongStage(subject, gradeId, paperId, w.key, e.target.value as FailStage); onChange() }}
+                        >
+                          {(Object.keys(FAIL_STAGE_NAME) as FailStage[]).map((st) => (
+                            <option key={st} value={st}>{FAIL_STAGE_NAME[st]}</option>
+                          ))}
+                        </select>
+                        <span className="wrong-streak">再独立答对 {Math.max(0, 2 - (w.rightStreak ?? 0))} 次出本</span>
+                      </div>
                       <div className="wrong-meta">做错 {w.times} 次 · {new Date(w.at).toLocaleString('zh-CN')}</div>
                     </div>
                   ))}
@@ -630,9 +679,10 @@ function LessonView(props: {
   onBack: () => void
   onOpen: (id: string) => void
   onOpenPaper: (id: string, mode?: PaperMode) => void
+  onOpenLab: (unit?: number) => void
   onChange: () => void
 }) {
-  const { gradeId, lesson, onBack, onOpen, onChange } = props
+  const { gradeId, lesson, onBack, onOpen, onOpenLab, onChange } = props
   const [step, setStep] = useState(0)
   const rec = getRec(lesson.id)
   const list = forSubject(lesson.subject, gradeId)
@@ -682,7 +732,12 @@ function LessonView(props: {
             </div>
           ))}
           {lesson.tip ? <div className="tip">💡 {lesson.tip}</div> : null}
-          <div className="actions"><button className="btn primary" onClick={() => setStep(1)}>我会了，去动手 →</button></div>
+          <div className="actions">
+            <button className="btn primary" onClick={() => setStep(1)}>我会了，去动手 →</button>
+            {lesson.subject === 'math' ? (
+              <button className="btn ghost" onClick={() => onOpenLab(lesson.unitNo)}>🧪 打开本单元数学实验室</button>
+            ) : null}
+          </div>
         </div>
       )}
 

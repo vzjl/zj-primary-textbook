@@ -2,7 +2,7 @@ import { getLayer, replaceLayer, recordAnswer } from './diagnosis.ts'
 import { localDate } from './diagnosis.ts'
 import {
   cleanV1Layer, emptyV1,
-  type V1ErrorCode, type V1ItemRecord, type V1Layer, type V1Phase, type V1Run, type V1WrongChar,
+  type V1ErrorCode, type V1ItemRecord, type V1Layer, type V1Phase, type V1PracticeRecord, type V1Run, type V1WrongChar,
 } from './v1Model.ts'
 import type { V1Item, V1Paper } from './v1Content.ts'
 import type { Subject } from './types.ts'
@@ -255,6 +255,9 @@ export function addWrongChar(input: { char: string; pinyin?: string; kind: strin
     wrong: input.wrong ?? 0,
     right: input.right ?? 0,
     lastAt: new Date().toISOString(),
+    status: 'learning',
+    correctStreak: 0,
+    nextReviewAt: new Date().toISOString(),
   }
   if (input.pinyin?.trim()) wc.pinyin = input.pinyin.trim().slice(0, 40)
   if (input.note?.trim()) wc.note = input.note.trim().slice(0, 200)
@@ -264,12 +267,27 @@ export function addWrongChar(input: { char: string; pinyin?: string; kind: strin
 
 export function reviewWrongChar(id: string, correct: boolean): void {
   const v1 = getV1()
-  const now = new Date().toISOString()
+  const nowDate = new Date()
+  const now = nowDate.toISOString()
   saveV1({
     ...v1,
-    wrongChars: v1.wrongChars.map((wc) => wc.id === id
-      ? { ...wc, right: wc.right + (correct ? 1 : 0), wrong: wc.wrong + (correct ? 0 : 1), lastAt: now }
-      : wc),
+    wrongChars: v1.wrongChars.map((wc) => {
+      if (wc.id !== id) return wc
+      if (correct) {
+        const streak = (wc.correctStreak ?? 0) + 1
+        const mastered = streak >= 3
+        const next = new Date(nowDate.getTime() + (mastered ? 7 : 1) * 24 * 3600 * 1000)
+        return {
+          ...wc,
+          right: wc.right + 1,
+          lastAt: now,
+          correctStreak: streak,
+          status: mastered ? 'mastered' : 'learning',
+          nextReviewAt: next.toISOString(),
+        }
+      }
+      return { ...wc, wrong: wc.wrong + 1, lastAt: now, correctStreak: 0, status: 'review', nextReviewAt: now }
+    }),
   })
 }
 
@@ -278,9 +296,37 @@ export function removeWrongChar(id: string): void {
   saveV1({ ...v1, wrongChars: v1.wrongChars.filter((wc) => wc.id !== id) })
 }
 
-/** 错字是否可出档：连续两次对且最近一次对。 */
+/** 错字是否可出档：连对 3 次达到 mastered。 */
 export function wrongCharReady(wc: V1WrongChar): boolean {
-  return wc.right >= 2 && wc.wrong <= 1
+  return wc.status === 'mastered' || (wc.correctStreak ?? 0) >= 3
+}
+
+export const WC_STATUS_NAME: Record<'review' | 'learning' | 'mastered', string> = {
+  review: '需复习',
+  learning: '学习中',
+  mastered: '已掌握',
+}
+
+/** 今天该复习的错字：review 优先，其次 learning；已掌握的按 nextReviewAt 到期再出现。 */
+export function dueWrongChars(v1: V1Layer, today: string): V1WrongChar[] {
+  const rank = { review: 0, learning: 1, mastered: 2 }
+  return v1.wrongChars
+    .filter((w) => {
+      const st = w.status ?? 'learning'
+      if (st === 'mastered') {
+        return !!w.nextReviewAt && w.nextReviewAt.slice(0, 10) <= today
+      }
+      return !w.nextReviewAt || w.nextReviewAt.slice(0, 10) <= today
+    })
+    .sort((a, b) => (rank[a.status ?? 'learning'] - rank[b.status ?? 'learning']) || a.lastAt.localeCompare(b.lastAt))
+}
+
+/** 记录一次语文练习角练习（朗读/背诵/写字/扩句）。 */
+export function addPractice(input: Omit<V1PracticeRecord, 'id' | 'at'>): V1PracticeRecord {
+  const v1 = getV1()
+  const rec: V1PracticeRecord = { ...input, id: `pr-${Date.now().toString(36)}`, at: new Date().toISOString() }
+  saveV1({ ...v1, practice: [...(v1.practice ?? []), rec].slice(-200) })
+  return rec
 }
 
 // ---------- 初诊 vs 复测对比 ----------

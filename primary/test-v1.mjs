@@ -78,14 +78,30 @@ ok('对比表显示提升', cmp.length === 1 && cmp[0].initial === 'partial' && 
 
 // 6) 错字档案
 const wc = v1.addWrongChar({ char: '晴', pinyin: 'qíng', kind: '形近', source: 'c03', wrong: 1 })
+const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
 ok('错字入档', v1.getV1().wrongChars.length === 1 && wc.char === '晴')
+ok('新错字今天到期', v1.dueWrongChars(v1.getV1(), today).length === 1)
 ok('一次对不能出档', !v1.wrongCharReady(v1.getV1().wrongChars[0]))
 v1.reviewWrongChar(wc.id, true)
+const after1 = v1.getV1().wrongChars[0]
+ok('答对一次：连对 1、状态 learning、1 天后复习', after1.correctStreak === 1 && after1.status === 'learning' && after1.nextReviewAt && after1.nextReviewAt > after1.lastAt, JSON.stringify(after1))
 v1.reviewWrongChar(wc.id, true)
 const after = v1.getV1().wrongChars[0]
-ok('两次独立对后可出档', after.right === 2 && after.wrong === 1 && v1.wrongCharReady(after), JSON.stringify(after))
+ok('两次独立对还不能出档', after.right === 2 && after.correctStreak === 2 && !v1.wrongCharReady(after), JSON.stringify(after))
+v1.reviewWrongChar(wc.id, true)
+const after3 = v1.getV1().wrongChars[0]
+ok('连对 3 次后 mastered 可出档', after3.correctStreak === 3 && after3.status === 'mastered' && v1.wrongCharReady(after3), JSON.stringify(after3))
+ok('已掌握的字今天不再到期', v1.dueWrongChars(v1.getV1(), today).length === 0)
+v1.reviewWrongChar(wc.id, false)
+const relapsed = v1.getV1().wrongChars[0]
+ok('抽测答错回到 review 且连对清零', relapsed.status === 'review' && relapsed.correctStreak === 0 && relapsed.wrong === 2, JSON.stringify(relapsed))
 v1.removeWrongChar(wc.id)
 ok('出档后移除', v1.getV1().wrongChars.length === 0)
+
+// 6b) 语文练习角记录
+v1.addPractice({ type: 'expand', text: '小明在书桌前认真地写作业。', result: 'good' })
+v1.addPractice({ type: 'read-aloud', text: '小蝌蚪游哇游', result: 'again' })
+ok('练习记录写入 v1.practice', (v1.getV1().practice || []).length === 2 && v1.getV1().practice[1].result === 'again')
 
 // 7) 清洗兜底
 const cleaned = v1.getV1()
@@ -100,6 +116,7 @@ ok('备份可只含 V1 初诊数据', preview.records === 0 && preview.wrong ===
 prog.importRecs(rawBackup)
 const restored = v1.getV1()
 ok('导入后 V1 记录与首测日恢复', restored.runs.length === 2 && restored.planStart === '2026-12-20', JSON.stringify({ n: restored.runs.length, start: restored.planStart }))
+ok('导入后练习记录恢复', (restored.practice || []).length === 2)
 
 // 9) 初诊卷结果同步进诊断层：掌握度、错题归因、间隔复习
 const passedItems = v1.getV1().runs.flatMap((r) => r.items)

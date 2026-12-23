@@ -1,25 +1,46 @@
 # 第三方开源组件与版权署名说明（Third-Party Notices）
 
-本项目（拾阶数学 / SheJieMath）为**完全免费、非商用的高中数学公益开源互动教材**。项目构建过程中合理引用了以下开源项目与组件，在此完整保留其许可协议与署名：
+本项目为**免费、非商业**的二年级上册语文 / 数学互动教材。项目构建过程中引用了以下开源项目与组件，在此保留其许可与署名。本文件与 [`LICENSE`](LICENSE)、[`CONTENT-NOTICE.md`](CONTENT-NOTICE.md) 共同构成完整授权说明。
 
-1. **不变量动态模型实验室（gaoshu）**
-   - 来源：`https://gitcode.com/qzp001/gaoshu`（commit `8acf7a1`）
-   - 引用模块：正弦定理（`m18-sinelaw.html`）、椭圆焦点（`m01-ellipse.html`）、割线与切线（`m04-derivative.html`）、二面角（`m16-dihedral.html`）
-   - 许可协议：代码采用 **Apache License 2.0**（见 `research/reuse/gaoshu/LICENSE`），文档采用 **CC BY 4.0**（`https://creativecommons.org/licenses/by/4.0/`）
-   - 修改说明：已针对手机竖屏排版、触屏手势与导航交互进行适配。
+## 1. 互动教材框架与设计参考
 
-2. **一知未来高中数学动态演示（math-viz-demos）**
-   - 来源：`math-viz-demos`（commit `2c3a88d`）
-   - 引用模块：单位圆与正弦曲线（`C-G02-sinx/index.html`）
-   - 许可协议：**MIT License**（见 `research/reuse/math-viz-demos/LICENSE`）
+### ShiJieMath（拾阶数学）
 
-3. **核心前端开源库**
-   - **React / React DOM**：MIT License
-   - **Three.js**（立体几何三维旋转模型）：MIT License
-   - **KaTeX**（数学公式离线排版渲染）：MIT License
-   - **Lucide Icons**：ISC License
-   - **Vite**：MIT License
+- 来源：<https://github.com/nanfeng081/ShiJieMath>
+- 许可：**MIT License**（见本仓库 [`LICENSE`](LICENSE) 中的 ShiJieMath Contributors 版权行）
+- 使用方式：本项目的工程骨架、PWA 离线方案、单文件离线 HTML 构建方式、`public/icons/` 图标与 `public/fonts/` 字体等来自该参考项目；课时内容、诊断系统、数学实验室、语文练习角等为本项目独立编写。
+- 参考项目中 `creator/`、`curriculum/`、`research/`、`skills/`、`reference/` 等原始资料不参与本教材运行；其中涉及的第三方内容见其原项目声明。
 
-4. **教学内容与配图声明**
-   - 本项目不包含任何出版社教材原件扫描件或商业教辅 PDF；涉及的高考真题仅作公益教学思路拆解与自测练习使用。
-   - 界面中的伴学角色配图仅用于免费非商用学习陪伴展示，如涉及任何版权或肖像异议，请通过 GitHub Issue 联系，我们将在第一时间配合替换或下架。
+### shiyi-learn（语文学习 PWA）
+
+- 许可：GPL-3.0（仅参考，未复制源码）
+- 使用方式：仅参考其「朗读 / 背诵 / 田字格写字 / 扩句」的练习形式与界面组织思路；相关组件、交互与文本均为本项目自行编写，未复制其源代码。
+
+### qi-math-learning（数学学习工具）
+
+- 许可：仓库未声明开源许可（仅参考，未复制源码）
+- 使用方式：仅参考其「失败阶段记录、连对出本、错字间隔复习」等产品设计思路；未复制其代码、题目或数据。
+
+## 2. 核心前端开源库
+
+| 组件 | 用途 | 许可 |
+|---|---|---|
+| React / React DOM | 界面渲染 | MIT |
+| Vite | 构建与打包 | MIT |
+| TypeScript | 类型系统 | Apache-2.0 |
+| vite-plugin-pwa / Workbox | 参考项目 PWA 构建（本教材为手写 Service Worker） | MIT |
+| qrcode | 局域网二维码页（`serve-web.mjs`） | MIT |
+| Playwright | 参考项目的端到端测试工具（本教材未纳入自动化） | Apache-2.0 |
+| KaTeX 字体（woff2） | 参考项目遗留资源，当前教材未引用 | MIT |
+
+依赖的具体版本与许可证以 `package-lock.json` 及各包内的 `LICENSE` 为准。
+
+## 3. 图标与字体
+
+- `public/icons/{apple-touch-icon.png,icon-192.png,icon-512.png}` 沿用参考项目图标资源；如涉及版权或肖像异议，请通过 GitHub Issue 联系，我们会第一时间替换。
+- 当前教材页面使用系统字体（PingFang SC / Microsoft YaHei / 楷体等），未额外嵌入商业字体。
+
+## 4. 教学内容与配图声明
+
+- 本项目不包含任何出版社教材原件扫描件或商业教辅 PDF；语文、数学课时内容、诊断卷、知识地图与六周手册为人教版二年级上册教材的互动化改编，版权归人民教育出版社所有，仅用于非商业家庭学习与教学研究，详见 [`CONTENT-NOTICE.md`](CONTENT-NOTICE.md)。
+- 界面中的伴学角色与图标仅用于免费非商用学习展示，如涉及任何版权或肖像异议，请通过 GitHub Issue 联系，我们将及时配合替换或下架。

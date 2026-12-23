@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 ShiJieMath Contributors
+Copyright (c) 2026 vzjl and zj-primary-textbook contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +20,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+说明：本 MIT 许可适用于本仓库中的程序代码与工程文档。教材讲解文本、题目、诊断卷、知识点地图与六周教学手册等教学内容基于人教版教材改编，不适用本许可，详见 CONTENT-NOTICE.md。

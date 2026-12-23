@@ -101,11 +101,28 @@ export interface V1WrongChar {
   right: number
   lastAt: string
   note?: string
+  /** 字词间隔复习状态（参考 shiyi 的 scheduler）：答错→review，答对→learning，连对 3 次→mastered */
+  status?: 'review' | 'learning' | 'mastered'
+  correctStreak?: number
+  /** 下次该复习的时间（ISO） */
+  nextReviewAt?: string
+}
+
+/** 语文练习角的一次练习记录（朗读 / 背诵 / 写字 / 扩句）。 */
+export interface V1PracticeRecord {
+  id: string
+  type: 'read-aloud' | 'recite' | 'writing' | 'expand'
+  lessonId?: string
+  text: string
+  result: 'good' | 'again'
+  note?: string
+  at: string
 }
 
 export interface V1Layer {
   runs: V1Run[]
   wrongChars: V1WrongChar[]
+  practice?: V1PracticeRecord[]
   /** 六周计划起始日 YYYY-MM-DD（第一次完成初诊卷时自动写入） */
   planStart?: string
 }
@@ -255,7 +272,36 @@ function cleanWrongChar(raw: unknown): V1WrongChar | null {
   if (pinyin) wc.pinyin = pinyin
   const note = s(r.note, 200)
   if (note) wc.note = note
+  if (r.status === 'review' || r.status === 'learning' || r.status === 'mastered') {
+    wc.status = r.status
+  } else {
+    // 旧数据没有状态字段：按原有 right/wrong 推断
+    wc.status = wc.wrong === 0 || wc.right >= 3 ? 'mastered' : wc.wrong > 0 ? 'review' : 'learning'
+  }
+  wc.correctStreak = n(r.correctStreak, 0, 999)
+  if (typeof r.nextReviewAt === 'string' && !Number.isNaN(Date.parse(r.nextReviewAt))) {
+    wc.nextReviewAt = new Date(r.nextReviewAt).toISOString()
+  }
   return wc
+}
+
+const PRACTICE_TYPES: V1PracticeRecord['type'][] = ['read-aloud', 'recite', 'writing', 'expand']
+
+function cleanPractice(raw: unknown): V1PracticeRecord | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null
+  const r = raw as Record<string, unknown>
+  if (!PRACTICE_TYPES.includes(r.type as V1PracticeRecord['type'])) return null
+  const rec: V1PracticeRecord = {
+    id: s(r.id, 64) || `pr-${Date.now()}`,
+    type: r.type as V1PracticeRecord['type'],
+    text: s(r.text, 500),
+    result: r.result === 'again' ? 'again' : 'good',
+    at: iso(r.at),
+  }
+  if (typeof r.lessonId === 'string' && r.lessonId) rec.lessonId = s(r.lessonId, 40)
+  const note = s(r.note, 200)
+  if (note) rec.note = note
+  return rec
 }
 
 export function cleanV1Layer(v: unknown): V1Layer {
@@ -283,6 +329,14 @@ export function cleanV1Layer(v: unknown): V1Layer {
       const c = cleanWrongChar(raw)
       if (c) out.wrongChars.push(c)
     }
+  }
+  if (Array.isArray(r.practice)) {
+    const list: V1PracticeRecord[] = []
+    for (const raw of r.practice.slice(-200)) {
+      const c = cleanPractice(raw)
+      if (c) list.push(c)
+    }
+    if (list.length) out.practice = list
   }
   if (typeof r.planStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.planStart)) {
     out.planStart = r.planStart

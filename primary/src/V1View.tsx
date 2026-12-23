@@ -9,6 +9,7 @@ import {
 import {
   addWrongChar, buildItemRecord, compareProgress, getV1, initialRun, kpProgressOf, latestRun,
   recordV1Run, removeWrongChar, reviewWrongChar, runsOf, V1_ERROR_CODES, V1_KP_STATUS_NAME, wrongCharReady,
+  dueWrongChars, WC_STATUS_NAME,
   type V1KpStatus,
 } from './v1Diag'
 import {
@@ -513,6 +514,8 @@ function V1MapView({ onBack, onOpenPaper, onStartNine, onChange }: {
 
   const v1 = getV1()
   const progress = kpProgressOf(v1.runs)
+  const today = localDate(new Date())
+  const dueChars = dueWrongChars(v1, today)
   const statusOf = (p: V1Point): V1KpStatus => progress[p.kpId]?.status ?? 'untested'
 
   const domains = subject === 'all' ? [] : v1Map.domains[subject]
@@ -564,6 +567,29 @@ function V1MapView({ onBack, onOpenPaper, onStartNine, onChange }: {
             </div>
           ))}
         </div>
+        <div className="v1-mastery-grid" aria-label="知识点掌握度格">
+          {(['chinese', 'math'] as Subject[]).map((s) => (
+            <div key={s} className="v1-mg-row">
+              <span className="v1-mg-label">{SUBJECT_NAME[s]}</span>
+              <div className="v1-mg-cells">
+                {v1Points.filter((p) => p.subject === s).map((p) => {
+                  const st = statusOf(p)
+                  return (
+                    <button
+                      key={p.kpId}
+                      type="button"
+                      className={`v1-mg-cell st-${st}`}
+                      title={`${p.name} · ${V1_KP_STATUS_NAME[st]}`}
+                      aria-label={`${p.name}：${V1_KP_STATUS_NAME[st]}`}
+                      onClick={() => { setSubject(s); setDomain('all'); setStatus('all'); setQ(p.name) }}
+                    />
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="footnote">掌握度格：每一格是一个知识点（点击可筛选到该点），绿色=已掌握，浅绿=部分掌握，红色=未掌握，灰色=未测。</p>
         <p className="footnote">状态来自 V1.0 初诊卷 / 复测卷：独立做对为「已掌握」，提示后做对或部分得分为「部分掌握」，未答对为「未掌握」；没做过的点为「未测」。单次答题不等于最终结论，以隔天验证与复测为准。</p>
         {onOpenPaper ? (
           <div className="actions">
@@ -638,7 +664,13 @@ function V1MapView({ onBack, onOpenPaper, onStartNine, onChange }: {
 
       <section className="diag-card">
         <h3>错字档案（{v1.wrongChars.length} 字）</h3>
-        <p className="footnote">从 A / B / E 模块写错的字里挑出来登记；每天抽 5–8 个字看字读音 + 组词 + 听写，连续两次对可考虑出档。</p>
+        <p className="footnote">从 A / B / E 模块写错的字里挑出来登记。抽测规则：答错→马上再复习；答对→1 天后复习；连续答对 3 次→已掌握（7 天后抽查）。每天先复习今天到期的字，再学新字。</p>
+        {v1.wrongChars.length > 0 && (
+          <p className="v1-wc-due">
+            今天该复习：<strong>{dueChars.length}</strong> 字
+            {dueChars.length > 0 ? `（${dueChars.slice(0, 8).map((w) => w.char).join(' ')}${dueChars.length > 8 ? ' …' : ''}）` : '，都掌握啦 🎉'}
+          </p>
+        )}
         <div className="v1-wc-form">
           <input type="text" placeholder="字" value={wcForm.char} onChange={(e) => setWcForm({ ...wcForm, char: e.target.value })} />
           <input type="text" placeholder="拼音（可选）" value={wcForm.pinyin} onChange={(e) => setWcForm({ ...wcForm, pinyin: e.target.value })} />
@@ -658,7 +690,11 @@ function V1MapView({ onBack, onOpenPaper, onStartNine, onChange }: {
                   <span className="v1-badge soft">{w.kind}</span>
                   {w.source ? <span className="v1-badge soft">{w.source}</span> : null}
                   {wrongCharReady(w) ? <span className="v1-badge ok">可出档</span> : null}
-                  <small>对 {w.right} · 错 {w.wrong} · {w.lastAt.slice(0, 10)}</small>
+                  <span className={`v1-badge wc-${w.status || 'learning'}`}>{WC_STATUS_NAME[w.status || 'learning']}</span>
+                  <small>
+                    连对 {w.correctStreak ?? 0} 次 · 对 {w.right} · 错 {w.wrong}
+                    {w.nextReviewAt ? ` · 下次 ${w.nextReviewAt.slice(0, 10)}` : ''}
+                  </small>
                 </div>
                 <div className="v1-wc-actions">
                   <button className="btn ghost" onClick={() => { reviewWrongChar(w.id, true); bump() }}>抽测对</button>

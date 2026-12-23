@@ -8,7 +8,7 @@ __pycache__/
 *.pyc
 
 # Private student records & internal research notes (never publish!)
-docs/
+# docs/ 现为项目公开文档（架构 / FAQ / 更新日志），不再忽略
 knowledge/
 Gemini4neon-拾阶数学交接.md
 

@@ -2,6 +2,20 @@ import { cleanLayer, getLayer, replaceLayer, type DiagnosisLayer } from './diagn
 
 export type Rec = { hands?: boolean; done?: boolean; score?: number; paperScore?: number; paperTotal?: number }
 
+/** 错题的失败阶段（参考 QiMath 的 errorKind）：错在哪一步，比「粗心」更有用。 */
+export type FailStage = 'answer' | 'order' | 'calculation' | 'unit' | 'reading' | 'help'
+
+export const FAIL_STAGE_NAME: Record<FailStage, string> = {
+  answer: '答案不对',
+  order: '运算顺序',
+  calculation: '中间计算',
+  unit: '单位',
+  reading: '审题/读题',
+  help: '看过提示',
+}
+
+const FAIL_STAGES: FailStage[] = ['answer', 'order', 'calculation', 'unit', 'reading', 'help']
+
 /** 一道错题：按科目 + 题目定位存储，重做时只重放这些题目。 */
 export interface WrongItem {
   subject: 'math' | 'chinese'
@@ -14,6 +28,10 @@ export interface WrongItem {
   explain: string
   at: string // ISO 时间
   times: number // 累计做错次数
+  /** 重做时连续独立答对次数，达到 2 次自动出本 */
+  rightStreak?: number
+  lastRightAt?: string
+  failStage?: FailStage
 }
 
 const KEY = 'zj-primary-v1'
@@ -24,6 +42,7 @@ const MAX_BACKUP_BYTES = 512 * 1024
 const MAX_RECORDS = 500
 const MAX_SCORE = 9999
 const MAX_WRONG = 500
+const BEFORE_IMPORT_KEY = 'zj-primary-before-import'
 
 function cleanRec(v: unknown): Rec {
   const out: Rec = {}
@@ -59,7 +78,7 @@ function cleanWrong(v: unknown): WrongItem | null {
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(r.paperId || ''))) return null
   if (!/^\d+-\d+$/.test(String(r.key || ''))) return null
   const times = typeof r.times === 'number' && Number.isSafeInteger(r.times) && r.times >= 1 && r.times <= 999 ? r.times : 1
-  return {
+  const out: WrongItem = {
     subject: r.subject,
     gradeId: String(r.gradeId),
     paperId: String(r.paperId),
@@ -71,6 +90,12 @@ function cleanWrong(v: unknown): WrongItem | null {
     at: str(r.at, 40),
     times,
   }
+  if (typeof r.rightStreak === 'number' && Number.isSafeInteger(r.rightStreak) && r.rightStreak >= 0 && r.rightStreak <= 999) {
+    out.rightStreak = r.rightStreak
+  }
+  if (typeof r.lastRightAt === 'string' && r.lastRightAt.length <= 40) out.lastRightAt = r.lastRightAt
+  if (typeof r.failStage === 'string' && (FAIL_STAGES as string[]).includes(r.failStage)) out.failStage = r.failStage as FailStage
+  return out
 }
 
 let memory: Record<string, Rec> = {}
@@ -156,14 +181,14 @@ export function addWrong(item: Omit<WrongItem, 'at' | 'times'>) {
   const k = wrongKey(item)
   const i = wrong.findIndex((w) => wrongKey(w) === k)
   if (i >= 0) {
-    wrong[i] = { ...wrong[i], ...item, times: wrong[i].times + 1, at: new Date().toISOString() }
+    wrong[i] = { ...wrong[i], ...item, times: wrong[i].times + 1, at: new Date().toISOString(), rightStreak: 0 }
   } else {
-    wrong = [...wrong.slice(-(MAX_WRONG - 1)), { ...item, at: new Date().toISOString(), times: 1 }]
+    wrong = [...wrong.slice(-(MAX_WRONG - 1)), { ...item, at: new Date().toISOString(), times: 1, rightStreak: 0 }]
   }
   persistWrong()
 }
 
-/** 重做答对后从错题本移除。 */
+/** 立即从错题本移除（保留给清空/手动场景）。 */
 export function removeWrong(subject: 'math' | 'chinese', gradeId: string, paperId: string, key: string) {
   const k = wrongKey({ subject, gradeId, paperId, key })
   const next = wrong.filter((w) => wrongKey(w) !== k)
@@ -171,6 +196,35 @@ export function removeWrong(subject: 'math' | 'chinese', gradeId: string, paperI
     wrong = next
     persistWrong()
   }
+}
+
+/**
+ * 错题重做时独立答对一次：连续答对 2 次自动出本，否则记下连对次数与时间。
+ * 返回 true 表示本次已出本。
+ */
+export function markWrongRight(subject: 'math' | 'chinese', gradeId: string, paperId: string, key: string): boolean {
+  const k = wrongKey({ subject, gradeId, paperId, key })
+  const i = wrong.findIndex((w) => wrongKey(w) === k)
+  if (i < 0) return false
+  const cur = wrong[i]
+  const streak = (cur.rightStreak ?? 0) + 1
+  if (streak >= 2) {
+    wrong = wrong.filter((w) => wrongKey(w) !== k)
+    persistWrong()
+    return true
+  }
+  wrong = wrong.map((w) => (wrongKey(w) === k ? { ...w, rightStreak: streak, lastRightAt: new Date().toISOString() } : w))
+  persistWrong()
+  return false
+}
+
+/** 标记这道错题错在哪一步（失败阶段），用于错题本展示与家长讲解。 */
+export function setWrongStage(subject: 'math' | 'chinese', gradeId: string, paperId: string, key: string, stage: FailStage) {
+  const k = wrongKey({ subject, gradeId, paperId, key })
+  const i = wrong.findIndex((w) => wrongKey(w) === k)
+  if (i < 0) return
+  wrong = wrong.map((w) => (wrongKey(w) === k ? { ...w, failStage: stage } : w))
+  persistWrong()
 }
 
 /** 清空错题本：不传科目清空全部；传科目只清该科（可再限定年级）。 */
@@ -227,7 +281,7 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
     const dg = b.diagnosis as Record<string, unknown>
     const v1 = dg.v1 && typeof dg.v1 === 'object' && !Array.isArray(dg.v1) ? (dg.v1 as Record<string, unknown>) : null
     hasDiagData = !!(
-      (v1 && ((Array.isArray(v1.runs) && v1.runs.length > 0) || (Array.isArray(v1.wrongChars) && v1.wrongChars.length > 0)))
+      (v1 && ((Array.isArray(v1.runs) && v1.runs.length > 0) || (Array.isArray(v1.wrongChars) && v1.wrongChars.length > 0) || (Array.isArray(v1.practice) && v1.practice.length > 0)))
       || (Array.isArray(dg.answers) && dg.answers.length > 0)
       || (Array.isArray(dg.reviewPlan) && dg.reviewPlan.length > 0)
       || (dg.mastery && typeof dg.mastery === 'object' && !Array.isArray(dg.mastery) && Object.keys(dg.mastery as object).length > 0)
@@ -266,6 +320,10 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
 export function importRecs(raw: string): number {
   const info = previewRecs(raw)
   const data = JSON.parse(raw) as { records: Record<string, unknown>; wrong?: unknown[]; diagnosis?: unknown }
+  // 导入前留一份快照，导入后发现不对还能从 localStorage 找回
+  try {
+    localStorage.setItem(BEFORE_IMPORT_KEY, JSON.stringify({ records: memory, wrong, at: new Date().toISOString() }))
+  } catch { /* ignore */ }
   memory = cleanAll(data.records)
   wrong = Array.isArray(data.wrong) ? data.wrong.map(cleanWrong).filter((x): x is WrongItem => x !== null) : []
   persist()

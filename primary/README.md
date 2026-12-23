@@ -8,10 +8,18 @@
 - **单文件离线版**：[delivery/](../delivery/) 中的三份 HTML（数学 / 语文 / 合订），双击即可离线打开。
 - **电脑开发预览**：见下方「本地构建」。
 
+## 功能
+
+- 26 节数学 + 35 节语文，每课三步：讲解 / 动手 / 检测；4 套数学闯关测评卷、错题本（重做错题答对后自动移出）。
+- 首页「🧭 我的学习地图」：D0 摸底卷（语文 19 题、数学 18 题）、V1.0 初诊 / 复测卷（语文 31 题、数学 28 题，满分 100）、九步教学、今日任务、间隔复习、周报、错题归因。
+- V1.0 知识点地图（115 点，语文 52 / 数学 63）与六周家庭教学执行手册；错字档案；初诊 vs 复测知识点对比。
+- 首页年级切换由 `src/content/grades/index.json` 驱动：仅登记一个已开课年级时自动隐藏年级选项与未来规划，直接显示该学期内容；登记多个年级后自动显示。
+- 学习进度、错题本、诊断数据（含 V1.0 记录与错字档案）整体保存在本机浏览器，可在首页「进度与备份」导出 / 导入 JSON 并分级重置。
+
 ## 目录
 
-- `primary/`：React + TypeScript 源码、内容 JSON（26 节数学 + 35 节语文 + 4 套试卷）、构建脚本。
-- `src/content/grades/`：按年级 / 学期组织的内容目录（当前 `g2-t1`）。`index.json` 的 `grades` 是已开课年级，`planned` 是未来规划清单；首页会同时展示两者（规划项不可点击）。新增年级时只需加入目录、在 `grades` 登记，并用 `offline.mjs` 的 `TITLES` 补标题。
+- `src/`：React + TypeScript 源码（`App.tsx`、`Hands.tsx`、`Paper.tsx`、`DiagView.tsx`、`NineStep.tsx`、`V1View.tsx`、`diagnosis.ts`、`v1Diag.ts`、`v1Model.ts`、`progress.ts` 等）。
+- `src/content/grades/`：按年级 / 学期组织的内容目录（当前 `g2-t1`：数学 26 节、语文 35 节、试卷 4 套、`diagnosis/` 诊断数据）。`index.json` 的 `grades` 是已开课年级，`planned` 是未来规划清单。
 - `delivery/`：单文件离线 HTML（构建产物，不入库）。
 - `web/`：PWA 构建产物（不入库）。
 - `site/`：GitHub Pages 发布树（构建产物，不入库）。
@@ -27,15 +35,15 @@
 ```bash
 export PATH="<仓库>/.tools/node-v26.15.1-win-x64:$PATH"
 
-node validate-content.mjs          # 内容校验（含试卷与 schema）
-node test-progress.mjs             # 进度读写逻辑
-node test-sw.mjs                   # Service Worker 逻辑
-../node_modules/.bin/tsc --noEmit  # 类型检查
-
+npm run check                      # 内容校验 + 诊断校验 + V1.0 校验 + 类型检查
+npm test                           # 进度 / 诊断 / V1.0 逻辑测试
 node offline.mjs                   # 生成 delivery/ 三份单文件 HTML
 node pwa.mjs                       # 生成 web/ PWA
 node prepare-site.mjs              # 生成 site/ 发布树
+node serve-web.mjs                 # 本地预览 web/（含 /phone 二维码页）
 ```
+
+也可单独运行 `validate-content.mjs`、`validate-diagnosis.mjs`、`validate-v1.mjs`、`test-progress.mjs`、`test-diagnosis.mjs`、`test-v1.mjs`、`test-sw.mjs`。V1.0 文档与数据生成脚本在 `../design/v1-src/`（`build-map.mjs`、`build-docs.mjs`）。
 
 ## 同步到 GitHub
 

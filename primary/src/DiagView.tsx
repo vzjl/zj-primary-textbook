@@ -8,6 +8,9 @@ import {
   type MasteryState, type WeeklyReport,
 } from './diagnosis'
 import { SUBJECT_NAME, subjects as activeSubjects } from './content'
+import { getV1, latestRun } from './v1Diag'
+import { v1PaperSubjects } from './v1Content'
+import type { V1Phase } from './v1Model'
 
 // ---------- 小工具 ----------
 function norm(s: string): string {
@@ -267,11 +270,14 @@ function D0View({ paper, gradeId, onDone, onBack }: {
 }
 
 // ---------- 学习驾驶舱 ----------
-function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onBack, onChange }: {
+function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onOpenV1Paper, onOpenV1Map, onOpenV1Manual, onBack, onChange }: {
   gradeId: string
   onStartD0: (id: string) => void
   onOpenLesson: (id: string) => void
   onStartNine: (kpId: string) => void
+  onOpenV1Paper: (subject: Subject, phase: V1Phase) => void
+  onOpenV1Map: () => void
+  onOpenV1Manual: () => void
   onBack: () => void
   onChange: () => void
 }) {
@@ -293,6 +299,7 @@ function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onBack, on
 
   // D0 是否已完成（以 d0 卷 id 在 profile 里记录）
   const d0Done = profile.d0Done || {}
+  const v1 = getV1()
 
   const startD0 = (id: string) => {
     const p = getProfile(gradeId)
@@ -354,6 +361,25 @@ function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onBack, on
                   {d0Done[d0Papers[s].id] ? '✓ 再做一次' : '开始'} {d0Papers[s].title}
                 </button>
               ))}
+            </div>
+          </section>
+          <section className="diag-card">
+            <h3>V1.0 初诊卷与六周教学方案</h3>
+            <p>《二年级上册语文、数学初始诊断测试卷 V1.0》共 59 题（语文 31 题 / 数学 28 题），每题带知识点、评分细则、错误归因与口头解释记录；配套《知识点地图》（115 点）与《六周家庭教学执行手册》。</p>
+            <div className="actions">
+              {v1PaperSubjects.map((s) => {
+                const last = latestRun(v1, s)
+                return (
+                  <button key={s} className="btn primary" onClick={() => onOpenV1Paper(s, last?.phase === 'initial' ? 'retest' : 'initial')}>
+                    {last ? `再做${SUBJECT_NAME[s]}复测卷` : `开始${SUBJECT_NAME[s]}初诊卷 V1.0`}
+                    {last ? `（上次 ${last.total}/${last.max}）` : ''}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="actions">
+              <button className="btn ghost" onClick={onOpenV1Map}>🗺 知识点地图 V1.0</button>
+              <button className="btn ghost" onClick={onOpenV1Manual}>📅 六周家庭教学执行手册</button>
             </div>
           </section>
           <section className="diag-card">

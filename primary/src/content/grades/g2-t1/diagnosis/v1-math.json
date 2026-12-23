@@ -1,0 +1,319 @@
+{
+  "id": "v1-math",
+  "subject": "math",
+  "gradeId": "g2-t1",
+  "title": "二年级上册数学初始诊断测试卷 V1.0",
+  "version": "1.0",
+  "estMin": 45,
+  "intro": "用于第一轮学情诊断，建议分 2 次完成，每次 20 分钟左右。诊断时不要急着纠正，也不要用「多用加法、少用减法」这类口诀提示；应用题请孩子先画图或说数量关系，再列式。标有「补齐」的题目对应经典版二上内容（角、观察物体、钟面、搭配、估算），如果学校使用 2025 新版教材，可只作了解，不计入薄弱项判断。",
+  "modules": [
+    { "id": "A", "name": "数的认识与数位", "points": 15, "desc": "数的组成、大小比较、相邻整十数、拆数、按条件组两位数" },
+    { "id": "B", "name": "计算与算理", "points": 20, "desc": "进位加、退位减、连加连减、加减混合、乘法口诀及意义、算理说理、估算与合理性" },
+    { "id": "C", "name": "基本概念", "points": 20, "desc": "长度单位、角的初步认识、乘法意义、观察物体、认识时间、搭配" },
+    { "id": "D", "name": "应用题", "points": 30, "desc": "直接型、关系型、反向型、两步题、包含除；每题按五步分析法给 5 个空" },
+    { "id": "E", "name": "逻辑与迁移", "points": 15, "desc": "找规律、分类、搭配、条件推理、变式说理" }
+  ],
+  "observations": [],
+  "passages": [],
+  "items": [
+    {
+      "id": "v1-ma-A1", "no": "A1", "module": "A", "type": "fill", "kpId": "MA-NUM-002", "ability": "理解", "points": 3, "estSec": 45,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "由 5 个十和 7 个一组成的数是（　），读作（　）；如果把 5 个十变成 6 个十，就增加了（　）。",
+      "answers": [["57"], ["五十七"], ["10", "十"]],
+      "answerText": "57；五十七；10",
+      "rubric": "每空 1 分。",
+      "commonError": "把「5 个十和 7 个一」写成 75；「读作」写成阿拉伯数字 57。",
+      "remedy": "用计数器或小棒摆一摆：十位 5 颗珠、个位 7 颗珠；区分「写作」和「读作」。"
+    },
+    {
+      "id": "v1-ma-A2", "no": "A2", "module": "A", "type": "fill", "kpId": "MA-NUM-002", "ability": "理解", "points": 3, "estSec": 40,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "在括号里填上「>」「<」或「=」：67（　）76　99（　）100　42（　）24",
+      "answers": [["<", "＜"], ["<", "＜"], [">", "＞"]],
+      "answerText": "<，<，>",
+      "rubric": "每空 1 分。",
+      "commonError": "只看个位或凭数字大小感觉比较；两位数比较大小忘记先比十位。",
+      "remedy": "比较两步：先比十位，十位相同再比个位；用数轴/百数表找位置验证。"
+    },
+    {
+      "id": "v1-ma-A3", "no": "A3", "module": "A", "type": "fill", "kpId": "MA-NUM-002", "ability": "理解", "points": 3, "estSec": 40,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "与 70 相邻的两个整十数是（　）和（　）；比 50 多 10 的数是（　）。",
+      "answers": [["60"], ["80"], ["60"]],
+      "answerText": "60；80；60",
+      "rubric": "每空 1 分。",
+      "commonError": "把「相邻的整十数」写成 69 和 71；整十数加减 10 数错。",
+      "remedy": "在百数表上圈出整十数：10、20、30……70 的前面是 60，后面是 80；每次加减 10 只改十位。"
+    },
+    {
+      "id": "v1-ma-A4", "no": "A4", "module": "A", "type": "fill", "kpId": "MA-NUM-002", "ability": "理解", "points": 3, "estSec": 40,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "86 =（　）+（　）；76 最接近的整十数是（　）。",
+      "answers": [["80"], ["6"], ["80"]],
+      "answerText": "80；6；80",
+      "rubric": "每空 1 分。",
+      "commonError": "拆成 8 + 6 或 80 + 60；找最接近的整十数时只看个位不看大小。",
+      "remedy": "用「几十几 = 几十 + 几」反复说；76 在 70 和 80 之间，离 80 更近。"
+    },
+    {
+      "id": "v1-ma-A5", "no": "A5", "module": "A", "type": "fill", "kpId": "MA-NUM-002", "ability": "运用", "points": 3, "estSec": 50,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "用数字卡片 4 和 7 组成不重复的两位数，最大的是（　），最小的是（　），一共能组成（　）个。",
+      "answers": [["74"], ["47"], ["2", "2个", "两"]],
+      "answerText": "74；47；2",
+      "rubric": "每空 1 分。",
+      "commonError": "重复使用同一数字；忘记两个数字可以交换位置。",
+      "remedy": "固定十位法：十位放 7 得 74，十位放 4 得 47；有序地写，不重复不漏。"
+    },
+    {
+      "id": "v1-ma-B1", "no": "B1", "module": "B", "type": "fill", "kpId": "MA-NUM-001", "ability": "运用", "points": 4, "estSec": 60,
+      "errorCode": "S", "errorTags": ["CALC_COPY"],
+      "stem": "算一算：36+27=（　）　63−27=（　）　48+25=（　）　72−36=（　）",
+      "answers": [["63"], ["36"], ["73"], ["36"]],
+      "answerText": "63；36；73；36",
+      "rubric": "每空 1 分。",
+      "commonError": "进位忘记加 1、退位忘记减 1；个位算对十位算错。",
+      "remedy": "每天 5 道两步说理：先个位、再十位，进位/退位点标记；错题当天+第 1 天各重做一次。"
+    },
+    {
+      "id": "v1-ma-B2", "no": "B2", "module": "B", "type": "fill", "kpId": "MA-NUM-004", "ability": "运用", "points": 4, "estSec": 90,
+      "errorCode": "S", "errorTags": ["CALC_COPY"],
+      "stem": "用竖式计算：56+38=（　）；82−47=（　）。",
+      "answers": [["94"], ["35"]],
+      "answerText": "94；35",
+      "rubric": "每空 2 分。",
+      "commonError": "数位没有对齐、忘记进位/退位、退位后十位没有减 1。",
+      "remedy": "竖式三检查：相同数位对齐、从个位算起、进位退位做记号；做完用逆运算验算。"
+    },
+    {
+      "id": "v1-ma-B3", "no": "B3", "module": "B", "type": "fill", "kpId": "MA-NUM-006", "ability": "运用", "points": 4, "estSec": 90,
+      "errorCode": "S", "errorTags": ["CALC_COPY"],
+      "stem": "算一算：28+36−17=（　）　72−28−19=（　）　45+27−36=（　）　90−47+18=（　）",
+      "answers": [["47"], ["25"], ["36"], ["61"]],
+      "answerText": "47；25；36；61",
+      "rubric": "每空 1 分。",
+      "commonError": "从左到右算但中间结果记错；先把后两个数加起来。",
+      "remedy": "连加连减从左往右，每一步把中间结果写下来或记在草稿上；口算与笔算核对。"
+    },
+    {
+      "id": "v1-ma-B4", "no": "B4", "module": "B", "type": "fill", "kpId": "MA-MUL-001", "ability": "运用", "points": 4, "estSec": 60,
+      "errorCode": "S", "errorTags": ["CONCEPT_GAP"],
+      "stem": "7×8=（　），口诀是（　）；3 个 6 相加得（　），用乘法算式表示是（　）。",
+      "answers": [["56"], ["七八五十六"], ["18"], ["6×3", "3×6", "6×3=18", "3×6=18"]],
+      "answerText": "56；七八五十六；18；6×3（或 3×6）",
+      "rubric": "每空 1 分。",
+      "commonError": "口诀混用（如七八五十四）、乘法与加法意义混淆、算式和意义对不上。",
+      "remedy": "乘法口诀按 7 的、8 的成组读；用「几个几」摆小棒或画图，再写算式。"
+    },
+    {
+      "id": "v1-ma-B5", "no": "B5", "module": "B", "type": "open", "kpId": "MA-NUM-001", "ability": "理解", "points": 2, "estSec": 60,
+      "oral": true,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "36+27=63，为什么十位上是 6，而不是 5？请孩子说给家长听。",
+      "answerText": "个位上 6+7=13，满十要向十位进 1；十位上 3+2=5，再加进上来的 1 得 6。",
+      "rubric": "2 分：能说出个位满十向十位进 1、十位 3+2+1=6；1 分：只说「要进位」但说不清；0 分：说不出来。",
+      "levels": [
+        { "label": "说清个位满十进 1，十位 3+2+1=6", "points": 2 },
+        { "label": "只知道要进位但说不清", "points": 1 },
+        { "label": "说不出来", "points": 0 }
+      ],
+      "commonError": "会算不会说，进位只会机械记忆。",
+      "remedy": "用小棒或计数器演示：6 根 + 7 根 = 13 根，10 根捆成一捆进到十位。"
+    },
+    {
+      "id": "v1-ma-B6", "no": "B6", "module": "B", "type": "choice", "kpId": "MA-NUM-008", "ability": "运用", "points": 2, "estSec": 60,
+      "bLayer": true, "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "妈妈带了 100 元，买了一件 48 元的上衣和一条 39 元的裤子，钱够吗？",
+      "options": ["够，还剩 13 元", "不够，还差 13 元", "无法判断"],
+      "answer": 0,
+      "answerText": "够，还剩 13 元",
+      "rubric": "选对得 2 分。",
+      "commonError": "只把一个价钱和 100 比；算成 48+39=97 或忘记减。",
+      "remedy": "两步检查：先估（50+40=90，够），再算（48+39=87，100−87=13）；用估算判断合理性。"
+    },
+    {
+      "id": "v1-ma-C1", "no": "C1", "module": "C", "type": "fill", "kpId": "MA-MEA-003", "ability": "理解", "points": 4, "estSec": 45,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "填上合适的单位或数：铅笔长 18（　）；教室门高 2（　）；1 米=（　）厘米；小明身高 130（　）。",
+      "answers": [["厘米", "cm"], ["米", "m"], ["100"], ["厘米", "cm"]],
+      "answerText": "厘米；米；100；厘米",
+      "rubric": "每空 1 分。",
+      "commonError": "单位选择没有生活参照：门高写成 2 厘米；米和厘米换算记错。",
+      "remedy": "建立身体参照：食指宽约 1 厘米、张开双臂约 1 米；拿尺子量身边 3 样物品并估一估。"
+    },
+    {
+      "id": "v1-ma-C2", "no": "C2", "module": "C", "type": "fill", "kpId": "MA-GEO-001", "ability": "理解", "points": 4, "estSec": 50,
+      "bLayer": true, "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "角有（　）个顶点和（　）条边；三角尺上有（　）个直角；比直角小的角叫（　）。",
+      "choices": [["1", "2", "3"], ["1", "2", "3"], ["1", "2", "3"], ["锐角", "直角", "钝角"]],
+      "answers": [["1"], ["2"], ["1"], ["锐角"]],
+      "answerText": "1；2；1；锐角",
+      "rubric": "每空 1 分。",
+      "commonError": "认为边越长角越大；分不清顶点和边；直角辨认不出。",
+      "remedy": "动手摸角：一个尖尖的点、两条直直的边；用三角尺的直角去比一比身边的角。"
+    },
+    {
+      "id": "v1-ma-C3", "no": "C3", "module": "C", "type": "fill", "kpId": "MA-MUL-001", "ability": "理解", "points": 4, "estSec": 50,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "4×5 表示 4 个（　）相加，也可以表示（　）个 4 相加；读作（　）；每盒 5 支铅笔，3 盒一共有（　）支。",
+      "answers": [["5"], ["5"], ["四乘五"], ["15"]],
+      "answerText": "5；5；四乘五；15",
+      "rubric": "每空 1 分。",
+      "commonError": "把 4×5 只理解成 4+5；读作「四乘以五」；算式和情境对不上。",
+      "remedy": "用图理解：画 4 行每行 5 个点，数一数；读算式「四乘五」，再说「表示 4 个 5 相加」。"
+    },
+    {
+      "id": "v1-ma-C4", "no": "C4", "module": "C", "type": "choice", "kpId": "MA-GEO-003", "ability": "理解", "points": 2, "estSec": 40,
+      "bLayer": true, "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "把 3 个同样的小正方体摆成一排，从正面看到的是：",
+      "options": ["3 个正方形排成一排", "1 个正方形", "2 个正方形"],
+      "answer": 0,
+      "answerText": "3 个正方形排成一排",
+      "rubric": "选对得 2 分。",
+      "commonError": "把「正面看」当成「上面看」；不会把小正方体看成平面图形。",
+      "remedy": "用积木或纸盒摆一摆，蹲下来从正面看，把看到的形状画下来。"
+    },
+    {
+      "id": "v1-ma-C5", "no": "C5", "module": "C", "type": "fill", "kpId": "MA-MEA-007", "ability": "理解", "points": 4, "estSec": 50,
+      "bLayer": true, "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "钟面上时针在 8 和 9 之间，分针指向 6，这时是（　）时（　）分，也可以说（　）时半；1 时=（　）分。",
+      "answers": [["8"], ["30"], ["8"], ["60"]],
+      "answerText": "8；30；8；60",
+      "rubric": "每空 1 分。",
+      "commonError": "时针在 8 和 9 之间读成 9 时；分针指向 6 读成 6 分；时和分的进率记错。",
+      "remedy": "拨钟面学具：分针走一圈时针走一大格；分针指 6 是 30 分，半时；1 时 = 60 分。"
+    },
+    {
+      "id": "v1-ma-C6", "no": "C6", "module": "C", "type": "fill", "kpId": "MA-LOG-003", "ability": "运用", "points": 2, "estSec": 50,
+      "bLayer": true, "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "用数字 1、2、3 组成两位数（数字不重复），一共能组成（　）个。",
+      "answers": [["6", "6个"]],
+      "answerText": "6",
+      "rubric": "填对得 2 分。",
+      "commonError": "想到几个写几个，重复或漏数；直接写 3 个（只固定十位为 1）。",
+      "remedy": "固定十位、按顺序写：十位是 1 有 12、13；十位是 2 有 21、23；十位是 3 有 31、32，共 6 个。"
+    },
+    {
+      "id": "v1-ma-D1", "no": "D1", "module": "D", "type": "fill", "kpId": "MA-APP-001", "ability": "理解", "points": 5, "estSec": 90,
+      "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "每盒装 5 支铅笔，3 盒一共多少支？①每盒（　）支，有（　）盒；②求一共多少支，就是求（　）个（　）相加；③列式：5×3=（　）。",
+      "answers": [["5"], ["3"], ["3"], ["5"], ["15"]],
+      "answerText": "5；3；3；5；15",
+      "rubric": "每空 1 分。",
+      "commonError": "把 3 盒当成 3 支；列成 5+3；不理解「几个几」。",
+      "remedy": "先画图：每盒画 5 个圆，画 3 盒；再说「3 个 5」，列乘法。",
+      "probe": ["题目告诉我们什么？要求什么？", "每份是多少？有几份？", "画一画再列式。"]
+    },
+    {
+      "id": "v1-ma-D2", "no": "D2", "module": "D", "type": "fill", "kpId": "MA-REL-003", "ability": "理解", "points": 5, "estSec": 100,
+      "errorCode": "M", "errorTags": ["READ_MISS"],
+      "stem": "小红有 18 张卡片，小明比小红多 6 张，小明有多少张？①小明比小红（　）；②求小明的张数，用（　）法；③列式：18+6=（　）；④小明有（　）张；⑤检查：24−18=（　），正好是多的 6 张。",
+      "answers": [["多"], ["加"], ["24"], ["24"], ["6"]],
+      "answerText": "多；加；24；24；6",
+      "rubric": "每空 1 分。",
+      "commonError": "看见「多」和「少」就套口诀，误用减法；分不清谁比谁多。",
+      "remedy": "先画线段图：小红画一段 18 张，小明画同样长再延长 6 张；看清「谁和谁比」「谁多」。",
+      "probe": ["谁多？谁少？", "题目里是「谁比谁多」？", "画图看一看，小明的卡片由哪两部分组成？"]
+    },
+    {
+      "id": "v1-ma-D3", "no": "D3", "module": "D", "type": "fill", "kpId": "MA-APP-001", "ability": "运用", "points": 5, "estSec": 90,
+      "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "一共有 24 个苹果，每个袋子装 4 个，需要几个袋子？①每袋（　）个；②就是求 24 里面有几个（　）；③用（　）法计算；④列式：24÷4=（　）；⑤需要（　）个袋子。",
+      "answers": [["4"], ["4"], ["除"], ["6"], ["6"]],
+      "answerText": "4；4；除；6；6",
+      "rubric": "每空 1 分。",
+      "commonError": "用乘法 4×6 但说不清为什么用除法；把 24 和 4 相加。",
+      "remedy": "动手圈一圈：24 个圆每 4 个圈一份，圈了几份？理解「包含除」。先画图，再列除法。",
+      "probe": ["24 里面有几个 4？", "圈一圈，数一数圈了几份。"]
+    },
+    {
+      "id": "v1-ma-D4", "no": "D4", "module": "D", "type": "fill", "kpId": "MA-REL-003", "ability": "运用", "points": 5, "estSec": 100,
+      "errorCode": "M", "errorTags": ["READ_MISS"],
+      "stem": "小丽有 35 元，小华比小丽少 8 元，小华有多少元？①小华比小丽（　）；②求小华的钱数，用（　）法；③列式：35−8=（　）；④小华有（　）元；⑤检查：27+8=（　）。",
+      "answers": [["少"], ["减"], ["27"], ["27"], ["35"]],
+      "answerText": "少；减；27；27；35",
+      "rubric": "每空 1 分。",
+      "commonError": "看到「少」会减，但「谁比谁少」没弄清；列成 35+8。",
+      "remedy": "画图：小丽 35 元画长线段，小华画短一段，短的部分是 8 元；求短线段用减法。",
+      "probe": ["谁多？谁少？", "求少的那个数，应该从总数里去掉什么？"]
+    },
+    {
+      "id": "v1-ma-D5", "no": "D5", "module": "D", "type": "fill", "kpId": "MA-REL-006", "ability": "运用", "points": 5, "estSec": 110,
+      "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "图书角原有 35 本书，借走 12 本，又还回 8 本，现在有多少本？①借走用（　）法，还回用（　）法；②借走后还剩：35−12=（　）本；③还回后有：23+8=（　）本；④检查：31−8+12=（　）本。",
+      "answers": [["减"], ["加"], ["23"], ["31"], ["35"]],
+      "answerText": "减；加；23；31；35",
+      "rubric": "每空 1 分。",
+      "commonError": "只算一步；把「还回」也当成减去；中间结果算错。",
+      "remedy": "分步说「先求……再求……」；用图或草稿记录中间结果，最后逆着检查一遍。",
+      "probe": ["先发生了什么？再发生了什么？", "先求什么？再求什么？"]
+    },
+    {
+      "id": "v1-ma-D6", "no": "D6", "module": "D", "type": "fill", "kpId": "MA-MUL-008", "ability": "运用", "points": 5, "estSec": 90,
+      "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "有 30 个同学，每 6 人一组，可以分成几组？①每组（　）人；②就是求 30 里面有几个（　）；③用（　）法计算；④列式：30÷6=（　）；⑤可以分成（　）组。",
+      "answers": [["6"], ["6"], ["除"], ["5"], ["5"]],
+      "answerText": "6；6；除；5；5",
+      "rubric": "每空 1 分。",
+      "commonError": "用 6×5 但不知为什么；把「每 6 人一组」理解成 6 组。",
+      "remedy": "用小棒摆一摆：30 根小棒每 6 根一捆，能捆几捆？理解「包含除」；再与「平均分成 6 组」对比。",
+      "probe": ["每份是多少？", "30 里面有几个 6？"]
+    },
+    {
+      "id": "v1-ma-E1", "no": "E1", "module": "E", "type": "fill", "kpId": "MA-LOG-004", "ability": "运用", "points": 3, "estSec": 60,
+      "errorCode": "M", "errorTags": ["CONCEPT_GAP"],
+      "stem": "按规律填数：① 5、10、15、20、（　）；② 81、72、63、54、（　）；③ 1、2、4、8、（　）。",
+      "answers": [["25"], ["45"], ["16"]],
+      "answerText": "25；45；16",
+      "rubric": "每空 1 分。",
+      "commonError": "只看前两个数找规律，不验证后面的数；③找不到翻倍规律。",
+      "remedy": "找规律三步：看相邻两个数相差多少或几倍→用后面的数验证→填完再读一遍。"
+    },
+    {
+      "id": "v1-ma-E2", "no": "E2", "module": "E", "type": "fill", "kpId": "MA-LOG-001", "ability": "理解", "points": 2, "estSec": 50,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "把 ①苹果 ②白菜 ③香蕉 ④萝卜 ⑤西瓜 ⑥茄子 分类：水果有（　）；蔬菜有（　）。",
+      "answers": [["①③⑤", "苹果、香蕉、西瓜", "苹果香蕉西瓜"], ["②④⑥", "白菜、萝卜、茄子", "白菜萝卜茄子"]],
+      "answerText": "水果：①③⑤；蔬菜：②④⑥",
+      "rubric": "每空 1 分。",
+      "commonError": "分不清水果和蔬菜；分类标准不统一。",
+      "remedy": "先说分类标准「是不是水果」，再逐个判断；用生活中的菜篮子和果盘帮助区分。"
+    },
+    {
+      "id": "v1-ma-E3", "no": "E3", "module": "E", "type": "fill", "kpId": "MA-LOG-003", "ability": "运用", "points": 3, "estSec": 60,
+      "bLayer": true, "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "用数字 1、2、3 组成两位数（数字不重复），一共能组成（　）个，其中最大的是（　），最小的是（　）。",
+      "answers": [["6"], ["32"], ["12"]],
+      "answerText": "6；32；12",
+      "rubric": "每空 1 分。",
+      "commonError": "重复或漏数；认为 23 和 32 算一个。",
+      "remedy": "固定十位、按顺序写：12、13、21、23、31、32；写明「有序思考，不重不漏」。"
+    },
+    {
+      "id": "v1-ma-E4", "no": "E4", "module": "E", "type": "fill", "kpId": "MA-LOG-005", "ability": "运用", "points": 3, "estSec": 70,
+      "errorCode": "T", "errorTags": ["TRANSFER_BLOCK"],
+      "stem": "小明、小红、小刚分别拿着苹果、香蕉、橘子。小红说：「我拿的是橘子。」小明说：「我拿的不是苹果。」小红拿的是（　），小明拿的是（　），小刚拿的是（　）。",
+      "answers": [["橘子"], ["香蕉"], ["苹果"]],
+      "answerText": "橘子；香蕉；苹果",
+      "rubric": "每空 1 分。",
+      "commonError": "不把条件列表推理，凭感觉猜；漏掉「分别拿着不同水果」。",
+      "remedy": "列表推理：先填确定的小红（橘子），再在剩下两种里选；说清「为什么不是」。"
+    },
+    {
+      "id": "v1-ma-E5", "no": "E5", "module": "E", "type": "open", "kpId": "MA-REL-003", "ability": "迁移", "points": 4, "estSec": 120,
+      "errorCode": "T", "errorTags": ["TRANSFER_BLOCK", "EXPRESS_WEAK"],
+      "stem": "小明有 24 颗玻璃珠，小红比小明多 8 颗。小红有多少颗？请先画一画或说一说数量关系，再列式计算，并解释为什么用加法。",
+      "answerText": "小红 = 小明 + 多出的 8 颗；24+8=32（颗）。因为求比一个数多几的数，要在小明的 24 颗基础上再加上多出的 8 颗。",
+      "rubric": "4 分：能画出/说出「小红 = 小明 + 8」，列式 24+8=32，并解释为什么用加法；2 分：列式对但说不清关系；1 分：列式错但有部分理解；0 分：不会。",
+      "levels": [
+        { "label": "关系清楚 + 列式对 + 解释为什么用加法", "points": 4 },
+        { "label": "列式对但说不清关系", "points": 2 },
+        { "label": "列式错但有部分理解", "points": 1 },
+        { "label": "不会", "points": 0 }
+      ],
+      "commonError": "套「多就加」做对但换问法就错；不会画图；说不清谁和谁比。",
+      "remedy": "变式追问：如果小红有 32 颗，比小明多 8 颗，小明有多少颗？（32−8=24）让孩子解释为什么用减法；不用口诀，用图说关系。"
+    }
+  ]
+}

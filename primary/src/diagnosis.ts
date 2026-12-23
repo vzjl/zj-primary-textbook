@@ -4,6 +4,7 @@
  * 存储键：zj-primary-diag-v1（与 progress.ts 的 zj-primary-v1 / zj-primary-wrong-v1 并列）。
  */
 import type { Subject } from './types'
+import { cleanV1Layer, type V1Layer } from './v1Model.ts'
 
 export type KnowledgePointId = string // 稳定 ID：CN-<域>-<三位> / MA-<域>-<三位>
 export type MasteryState = 'untouched' | 'exposed' | 'learning' | 'proficient' | 'mastered'
@@ -83,6 +84,8 @@ export interface DiagnosisLayer {
   mastery: Record<string, Mastery> // key = gradeId|kpId
   reviewPlan: ReviewPlanItem[]
   profile: Record<string, TeachingProfile> // key = gradeId
+  /** V1.0 初始诊断与六周计划数据（可选，旧数据无此字段） */
+  v1?: V1Layer
 }
 
 export const ERROR_TAG_NAME: Record<ErrorTag, string> = {
@@ -469,6 +472,7 @@ export function cleanLayer(v: unknown): DiagnosisLayer {
       if (c) out.profile[gid] = c
     }
   }
+  if (r.v1 !== undefined) out.v1 = cleanV1Layer(r.v1)
   return out
 }
 
@@ -545,8 +549,8 @@ export function recordAnswer(
     expressWeak?: boolean
   },
 ): { mastery: Mastery; errorTag?: ErrorTag; review?: ReviewPlanItem } {
-  const now = input.at || new Date().toISOString()
-  const today = input.today || localDate(new Date())
+  const now = input.at || (input.today ? new Date(`${input.today}T12:00:00`).toISOString() : new Date().toISOString())
+  const today = input.today || localDate(new Date(now))
   const key = `${input.gradeId}|${input.kpId}`
   const prev = layer.mastery[key] || {
     kpId: input.kpId,

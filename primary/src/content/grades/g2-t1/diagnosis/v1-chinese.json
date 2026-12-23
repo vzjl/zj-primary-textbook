@@ -1,0 +1,429 @@
+{
+  "id": "v1-chinese",
+  "subject": "chinese",
+  "gradeId": "g2-t1",
+  "title": "二年级上册语文初始诊断测试卷 V1.0",
+  "version": "1.0",
+  "estMin": 50,
+  "intro": "用于第一轮学情诊断，建议分 2–3 天完成，每次 20 分钟左右。诊断时不要急着纠正，先记录孩子的第一反应：独立完成、口头解释、提示后完成，隔几天再做延迟复测。每题在提交前先选择「独立完成 / 提示后完成」，提交后可按实际表现选择错误表现并补充孩子的原话。",
+  "modules": [
+    { "id": "A", "name": "生字认读", "points": 15, "desc": "读音、形近字、同音字、多音字、句中选字；抽字不限于最近课文" },
+    { "id": "B", "name": "生字书写", "points": 15, "desc": "看拼音写词语、组词、抄写观察笔画结构" },
+    { "id": "C", "name": "词语理解", "points": 15, "desc": "组词、选词填空、近义词、反义词、语境理解、造句" },
+    { "id": "D", "name": "句子理解", "points": 15, "desc": "判断完整、排词成句并追问要素、句意理解、仿写" },
+    { "id": "E", "name": "阅读理解", "points": 30, "desc": "两篇短文，每篇五类题：找一找、说一说、排一排、想一想、概括一下" },
+    { "id": "F", "name": "语言表达", "points": 10, "desc": "口头叙述一件经历、简单写话" }
+  ],
+  "observations": [
+    { "id": "o-read-acc", "label": "朗读准确性（漏字、添字、读错字）", "hint": "请孩子朗读短文 1 一遍，家长只用耳朵听，不打断。", "levels": ["漏添错多，明显影响理解", "有多处（3 处以上）", "有 1–2 处小错", "准确"] },
+    { "id": "o-read-flu", "label": "朗读流畅度（停顿、回读）", "hint": "记录是否频繁停顿、反复回读；不以速度作唯一标准。", "levels": ["频繁停顿回读，读不成句", "多处停顿", "基本流畅", "流畅自然，有语气"] },
+    { "id": "o-word", "label": "词句理解（口头解释）", "hint": "读完问：短文里「发愁」是什么意思？小红为什么把伞斜向小明？", "levels": ["基本不理解", "提示后能说一点", "能理解重点词句", "能准确解释并联系生活举例"] },
+    { "id": "o-retell", "label": "复述能力（按顺序说主要事件）", "hint": "请孩子合上短文，用自己的话说说短文讲了什么。", "levels": ["说不成句", "需要提示才能说", "能按顺序说出主要事件", "完整有条理，还能说出感受"] },
+    { "id": "o-express", "label": "表达完整性（完整句、清楚逻辑）", "hint": "观察孩子回答问题时是否说完整句、有没有顺序词。", "levels": ["词不达意", "句子不完整", "完整句，较清楚", "完整清楚，有逻辑"] }
+  ],
+  "passages": [
+    {
+      "id": "p1",
+      "title": "一把伞",
+      "text": "放学的时候，天突然下起了大雨。小明没有带伞，站在校门口发愁。这时，同桌小红走过来，把伞举到小明头上，说：“我们一起回家吧！”两个人共撑一把伞，一直走到小明家门口。小红把伞往小明那边斜了斜，自己的半边肩膀都淋湿了。小明说：“谢谢你，明天我把伞还给你。”"
+    },
+    {
+      "id": "p2",
+      "title": "小刺猬搬苹果",
+      "text": "秋天到了，果园里的苹果熟了。小刺猬来到树下，看见地上落满了红红的苹果。它想：这么多苹果，我怎么搬回家呢？小刺猬在苹果堆上打了个滚，苹果一下子扎到了它背上的刺里。它高兴地往家跑，路上遇到了小兔子。小兔子说：“你的苹果真香，能分我一个吗？”小刺猬想了想，把最大的那个苹果送给了小兔子。小兔子捧着苹果，笑了。小刺猬也笑了，它觉得自己心里比吃了苹果还甜。晚风吹过果园，树叶沙沙地响，好像在夸奖这只大方的小刺猬。"
+    }
+  ],
+  "items": [
+    {
+      "id": "v1-cn-A1", "no": "A1", "module": "A", "type": "fill", "kpId": "CN-WRD-001", "ability": "认识", "points": 3, "estSec": 40,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "给加点字选择正确的读音，把拼音写在括号里：①傍（　）晚　②晾（　）晒　③衔（　）着树枝",
+      "answers": [["bàng", "bang"], ["shài", "shai"], ["xián", "xian"]],
+      "answerText": "bàng、shài、xián",
+      "rubric": "每空 1 分；声调错误或声母韵母错误该空不得分。",
+      "commonError": "前后鼻音不分（qīn/qīng）、平翘舌不分（s/sh）、多音字只记一个读音。",
+      "remedy": "把本册生字按「易错音」分类，每天抽 10 个看字读音；形近字、同音字放到词语和句子里认。",
+      "explain": "傍晚 bàng、晾晒 shài、衔着 xián。"
+    },
+    {
+      "id": "v1-cn-A2", "no": "A2", "module": "A", "type": "fill", "kpId": "CN-WRD-006", "ability": "运用", "points": 3, "estSec": 45,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "选字填空（填序号或汉字）：清　晴　请　①天（　）了，我们去公园。　②小河里的水很（　）。　③（　）你帮我拿一下书。",
+      "answers": [["晴"], ["清"], ["请"]],
+      "answerText": "晴、清、请",
+      "rubric": "每空 1 分。",
+      "commonError": "形近字靠半边字猜：把「晴」和「清」的偏旁混用。",
+      "remedy": "用偏旁表义带读：日字旁和太阳天气有关，三点水和水的清澈有关，言字旁和说话请求有关；把错字收入错字档案。"
+    },
+    {
+      "id": "v1-cn-A3", "no": "A3", "module": "A", "type": "fill", "kpId": "CN-WRD-007", "ability": "运用", "points": 3, "estSec": 45,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "选字填空（填汉字）：做　坐　座　①妈妈在厨房里（　）饭。　②请（　）下。　③这是我的（　）位。",
+      "answers": [["做"], ["坐"], ["座"]],
+      "answerText": "做、坐、座",
+      "rubric": "每空 1 分。",
+      "commonError": "同音字只凭读音写，不区分字义和用法。",
+      "remedy": "同音字归类记忆：做（做事）带单人旁，坐（坐下）像两个人坐在土上，座（座位）带广字头表示位置；用句子对比练 3 组。"
+    },
+    {
+      "id": "v1-cn-A4", "no": "A4", "module": "A", "type": "fill", "kpId": "CN-WRD-008", "ability": "运用", "points": 3, "estSec": 40,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "给加点字选择正确读音（写拼音）：①小猴子有一条长（　）尾巴。　②春天，小树长（　）出了新芽。　③妹妹喜欢听音乐（　）。",
+      "answers": [["cháng", "chang"], ["zhǎng", "zhang"], ["yuè", "yue"]],
+      "answerText": "cháng、zhǎng、yuè",
+      "rubric": "每空 1 分。",
+      "commonError": "多音字按第一印象读，不结合词义选择读音。",
+      "remedy": "多音字以词带音：「长短」读 cháng，「长大」读 zhǎng，「音乐」读 yuè；每组读音配两个词，放进句子读。"
+    },
+    {
+      "id": "v1-cn-A5", "no": "A5", "module": "A", "type": "fill", "kpId": "CN-WRD-005", "ability": "运用", "points": 3, "estSec": 40,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "选字填空（填汉字）：再　在　带　戴　①放学后，我（　）教室里写作业。　②写完作业，我（　）去玩。　③天冷了，妈妈给我（　）上帽子。",
+      "answers": [["在"], ["再"], ["戴"]],
+      "answerText": "在、再、戴",
+      "rubric": "每空 1 分。",
+      "commonError": "同音字放到句子里不会区分；「带」和「戴」混用。",
+      "remedy": "在句子里记：「在」表示地点，「再」表示又一次；「戴」用于帽子、红领巾等穿戴在身上的物品。"
+    },
+    {
+      "id": "v1-cn-B1", "no": "B1", "module": "B", "type": "fill", "kpId": "CN-WRD-002", "ability": "理解", "points": 5, "estSec": 120,
+      "errorCode": "S", "errorTags": ["CONCEPT_GAP"],
+      "stem": "看拼音写词语：pú tao（　　）　wǔ guāng shí sè（　　）　mào mì（　　）　fēng shōu（　　）　hú lu（　　）",
+      "answers": [["葡萄"], ["五光十色"], ["茂密"], ["丰收"], ["葫芦"]],
+      "answerText": "葡萄、五光十色、茂密、丰收、葫芦",
+      "rubric": "每词 1 分，错一字该词不得分。",
+      "commonError": "同音字代替、笔画多写或少写、字结构分家。",
+      "remedy": "词语表中的词按单元听写，错词收入错字档案；先看拼音读词，再书空关键笔画。"
+    },
+    {
+      "id": "v1-cn-B2", "no": "B2", "module": "B", "type": "open", "kpId": "CN-WRD-004", "ability": "运用", "points": 5, "estSec": 120,
+      "errorCode": "E", "errorTags": ["EXPRESS_WEAK"],
+      "stem": "给下面的字各组两个词语：读（　）（　）　报（　）（　）　纸（　）（　）",
+      "answerText": "示例：读书、朗读；报纸、报告；纸张、报纸（答案合理即可，不能重复）",
+      "rubric": "6 个词全对且合理得 5 分；4–5 个得 3 分；2–3 个得 1 分；不会或只写 1 个得 0 分。",
+      "levels": [
+        { "label": "6 个词全对且合理", "points": 5 },
+        { "label": "4–5 个词正确", "points": 3 },
+        { "label": "2–3 个词正确", "points": 1 },
+        { "label": "只写 1 个或不会", "points": 0 }
+      ],
+      "commonError": "只会组最常见的词、组词不成词、同字重复。",
+      "remedy": "每天用 3 个生字扩词，先说后写；把「读、报、纸」放进课文原句里理解。"
+    },
+    {
+      "id": "v1-cn-B3", "no": "B3", "module": "B", "type": "open", "kpId": "CN-FOU-002", "ability": "运用", "points": 5, "estSec": 180,
+      "errorCode": "S", "errorTags": ["HABIT_SPEED"],
+      "stem": "在纸上抄写句子：「太阳出来了，我们在教室里认真地读书。」请家长观察并选择最符合的一项。",
+      "answerText": "太阳出来了，我们在教室里认真地读书。",
+      "rubric": "5 分：笔画笔顺、结构匀称、关键笔画、卷面整洁、标点占格全部到位；3 分：基本正确，有 1–2 处笔画或结构问题；1 分：多处错误或书写潦草；0 分：不会写或不完成。",
+      "levels": [
+        { "label": "规范美观，五项都好", "points": 5 },
+        { "label": "基本正确，1–2 处问题", "points": 3 },
+        { "label": "多处错误或潦草", "points": 1 },
+        { "label": "不会写或不完成", "points": 0 }
+      ],
+      "commonError": "笔顺颠倒、左右结构写得过宽、关键笔画位置不对。",
+      "remedy": "每天 5 分钟描红 + 书空，只盯 1 个关键笔画；写前先看结构，写完用「五看」自查。"
+    },
+    {
+      "id": "v1-cn-C1", "no": "C1", "module": "C", "type": "open", "kpId": "CN-WRD-004", "ability": "理解", "points": 3, "estSec": 60,
+      "errorCode": "E", "errorTags": ["EXPRESS_WEAK"],
+      "stem": "用「明」组两个不同的词语，再用「心」组一个词语。",
+      "answerText": "示例：明亮、明白、光明；开心、用心、心情",
+      "rubric": "3 个词都正确且不重复得 3 分；2 个得 2 分；1 个得 1 分；不会得 0 分。",
+      "levels": [
+        { "label": "3 个词都合理", "points": 3 },
+        { "label": "2 个词合理", "points": 2 },
+        { "label": "1 个词合理", "points": 1 },
+        { "label": "不会", "points": 0 }
+      ],
+      "commonError": "组词重复（明亮、光明算两个，但只想到一个方向）、组出来的不是词语。",
+      "remedy": "一字开花：从「明亮、明白、明天、光明、发明」里每天选 2 个说句子。"
+    },
+    {
+      "id": "v1-cn-C2", "no": "C2", "module": "C", "type": "fill", "kpId": "CN-WRD-005", "ability": "运用", "points": 3, "estSec": 45,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "选词填空（填序号）：①安静　②晴朗　③快乐　（1）上课了，教室里很（　）。（2）清晨，天空非常（　）。（3）过年了，孩子们都很（　）。",
+      "answers": [["①", "安静"], ["②", "晴朗"], ["③", "快乐"]],
+      "answerText": "①、②、③",
+      "rubric": "每空 1 分。",
+      "commonError": "近义词语感不细：把「安静」和「晴朗」放错语境。",
+      "remedy": "词语配句子读：安静—教室/图书馆；晴朗—天空/天气；快乐—心情/节日。"
+    },
+    {
+      "id": "v1-cn-C3", "no": "C3", "module": "C", "type": "fill", "kpId": "CN-WRD-009", "ability": "理解", "points": 2, "estSec": 30,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "写出近义词：快乐—（　）　认真—（　）",
+      "answers": [["高兴", "开心", "愉快"], ["仔细", "细心", "用心"]],
+      "answerText": "高兴/开心；仔细/细心",
+      "rubric": "每空 1 分，写出一个合理近义词即可。",
+      "commonError": "把近义词写成反义词或随意造词。",
+      "remedy": "近义词成对积累（快乐—高兴、认真—仔细、美丽—漂亮），每个词说一句话。"
+    },
+    {
+      "id": "v1-cn-C4", "no": "C4", "module": "C", "type": "fill", "kpId": "CN-WRD-010", "ability": "理解", "points": 2, "estSec": 30,
+      "errorCode": "K", "errorTags": ["CONCEPT_GAP"],
+      "stem": "写出反义词：认真—（　）　快乐—（　）",
+      "answers": [["马虎", "粗心", "不认真"], ["难过", "伤心", "不快乐"]],
+      "answerText": "马虎/粗心；难过/伤心",
+      "rubric": "每空 1 分，写出一个合理反义词即可。",
+      "commonError": "反义词只会「不+原词」；把「仔细」当「认真」的反义词。",
+      "remedy": "反义词对子卡：认真—马虎、快乐—难过、仔细—粗心；先口头说再写。"
+    },
+    {
+      "id": "v1-cn-C5", "no": "C5", "module": "C", "type": "choice", "kpId": "CN-SEN-002", "ability": "理解", "points": 2, "estSec": 40,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "小明找不到自己的书包，急得团团转。这里的「团团转」是什么意思？",
+      "options": ["小明在原地转圈玩", "小明非常着急，不知道怎么办才好", "小明迷路了"],
+      "answer": 1,
+      "answerText": "小明非常着急，不知道怎么办才好",
+      "rubric": "选对得 2 分。",
+      "commonError": "按字面理解「转圈」，不联系「急得」的语境。",
+      "remedy": "先找关键词「急得」，再联系生活：你着急的时候会怎样？把词语放回句子体会。"
+    },
+    {
+      "id": "v1-cn-C6", "no": "C6", "module": "C", "type": "open", "kpId": "CN-SEN-010", "ability": "运用", "points": 3, "estSec": 60,
+      "errorCode": "E", "errorTags": ["EXPRESS_WEAK"],
+      "stem": "用「一边……一边……」写一句话。",
+      "answerText": "示例：小明一边走路，一边唱歌。",
+      "rubric": "3 分：句子完整通顺，两件事同时进行，标点正确；2 分：句子通顺但标点或个别字有小问题；1 分：句子不完整或搭配不当；0 分：不会写。",
+      "levels": [
+        { "label": "完整通顺，两个动作合理", "points": 3 },
+        { "label": "通顺，小问题", "points": 2 },
+        { "label": "不完整/搭配不当", "points": 1 },
+        { "label": "不会写", "points": 0 }
+      ],
+      "commonError": "两个动作不能同时做；句子缺主语；不会用标点。",
+      "remedy": "先说后写：我一边（做什么），一边（做什么）；用生活场景（吃饭、走路、听歌）练 3 句。"
+    },
+    {
+      "id": "v1-cn-D1", "no": "D1", "module": "D", "type": "fill", "kpId": "CN-WRI-005", "ability": "理解", "points": 3, "estSec": 40,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "判断下面的句子是否完整（填「完整」或「不完整」）：①小明在教室里。（　）　②认真地写作业。（　）　③天上的星星一闪一闪的。（　）",
+      "answers": [["完整"], ["不完整"], ["完整"]],
+      "answerText": "完整、不完整、完整",
+      "rubric": "每空 1 分。",
+      "commonError": "只看有没有动作，忽略缺少主语或缺少干什么。",
+      "remedy": "判断句子完整：谁 + 做什么/是什么/怎么样；把不完整的句子补全后再读。"
+    },
+    {
+      "id": "v1-cn-D2", "no": "D2", "module": "D", "type": "fill", "kpId": "CN-SEN-004", "ability": "运用", "points": 3, "estSec": 45,
+      "errorCode": "M", "errorTags": ["METHOD_GAP"],
+      "stem": "把下面的词语排成一句通顺的话：认真地　小明　写作业　在书桌前",
+      "answers": [["小明在书桌前认真地写作业", "在书桌前小明认真地写作业"]],
+      "answerText": "小明在书桌前认真地写作业。",
+      "rubric": "排序正确得 3 分；顺序基本合理但语序稍别扭得 1 分。",
+      "commonError": "把「认真地」放到句首或「在书桌前」放到句尾。",
+      "remedy": "排序三步：找谁（主语）→ 在哪里 → 怎样做什么；排好读一遍，不通顺就调整。"
+    },
+    {
+      "id": "v1-cn-D3", "no": "D3", "module": "D", "type": "fill", "kpId": "CN-SEN-001", "ability": "理解", "points": 3, "estSec": 40,
+      "errorCode": "U", "errorTags": ["READ_MISS"],
+      "stem": "读上面的句子「小明在书桌前认真地写作业」，回答问题：①谁在写作业？（　）②在哪里写作业？（　）③怎样写作业？（　）",
+      "answers": [["小明"], ["在书桌前", "书桌前"], ["认真地", "认真"]],
+      "answerText": "小明；在书桌前；认真地",
+      "rubric": "每空 1 分。",
+      "commonError": "能排出句子但说不清每个部分回答什么问题。",
+      "remedy": "用「谁、在哪里、怎样、做什么」四问分析句子；读课文时随机挑一句问这四问。"
+    },
+    {
+      "id": "v1-cn-D4", "no": "D4", "module": "D", "type": "choice", "kpId": "CN-SEN-007", "ability": "理解", "points": 2, "estSec": 40,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "「叶子上的虫还用治？」这句话的意思是：",
+      "options": ["叶子上的虫不用治", "叶子上的虫必须治", "叶子上的虫很多"],
+      "answer": 0,
+      "answerText": "叶子上的虫不用治",
+      "rubric": "选对得 2 分。",
+      "commonError": "看到「还用」就以为是「还要治」。",
+      "remedy": "反问句换说法：把问句改成「不用治」再读，体会「还用……？」表示「不用」。"
+    },
+    {
+      "id": "v1-cn-D5", "no": "D5", "module": "D", "type": "open", "kpId": "CN-SEN-005", "ability": "迁移", "points": 4, "estSec": 90,
+      "errorCode": "E", "errorTags": ["EXPRESS_WEAK", "TRANSFER_BLOCK"],
+      "stem": "仿照「荷叶圆圆的，绿绿的。」写一句话，写出一种事物的两个特点。",
+      "answerText": "示例：苹果圆圆的，红红的。／香蕉弯弯的，黄黄的。",
+      "rubric": "4 分：事物 + 两个特点，句式相像，通顺；3 分：有两个特点但句式不够完整；2 分：只写一个特点或句式不像；0 分：不会写。",
+      "levels": [
+        { "label": "两个特点，句式相像，通顺", "points": 4 },
+        { "label": "两个特点，句式欠完整", "points": 3 },
+        { "label": "只写一个特点", "points": 2 },
+        { "label": "不会写", "points": 0 }
+      ],
+      "commonError": "写成「苹果是圆圆的红红的」；只写颜色不写形状。",
+      "remedy": "先观察再仿：看一种水果，说形状和颜色，套「____的，____的」句式。"
+    },
+    {
+      "id": "v1-cn-E1", "no": "E1", "module": "E", "type": "fill", "kpId": "CN-REA-004", "ability": "理解", "points": 3, "estSec": 90,
+      "passage": "p1", "tag": "找一找",
+      "errorCode": "R", "errorTags": ["READ_MISS"],
+      "stem": "读短文《一把伞》，回答问题：①谁没有带伞？（　）②谁把伞举到小明头上？（　）③故事发生在什么时候？（　）",
+      "answers": [["小明"], ["小红", "同桌小红"], ["放学的时候", "放学时", "放学"]],
+      "answerText": "小明；小红；放学的时候",
+      "rubric": "每空 1 分。",
+      "commonError": "把「同桌小红」写成「小红」可以，但张冠李戴把小明和小红弄反。",
+      "remedy": "指读原句：找到人名圈出来；回答前先定位「第几句话」。",
+      "probe": ["你刚才读到哪里了？", "这句话是什么意思？", "文章里有没有线索？", "把这一段重新读一遍，有什么新发现？"]
+    },
+    {
+      "id": "v1-cn-E2", "no": "E2", "module": "E", "type": "choice", "kpId": "CN-REA-005", "ability": "理解", "points": 3, "estSec": 60,
+      "passage": "p1", "tag": "说一说", "evidence": true,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "小红把伞往小明那边斜，是因为：",
+      "options": ["小红的伞太小了", "小红照顾小明，怕小明淋湿", "小红想让小明淋湿"],
+      "answer": 1,
+      "answerText": "小红照顾小明，怕小明淋湿",
+      "rubric": "选对得 3 分。提交后在「答案来自哪句话」里写出依据句。",
+      "commonError": "只看「伞斜了」的字面，不联系人物行为的目的。",
+      "remedy": "追问「她为什么这样做？」回到原句「自己的半边肩膀都淋湿了」，体会人物品质。",
+      "probe": ["你从哪句话看出来的？", "如果小红把伞往自己那边斜，会怎样？"]
+    },
+    {
+      "id": "v1-cn-E3", "no": "E3", "module": "E", "type": "choice", "kpId": "CN-REA-004", "ability": "理解", "points": 3, "estSec": 60,
+      "passage": "p1", "tag": "排一排",
+      "errorCode": "R", "errorTags": ["READ_MISS"],
+      "stem": "下面哪一项是按短文顺序排的？",
+      "options": [
+        "小红和小明共撑一把伞回家 → 天下起大雨 → 到了小明家门口，小红的肩膀淋湿了",
+        "天下起大雨 → 小红走过来和小明共撑一把伞 → 到了小明家门口，小红的肩膀淋湿了",
+        "小明在门口发愁 → 小红的肩膀淋湿了 → 小红把伞举到小明头上"
+      ],
+      "answer": 1,
+      "answerText": "天下起大雨 → 小红走过来和小明共撑一把伞 → 到了小明家门口，小红的肩膀淋湿了",
+      "rubric": "选对得 3 分。",
+      "commonError": "凭印象排序，不回原文找先后顺序。",
+      "remedy": "给每件事找原文中的顺序词（放学的时候、这时、一直走到……），按词排先后。",
+      "probe": ["先发生了什么？", "文中哪句话告诉你顺序？"]
+    },
+    {
+      "id": "v1-cn-E4", "no": "E4", "module": "E", "type": "open", "kpId": "CN-REA-005", "ability": "运用", "points": 3, "estSec": 90,
+      "passage": "p1", "tag": "想一想", "evidence": true,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "想一想：小红的半边肩膀为什么淋湿了？",
+      "answerText": "因为小红把伞往小明那边斜，照顾小明，自己的肩膀露在伞外，所以淋湿了。",
+      "rubric": "3 分：答出「伞往小明那边斜 + 照顾小明」，并指出依据句；2 分：只答出伞斜了/下雨；1 分：只重复问题；0 分：不会。",
+      "levels": [
+        { "label": "答出伞斜向小明、照顾小明，并能指出原句", "points": 3 },
+        { "label": "只答出伞斜了或下雨", "points": 2 },
+        { "label": "只重复问题", "points": 1 },
+        { "label": "不会", "points": 0 }
+      ],
+      "commonError": "答「下雨了」但不联系人物行为；不会用「因为……所以……」说理由。",
+      "remedy": "句式支架：因为小红____，所以____；先在原文找到「把伞往小明那边斜了斜」。"
+    },
+    {
+      "id": "v1-cn-E5", "no": "E5", "module": "E", "type": "open", "kpId": "CN-REA-006", "ability": "运用", "points": 3, "estSec": 90,
+      "passage": "p1", "tag": "概括一下",
+      "errorCode": "E", "errorTags": ["EXPRESS_WEAK"],
+      "stem": "用一两句话说说短文讲了一件什么事。",
+      "answerText": "下雨天，小红和没带伞的小明共撑一把伞回家，小红把伞往小明那边斜，自己的肩膀淋湿了。",
+      "rubric": "3 分：说清谁 + 做了什么 + 结果；2 分：说出主要事件但缺要素；1 分：只说出人物或一个词；0 分：不会。",
+      "levels": [
+        { "label": "谁 + 做了什么 + 结果，完整", "points": 3 },
+        { "label": "说出主要事件但缺要素", "points": 2 },
+        { "label": "只说人物或一个词", "points": 1 },
+        { "label": "不会", "points": 0 }
+      ],
+      "commonError": "复述成逐句背诵，或只说「小红很好」没有事件。",
+      "remedy": "概括公式：谁 + 在什么情况下 + 做了什么 + 结果怎样；先口头说再写。"
+    },
+    {
+      "id": "v1-cn-E6", "no": "E6", "module": "E", "type": "fill", "kpId": "CN-REA-004", "ability": "理解", "points": 3, "estSec": 100,
+      "passage": "p2", "tag": "找一找",
+      "errorCode": "R", "errorTags": ["READ_MISS"],
+      "stem": "读短文《小刺猬搬苹果》，回答问题：①故事发生在什么季节？（　）②小刺猬用什么办法把苹果搬回家？（　）③小刺猬在路上遇到了谁？（　）",
+      "answers": [["秋天", "秋天到了"], ["在苹果堆上打了个滚", "打滚", "在苹果堆上打滚"], ["小兔子", "兔子"]],
+      "answerText": "秋天；在苹果堆上打了个滚；小兔子",
+      "rubric": "每空 1 分，意思对即可。",
+      "commonError": "第二问只答「背回家」没答出打滚的方法。",
+      "remedy": "回到原句找动作：「在苹果堆上打了个滚」；用动词链复述。",
+      "probe": ["你从哪句话找到答案的？", "把这一句读一读。"]
+    },
+    {
+      "id": "v1-cn-E7", "no": "E7", "module": "E", "type": "choice", "kpId": "CN-REA-003", "ability": "理解", "points": 3, "estSec": 60,
+      "passage": "p2", "tag": "说一说",
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "小刺猬为什么高兴地往家跑？",
+      "options": ["它想快点给小兔子送苹果", "它想到苹果扎在背上，可以搬回家了", "它想回家睡觉"],
+      "answer": 1,
+      "answerText": "它想到苹果扎在背上，可以搬回家了",
+      "rubric": "选对得 3 分。",
+      "commonError": "把后文「遇到小兔子」当成往家跑的原因。",
+      "remedy": "按顺序读：先打滚扎苹果，再高兴往家跑，最后遇到小兔子；找「因为……所以……」的关系。"
+    },
+    {
+      "id": "v1-cn-E8", "no": "E8", "module": "E", "type": "choice", "kpId": "CN-REA-004", "ability": "理解", "points": 3, "estSec": 60,
+      "passage": "p2", "tag": "排一排",
+      "errorCode": "R", "errorTags": ["READ_MISS"],
+      "stem": "下面哪一项是按短文顺序排的？",
+      "options": ["送苹果 → 打滚扎苹果 → 遇到小兔子", "打滚扎苹果 → 遇到小兔子 → 送苹果", "遇到小兔子 → 打滚扎苹果 → 送苹果"],
+      "answer": 1,
+      "answerText": "打滚扎苹果 → 遇到小兔子 → 送苹果",
+      "rubric": "选对得 3 分。",
+      "commonError": "顺序颠倒，把送苹果放在最前。",
+      "remedy": "圈出表示先后顺序的词：「来到树下」「往家跑，路上」「想了想」，再排序。",
+      "probe": ["文中哪几个词表示先后？"]
+    },
+    {
+      "id": "v1-cn-E9", "no": "E9", "module": "E", "type": "open", "kpId": "CN-REA-005", "ability": "运用", "points": 3, "estSec": 90,
+      "passage": "p2", "tag": "想一想", "evidence": true,
+      "errorCode": "U", "errorTags": ["CONCEPT_GAP"],
+      "stem": "想一想：小刺猬为什么把最大的苹果送给小兔子？",
+      "answerText": "因为小兔子想尝一尝，小刺猬很大方，愿意和好朋友分享。",
+      "rubric": "3 分：答出「愿意分享/大方/好朋友」等品质原因；2 分：只说「小兔子想吃」；1 分：答非所问；0 分：不会。",
+      "levels": [
+        { "label": "答出分享/大方/好朋友", "points": 3 },
+        { "label": "只说小兔子想吃", "points": 2 },
+        { "label": "答非所问", "points": 1 },
+        { "label": "不会", "points": 0 }
+      ],
+      "commonError": "只停留在情节表面，不体会人物心理和品质。",
+      "remedy": "追问：小刺猬心里是怎么想的？结尾「好像在夸奖这只大方的小刺猬」告诉我们什么？"
+    },
+    {
+      "id": "v1-cn-E10", "no": "E10", "module": "E", "type": "open", "kpId": "CN-REA-006", "ability": "运用", "points": 3, "estSec": 100,
+      "passage": "p2", "tag": "概括一下",
+      "errorCode": "E", "errorTags": ["EXPRESS_WEAK"],
+      "stem": "用一两句话概括《小刺猬搬苹果》讲了什么。",
+      "answerText": "秋天，小刺猬在苹果堆上打滚，把落果扎在背上搬回家；路上遇到小兔子，它把最大的苹果送给了小兔子。",
+      "rubric": "3 分：说清小刺猬怎么搬苹果 + 送苹果给兔子两件事；2 分：只说出一件事；1 分：只说人物或季节；0 分：不会。",
+      "levels": [
+        { "label": "搬苹果 + 送苹果，两件事完整", "points": 3 },
+        { "label": "只说出一件事", "points": 2 },
+        { "label": "只说人物或季节", "points": 1 },
+        { "label": "不会", "points": 0 }
+      ],
+      "commonError": "概括时把整篇背下来；漏掉「送苹果」这一层。",
+      "remedy": "用「先……然后……」串联两件事；先口头概括，再写下来。"
+    },
+    {
+      "id": "v1-cn-F1", "no": "F1", "module": "F", "type": "open", "kpId": "CN-EXP-002", "ability": "运用", "points": 5, "estSec": 120,
+      "oral": true, "errorCode": "E", "errorTags": ["EXPRESS_WEAK"],
+      "stem": "说给家长听：回忆一次你开心的事，说清楚什么时候、和谁、在哪里、做了什么、心情怎样。",
+      "answerText": "孩子能围绕一件开心的事说 3–5 句完整的话，包含时间、人物、地点、事件、感受。",
+      "rubric": "5 分：五要素完整、3–5 句、有条理；3 分：缺 1–2 个要素或句子不完整；1 分：只能说一两个词或一两句；0 分：说不出来。",
+      "levels": [
+        { "label": "五要素完整、3–5 句、有条理", "points": 5 },
+        { "label": "缺 1–2 要素或句子不完整", "points": 3 },
+        { "label": "只说一两个词或一两句", "points": 1 },
+        { "label": "说不出来", "points": 0 }
+      ],
+      "commonError": "只说「我很开心」没有具体事件；句子之间没有顺序。",
+      "remedy": "提示递减：第一次给句式「什么时候，我和谁在哪里做什么，我感到……」，第二次只给关键词，第三次独立说。"
+    },
+    {
+      "id": "v1-cn-F2", "no": "F2", "module": "F", "type": "open", "kpId": "CN-WRI-007", "ability": "运用", "points": 5, "estSec": 150,
+      "errorCode": "E", "errorTags": ["EXPRESS_WEAK"],
+      "stem": "写一写：用 2–3 句话写一件让你开心的事（不会的字可以用拼音代替）。",
+      "answerText": "示例：星期天，我和妈妈去公园放风筝。风筝飞得很高，我很开心。",
+      "rubric": "5 分：2–3 句完整的话，有事件和感受，标点正确；3 分：句子基本完整但有 1–2 处问题；1 分：只写一两个词；0 分：不会写。",
+      "levels": [
+        { "label": "2–3 句完整、有事件和感受、标点正确", "points": 5 },
+        { "label": "基本完整，1–2 处问题", "points": 3 },
+        { "label": "只写一两个词", "points": 1 },
+        { "label": "不会写", "points": 0 }
+      ],
+      "commonError": "不会开头、句子不完整、不会用句号；写偏题。",
+      "remedy": "先说后写；用「时间 + 谁 + 在哪里 + 做什么 + 感受」五格草稿，再连成句子。"
+    }
+  ]
+}

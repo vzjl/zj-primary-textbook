@@ -222,9 +222,20 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
   if (b.diagnosis !== undefined) {
     if (typeof b.diagnosis !== 'object' || b.diagnosis === null || Array.isArray(b.diagnosis)) throw new Error('备份里的诊断数据格式不对。')
   }
+  let hasDiagData = false
+  if (b.diagnosis !== undefined) {
+    const dg = b.diagnosis as Record<string, unknown>
+    const v1 = dg.v1 && typeof dg.v1 === 'object' && !Array.isArray(dg.v1) ? (dg.v1 as Record<string, unknown>) : null
+    hasDiagData = !!(
+      (v1 && ((Array.isArray(v1.runs) && v1.runs.length > 0) || (Array.isArray(v1.wrongChars) && v1.wrongChars.length > 0)))
+      || (Array.isArray(dg.answers) && dg.answers.length > 0)
+      || (Array.isArray(dg.reviewPlan) && dg.reviewPlan.length > 0)
+      || (dg.mastery && typeof dg.mastery === 'object' && !Array.isArray(dg.mastery) && Object.keys(dg.mastery as object).length > 0)
+    )
+  }
   if (typeof b.records !== 'object' || b.records === null || Array.isArray(b.records)) throw new Error('备份里没有学习进度记录。')
   const entries = Object.entries(b.records as Record<string, unknown>)
-  if (entries.length === 0 && !(Array.isArray(b.wrong) && b.wrong.length > 0)) throw new Error('备份里没有学习进度记录。')
+  if (entries.length === 0 && !(Array.isArray(b.wrong) && b.wrong.length > 0) && !hasDiagData) throw new Error('备份里没有学习进度记录。')
   if (entries.length > MAX_RECORDS) throw new Error('备份里的记录太多，无法导入。')
   for (const [id, rec] of entries) {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('备份里有无法识别的课时编号：' + id.slice(0, 20))

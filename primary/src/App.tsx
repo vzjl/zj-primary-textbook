@@ -12,6 +12,8 @@ import { HandsView } from './Hands'
 import { PaperView } from './Paper'
 import { D0View, LearningMap } from './DiagView'
 import { NineStepView } from './NineStep'
+import { V1PaperView, V1MapView, V1ManualView } from './V1View'
+import type { V1Phase } from './v1Model'
 import { findD0, kpsOfLesson } from './diagContent'
 import { localDate, recordAnswer } from './diagnosis'
 
@@ -25,6 +27,9 @@ type View =
   | { kind: 'diag' }
   | { kind: 'd0'; id: string }
   | { kind: 'nine'; kpId: string }
+  | { kind: 'v1paper'; subject: Subject; phase: V1Phase }
+  | { kind: 'v1map' }
+  | { kind: 'v1manual' }
 
 const SUBJECT_ICON: Record<Subject, string> = { math: '🧮', chinese: '📖' }
 const GRADE_KEY = 'zj-primary-grade'
@@ -80,10 +85,37 @@ export function App() {
         onStartD0={(id) => setView({ kind: 'd0', id })}
         onOpenLesson={(id) => setView({ kind: 'lesson', id })}
         onStartNine={(kpId) => setView({ kind: 'nine', kpId })}
+        onOpenV1Paper={(subject, phase) => setView({ kind: 'v1paper', subject, phase })}
+        onOpenV1Map={() => setView({ kind: 'v1map' })}
+        onOpenV1Manual={() => setView({ kind: 'v1manual' })}
         onBack={() => setView({ kind: 'home' })}
         onChange={bump}
       />
     )
+  }
+  if (view.kind === 'v1paper') {
+    return (
+      <V1PaperView
+        key={`${view.subject}-${view.phase}`}
+        subject={view.subject}
+        phase={view.phase}
+        onBack={() => setView({ kind: 'diag' })}
+        onChange={bump}
+      />
+    )
+  }
+  if (view.kind === 'v1map') {
+    return (
+      <V1MapView
+        onBack={() => setView({ kind: 'diag' })}
+        onOpenPaper={(subject, phase) => setView({ kind: 'v1paper', subject, phase })}
+        onStartNine={(kpId) => setView({ kind: 'nine', kpId })}
+        onChange={bump}
+      />
+    )
+  }
+  if (view.kind === 'v1manual') {
+    return <V1ManualView onBack={() => setView({ kind: 'diag' })} />
   }
   if (view.kind === 'nine') {
     return (
@@ -242,27 +274,31 @@ function Home({ gradeId, onGrade, onPick, onOpenPaper, onWrongBook, onDiag, onCh
         <h1>{g.name} · 互动教材</h1>
         <p className="sub">会讲解 · 能动手 · 纯离线</p>
       </header>
-      <div className="grade-switch">
-        <span className="grade-label">年级学期 · 当前可选</span>
-        <div className="grade-chips">
-          {grades.map((x) => (
-            <button key={x.id} className={`chip grade-chip ${x.id === gradeId ? 'active' : ''}`} onClick={() => onGrade(x.id)}>
-              {x.name}
-            </button>
-          ))}
-        </div>
-        <div className="grade-future">
-          <span className="grade-future-label">未来规划（暂未开课）</span>
-          <div className="grade-future-chips">
-            {plannedGrades.map((x) => (
-              <span key={x.id} className="chip grade-chip planned" title={`${x.name}：内容制作中`}>
-                {x.short} · 规划中
-              </span>
+      {grades.length > 1 && (
+        <div className="grade-switch">
+          <span className="grade-label">年级学期 · 当前可选</span>
+          <div className="grade-chips">
+            {grades.map((x) => (
+              <button key={x.id} className={`chip grade-chip ${x.id === gradeId ? 'active' : ''}`} onClick={() => onGrade(x.id)}>
+                {x.name}
+              </button>
             ))}
           </div>
-          <p className="grade-future-note">教材按年级学期分册制作；新增一册后，这里会出现可点击的入口，学习进度按年级独立保存。</p>
+          {plannedGrades.length > 0 && (
+            <div className="grade-future">
+              <span className="grade-future-label">未来规划（暂未开课）</span>
+              <div className="grade-future-chips">
+                {plannedGrades.map((x) => (
+                  <span key={x.id} className="chip grade-chip planned" title={`${x.name}：内容制作中`}>
+                    {x.short} · 规划中
+                  </span>
+                ))}
+              </div>
+              <p className="grade-future-note">教材按年级学期分册制作；新增一册后，这里会出现可点击的入口，学习进度按年级独立保存。</p>
+            </div>
+          )}
         </div>
-      </div>
+      )}
       <div className="subject-cards">
         {g.subjects.map((s) => (
           <button key={s} className={`subject-card ${s}`} onClick={() => onPick(s)}>

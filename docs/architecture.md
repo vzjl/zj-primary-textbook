@@ -47,7 +47,7 @@ primary/src/
 g2-t1/
   math/m01.json … m26.json        数学 26 节
   chinese/c01.json … c35.json     语文 35 节
-  papers/p-math-w01.json … w04    数学闯关卷
+  papers/p-math-w01.json … w12    数学闯关卷（第 1–12 周）
   diagnosis/
     d0-chinese.json / d0-math.json    D0 摸底卷
     kp-catalog.json                   115 点知识点目录

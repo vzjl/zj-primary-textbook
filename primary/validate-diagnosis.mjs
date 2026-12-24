@@ -140,6 +140,24 @@ for (const g of fs.readdirSync(GRADES)) {
       if (!lessonIds[s].has(lid)) fail('lessons-kp.json', `${s} 映射了不存在的课时：${lid}`)
       if (!Array.isArray(kps) || kps.length === 0) fail('lessons-kp.json', `${lid} 知识点列表为空`)
       for (const k of kps) if (!known[s].has(k)) fail('lessons-kp.json', `${lid} 的知识点不在大纲中：${k}`)
+      // 每道课时检测题必须有明确知识点，且落在本课时的知识点映射里（不再按取余猜测）
+      const lessonFile = path.join(GRADES, g, s, `${lid}.json`)
+      if (fs.existsSync(lessonFile)) {
+        try {
+          const lesson = JSON.parse(fs.readFileSync(lessonFile, 'utf8'))
+          if (!Array.isArray(lesson.quiz) || lesson.quiz.length === 0) fail('quiz-kp', `${lid} 没有检测题`)
+          else {
+            lesson.quiz.forEach((q, qi) => {
+              const kp = q.kpId || ''
+              if (!kp) fail('quiz-kp', `${lid} quiz[${qi}] 缺少 kpId`)
+              else if (!known[s].has(kp)) fail('quiz-kp', `${lid} quiz[${qi}] 的 kpId 不在大纲中：${kp}`)
+              else if (!Array.isArray(kps) || !kps.includes(kp)) fail('quiz-kp', `${lid} quiz[${qi}] 的 kpId ${kp} 不在本课时知识点映射中`)
+            })
+          }
+        } catch (e) {
+          fail('quiz-kp', `${lid} 读取失败：${e.message}`)
+        }
+      }
     }
     for (const lid of lessonIds[s]) if (!m[lid]) warn('lessons-kp.json', `${s} 课时 ${lid} 未映射知识点`)
   }

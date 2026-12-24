@@ -799,7 +799,7 @@ function LessonView(props: {
             const qs = lesson.quiz
             if (kps.length > 0) {
               qs.forEach((q, qi) => {
-                const kpId = kps[qi % kps.length]
+                const kpId = q.kpId
                 const difficulty = qi === qs.length - 1 && qs.length > 1 ? 'variant' : 'basic'
                 recordAnswer({
                   gradeId,

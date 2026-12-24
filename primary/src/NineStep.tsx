@@ -123,6 +123,13 @@ function judge(it: D0Item, a: Answer): boolean | null {
   return null
 }
 
+/** 第一次答错时给的线索（不揭示答案） */
+function d0Hint(it: D0Item): string {
+  if (it.type === 'choice') return '回题目或短文里找一找关键句，再把选项一个一个比一比。'
+  if (it.type === 'fill') return '再读一遍题目，检查数字、单位或字形，再试一次。'
+  return '再想一想，试着用自己的话说一说。'
+}
+
 /**
  * 九步教学模板（方案 §8）：复习→诊断→归因→讲解→示范→练习→反馈→迁移→计划。
  * 数据全部来自本地：D0 题库、课时讲解、诊断层。
@@ -145,6 +152,7 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
   const [step, setStep] = useState<StepKey>('review')
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
   const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [attempts, setAttempts] = useState<Record<string, number>>({})
   const [selfAssess, setSelfAssess] = useState<Record<string, boolean>>({})
   const [lastError, setLastError] = useState<ErrorTag | undefined>(undefined)
   const [mastery, setMastery] = useState<Mastery | undefined>(() => getMastery(gradeId, kpId))
@@ -159,8 +167,14 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
   const submitItem = (it: D0Item) => {
     const a = answers[it.id] ?? null
     const ok = judge(it, a)
+    if (ok === null) { setChecked((c) => ({ ...c, [it.id]: true })); return } // 开放题由自评决定
+    const tries = attempts[it.id] || 0
+    if (!ok && tries === 0) {
+      // 第一次答错：只给线索，不公布答案，也不写入作答记录
+      setAttempts((n) => ({ ...n, [it.id]: 1 }))
+      return
+    }
     setChecked((c) => ({ ...c, [it.id]: true }))
-    if (ok === null) return // 开放题由自评决定
     const res = recordAnswer({
       gradeId,
       subject,
@@ -170,6 +184,7 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
       difficulty: it.tier,
       estSec: it.estSec,
       today: localDate(),
+      tags: ok && tries > 0 ? { hinted: true } : undefined,
       readMiss: !ok && it.errorTags.includes('READ_MISS'),
       calcCopy: !ok && it.errorTags.includes('CALC_COPY'),
       expressWeak: !ok && it.errorTags.includes('EXPRESS_WEAK'),
@@ -196,15 +211,19 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
 
   const renderItem = (it: D0Item, idx?: number) => {
     const done = !!checked[it.id]
+    const tries = attempts[it.id] || 0
     const ok = it.type === 'open' ? selfAssess[it.id] : judge(it, answers[it.id] ?? null)
     return (
       <div key={it.id} className="ns-item">
         <QCard item={it} paper={bank.paper} answer={answers[it.id] ?? null} index={idx}
           onChange={(v) => setAnswers((a) => ({ ...a, [it.id]: v }))} checked={done} correct={done ? ok : undefined} />
         {!done ? (
-          <div className="actions">
-            <button className="btn primary" onClick={() => submitItem(it)}>检查</button>
-          </div>
+          <>
+            {tries > 0 ? <div className="qhint">💡 {d0Hint(it)}</div> : null}
+            <div className="actions">
+              <button className="btn primary" onClick={() => submitItem(it)}>{tries > 0 ? '再试一次' : '检查'}</button>
+            </div>
+          </>
         ) : it.type === 'open' && selfAssess[it.id] === undefined ? (
           <div className="d0-self">
             <span>对照参考答案，自评一下：</span>
@@ -239,7 +258,7 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
       {step === 'review' && (
         <section className="diag-card">
           <h3>第 1 步 · 复习</h3>
-          <p>知识点：<strong>{kpName(kpId)}</strong>（{subject === 'chinese' ? '语文' : '数学'} · {kpId}）</p>
+          <p>知识点：<strong>{kpName(kpId)}</strong>（{subject === 'chinese' ? '语文' : '数学'}）</p>
           <p>当前掌握度：{mastery ? `${STATE_NAME[mastery.state]} · ${mastery.score} 分` : '未接触'}</p>
           <p>{reviewItem && reviewItem.dueDate ? (reviewItem.dueDate <= localDate() ? `🔔 今天到期复习（原定 ${reviewItem.dueDate}）` : `下次复习日期：${reviewItem.dueDate}`) : '还没有复习安排，完成本次学习后会自动安排。'}</p>
           {lesson ? <p>相关课时：{lesson.no}《{lesson.title}》</p> : null}

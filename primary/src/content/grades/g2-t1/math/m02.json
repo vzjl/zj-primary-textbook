@@ -23,8 +23,18 @@
       "kind": "table",
       "title": "分组结果整理成表格",
       "table": {
-        "head": ["类别", "大人", "孩子"],
-        "rows": [["人数", "8", "6"]]
+        "head": [
+          "类别",
+          "大人",
+          "孩子"
+        ],
+        "rows": [
+          [
+            "人数",
+            "8",
+            "6"
+          ]
+        ]
       }
     },
     {
@@ -48,44 +58,121 @@
     "prompt": "把草地上的人按“大人和孩子”分进两个筐里",
     "hint": "先想一想他是大人还是孩子，再点相应的筐。",
     "bins": [
-      { "id": "adult", "label": "大人" },
-      { "id": "kid", "label": "孩子" }
+      {
+        "id": "adult",
+        "label": "大人"
+      },
+      {
+        "id": "kid",
+        "label": "孩子"
+      }
     ],
     "items": [
-      { "label": "爸爸", "emoji": "👨", "bin": "adult" },
-      { "label": "妈妈", "emoji": "👩", "bin": "adult" },
-      { "label": "爷爷", "emoji": "👴", "bin": "adult" },
-      { "label": "奶奶", "emoji": "👵", "bin": "adult" },
-      { "label": "外公", "emoji": "👨", "bin": "adult" },
-      { "label": "外婆", "emoji": "👩", "bin": "adult" },
-      { "label": "叔叔", "emoji": "👨", "bin": "adult" },
-      { "label": "阿姨", "emoji": "👩", "bin": "adult" },
-      { "label": "小男孩", "emoji": "👦", "bin": "kid" },
-      { "label": "小女孩", "emoji": "👧", "bin": "kid" },
-      { "label": "小弟弟", "emoji": "🧒", "bin": "kid" },
-      { "label": "小妹妹", "emoji": "👧", "bin": "kid" },
-      { "label": "小哥哥", "emoji": "👦", "bin": "kid" },
-      { "label": "小姐姐", "emoji": "👧", "bin": "kid" }
+      {
+        "label": "爸爸",
+        "emoji": "👨",
+        "bin": "adult"
+      },
+      {
+        "label": "妈妈",
+        "emoji": "👩",
+        "bin": "adult"
+      },
+      {
+        "label": "爷爷",
+        "emoji": "👴",
+        "bin": "adult"
+      },
+      {
+        "label": "奶奶",
+        "emoji": "👵",
+        "bin": "adult"
+      },
+      {
+        "label": "外公",
+        "emoji": "👨",
+        "bin": "adult"
+      },
+      {
+        "label": "外婆",
+        "emoji": "👩",
+        "bin": "adult"
+      },
+      {
+        "label": "叔叔",
+        "emoji": "👨",
+        "bin": "adult"
+      },
+      {
+        "label": "阿姨",
+        "emoji": "👩",
+        "bin": "adult"
+      },
+      {
+        "label": "小男孩",
+        "emoji": "👦",
+        "bin": "kid"
+      },
+      {
+        "label": "小女孩",
+        "emoji": "👧",
+        "bin": "kid"
+      },
+      {
+        "label": "小弟弟",
+        "emoji": "🧒",
+        "bin": "kid"
+      },
+      {
+        "label": "小妹妹",
+        "emoji": "👧",
+        "bin": "kid"
+      },
+      {
+        "label": "小哥哥",
+        "emoji": "👦",
+        "bin": "kid"
+      },
+      {
+        "label": "小姐姐",
+        "emoji": "👧",
+        "bin": "kid"
+      }
     ]
   },
   "quiz": [
     {
       "q": "把全班同学分组，按男生和女生分，和按高个和矮个分，结果（　）。",
-      "options": ["一定相同", "可能不同，但总人数不变", "总人数会变少"],
+      "options": [
+        "一定相同",
+        "可能不同，但总人数不变",
+        "总人数会变少"
+      ],
       "answer": 1,
-      "explain": "标准不同，结果可能不同，总数不变。"
+      "explain": "标准不同，结果可能不同，总数不变。",
+      "kpId": "MA-LOG-001"
     },
     {
       "q": "按大人和孩子分，大人8人，孩子6人，一共有多少人？",
-      "options": ["12人", "14人", "16人"],
+      "options": [
+        "12人",
+        "14人",
+        "16人"
+      ],
       "answer": 1,
-      "explain": "8+6=14，总数是14人。"
+      "explain": "8+6=14，总数是14人。",
+      "kpId": "MA-LOG-002"
     },
     {
       "q": "把衣服分成两类，下面哪种分法比较合适？",
-      "options": ["上衣一类，裤子一类", "上衣和裤子混在一起", "把所有衣服都塞进一个抽屉"],
+      "options": [
+        "上衣一类，裤子一类",
+        "上衣和裤子混在一起",
+        "把所有衣服都塞进一个抽屉"
+      ],
       "answer": 0,
-      "explain": "按种类分，上衣一类、裤子一类，很清楚。"
+      "explain": "按种类分，上衣一类、裤子一类，很清楚。",
+      "kpId": "MA-EXP-001"
     }
   ],
   "tip": "分类的标准不同，分出来的结果可能不同，但总数不会变。"

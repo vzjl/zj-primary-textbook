@@ -46,6 +46,20 @@ export interface Mastery {
   updatedAt: string
 }
 
+/** 掌握度的“证据”计数：只统计独立答对（未提示）的题，按题目去重、按日期去重。 */
+export interface MasteryEvidence {
+  /** 独立答对过的不同题目数 */
+  independentQuestions: number
+  /** 独立答对分布在多少个不同日期 */
+  independentDays: number
+  /** 独立答对过的不同迁移题数 */
+  independentTransfer: number
+  /** 答对过的不同题目数（含提示后） */
+  correctQuestions: number
+  /** 该知识点总作答次数 */
+  totalAnswers: number
+}
+
 export interface ReviewPlanItem {
   kpId: KnowledgePointId
   gradeId: string
@@ -165,6 +179,36 @@ export function masteryDelta(ans: Pick<AnswerRecord, 'correct' | 'difficulty' | 
   return -Math.round((8 * (ans.tags.hinted ? 0.7 : 1.0)) / d)
 }
 
+export function questionIdentity(a: Pick<AnswerRecord, 'questionKey' | 'id' | 'lessonId' | 'difficulty'>): string {
+  return a.questionKey || `${a.lessonId || ''}:${a.difficulty}:${a.id}`
+}
+
+export function evidenceOf(answers: AnswerRecord[], gradeId: string, kpId: string): MasteryEvidence {
+  const qs = new Set<string>()
+  const days = new Set<string>()
+  const transferQs = new Set<string>()
+  const correctQs = new Set<string>()
+  let total = 0
+  for (const a of answers) {
+    if (a.gradeId !== gradeId || a.kpId !== kpId) continue
+    total++
+    const qk = questionIdentity(a)
+    if (a.correct) correctQs.add(qk)
+    if (a.correct && !a.tags.hinted) {
+      qs.add(qk)
+      days.add(localDate(new Date(a.at)))
+      if (a.tags.transfer) transferQs.add(qk)
+    }
+  }
+  return {
+    independentQuestions: qs.size,
+    independentDays: days.size,
+    independentTransfer: transferQs.size,
+    correctQuestions: correctQs.size,
+    totalAnswers: total,
+  }
+}
+
 export function stateOf(score: number, everTransferCorrect: boolean, touched: boolean): MasteryState {
   if (!touched) return 'untouched'
   if (score < 40) return 'exposed'
@@ -173,13 +217,42 @@ export function stateOf(score: number, everTransferCorrect: boolean, touched: bo
   return everTransferCorrect ? 'mastered' : 'proficient'
 }
 
+/**
+ * 证据驱动的掌握状态（V1.3）：分数只作为趋势；
+ * “基本掌握”至少需要 2 道不同题目、跨 2 天独立答对；
+ * “已掌握”在此基础上还需要独立答对迁移题，且分数 ≥ 90。
+ * 同一道题反复做对不会堆出“已掌握”。
+ */
+export function stateFromEvidence(
+  score: number,
+  ev: MasteryEvidence,
+  everTransferCorrect: boolean,
+  touched: boolean,
+): MasteryState {
+  if (!touched) return 'untouched'
+  if (score < 40) return 'exposed'
+  if (score < 70) return 'learning'
+  if (ev.independentQuestions >= 2 && ev.independentDays >= 2) {
+    if (score >= 90 && everTransferCorrect) return 'mastered'
+    return 'proficient'
+  }
+  return 'learning'
+}
+
 export function nextMastery(
   prev: { score: number; everTransferCorrect: boolean; touched: boolean },
   ans: Pick<AnswerRecord, 'correct' | 'difficulty' | 'tags'>,
+  opts?: { repeatCorrect?: boolean; evidence?: MasteryEvidence },
 ): { score: number; state: MasteryState; everTransferCorrect: boolean; touched: boolean } {
-  const score = Math.max(0, Math.min(100, prev.score + masteryDelta(ans)))
-  const everTransferCorrect = prev.everTransferCorrect || (ans.correct && ans.tags.transfer)
-  return { score, state: stateOf(score, everTransferCorrect, true), everTransferCorrect, touched: true }
+  // 同一道题在已经独立答对后再次做对：不再加掌握分，避免“刷同一题”抬高掌握度
+  const delta = opts?.repeatCorrect && ans.correct ? 0 : masteryDelta(ans)
+  const score = Math.max(0, Math.min(100, prev.score + delta))
+  // 提示后的迁移题答对不算独立迁移
+  const everTransferCorrect = prev.everTransferCorrect || (ans.correct && ans.tags.transfer && !ans.tags.hinted)
+  const state = opts?.evidence
+    ? stateFromEvidence(score, opts.evidence, everTransferCorrect, true)
+    : stateOf(score, everTransferCorrect, true)
+  return { score, state, everTransferCorrect, touched: true }
 }
 
 // ---------- 错误归因（方案 §5.1 决策树） ----------
@@ -595,7 +668,12 @@ export function recordAnswer(
       lastCorrect: !!last?.correct,
     })
   }
-  const next = nextMastery(prev, ans)
+  const repeatCorrect = input.correct && !!input.questionKey
+    && hist.some((a) => a.correct && !a.tags.hinted && a.questionKey === input.questionKey)
+  const next = nextMastery(prev, ans, {
+    repeatCorrect,
+    evidence: evidenceOf([...layer.answers, ans], input.gradeId, input.kpId),
+  })
   const mastery: Mastery = {
     kpId: input.kpId,
     gradeId: input.gradeId,

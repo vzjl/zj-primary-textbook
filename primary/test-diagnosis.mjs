@@ -33,6 +33,20 @@ ok('答错基础 −8', m.score === 12)
 ok('提示后答对独立性打折', d.masteryDelta({ correct: true, difficulty: 'basic', tags: { hinted: true, first: true, delayed: false, transfer: false } }) === 7)
 ok('分数下限 0', d.nextMastery({ score: 2, everTransferCorrect: false, touched: true }, { correct: false, difficulty: 'basic', tags: { hinted: false, first: true, delayed: false, transfer: false } }).score === 0)
 
+// 2b) V1.3 证据驱动掌握度
+{
+  const ev = { independentQuestions: 2, independentDays: 2, independentTransfer: 1, correctQuestions: 2, totalAnswers: 2 }
+  ok('证据：2题跨2天 → proficient', d.stateFromEvidence(72, ev, true, true) === 'proficient')
+  ok('证据：分数≥90且独立迁移 → mastered', d.stateFromEvidence(95, ev, true, true) === 'mastered')
+  ok('证据：单题重复高分不算基本掌握', d.stateFromEvidence(95, { ...ev, independentQuestions: 1, independentDays: 1 }, true, true) === 'learning')
+  ok('证据：同一天刷两题不算跨天', d.stateFromEvidence(95, { ...ev, independentDays: 1 }, true, true) === 'learning')
+  const hintedTransfer = d.nextMastery(
+    { score: 80, everTransferCorrect: false, touched: true },
+    { correct: true, difficulty: 'transfer', tags: { hinted: true, first: true, delayed: false, transfer: true } },
+  )
+  ok('提示后的迁移答对不记独立迁移', hintedTransfer.everTransferCorrect === false)
+}
+
 // 3) 归因决策树
 const T = (o) => ({ hinted: false, first: true, delayed: false, transfer: false, ...o })
 ok('延迟且上次对 → 记忆遗忘', d.classifyError({ subject: 'math', tier: 'basic', tags: T({ delayed: true }), prevState: 'proficient', lastCorrect: true }) === 'MEMORY_FADE')
@@ -74,6 +88,31 @@ ok('写入 localStorage', JSON.parse(store.get('zj-primary-diag-v1')).answers.le
 ok('allMastery 按年级过滤', d.allMastery('g2-t1').length === 1 && d.allMastery('g1-t1').length === 0)
 ok('answersOf 按知识点过滤', d.answersOf('g2-t1', 'MA-NUM-002').length === 3)
 ok('毕业：stage4 答对 → 5', (() => { d.resetLayer(); for (let i = 0; i < 4; i++) d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21' }); const r = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21' }); return r.review.stage === 5 && r.review.dueDate === '' })())
+
+// 6b) 同一道题反复做对不再抬高掌握分；提示后迁移不写 everTransferCorrect
+{
+  d.resetLayer()
+  for (let i = 0; i < 6; i++) {
+    d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-002', questionKey: 'same-q', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21' })
+  }
+  const rep = d.getMastery('g2-t1', 'MA-NUM-002')
+  ok('同一题反复做对只加一次分', rep.score === 12 && rep.state === 'exposed', JSON.stringify(rep))
+
+  d.resetLayer()
+  const ht = d.recordAnswer({
+    gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 't1',
+    correct: true, difficulty: 'transfer', estSec: 30, today: '2026-12-21',
+    tags: { hinted: true, transfer: true },
+  })
+  ok('提示后的迁移答对不算独立迁移（recordAnswer）', ht.mastery.everTransferCorrect === false)
+
+  d.resetLayer()
+  d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'q1', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21' })
+  const second = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'q2', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-22' })
+  const ev2 = d.evidenceOf(d.getLayer().answers, 'g2-t1', 'MA-MUL-006')
+  ok('跨天两题：证据计数为 2 题 2 天', ev2.independentQuestions === 2 && ev2.independentDays === 2, JSON.stringify(ev2))
+  ok('跨天两题但分数未到 70 → 仍为 learning/exposed', second.mastery.state !== 'proficient' && second.mastery.state !== 'mastered', second.mastery.state)
+}
 
 // 7) 每日任务：到期优先、预算 15–20 分钟、语文权重
 d.resetLayer()

@@ -24,6 +24,8 @@ export interface Quiz {
   explain: string
   /** 第一次答错时给孩子的线索（可选） */
   hint?: string
+  /** 本题直接对应的知识点（必须在课时知识点映射中） */
+  kpId: string
 }
 
 export interface Lesson {

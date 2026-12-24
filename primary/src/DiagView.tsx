@@ -4,7 +4,7 @@ import { d0Papers, kpCatalog, kpName, kpSubject, type D0Item, type D0Paper } fro
 import {
   ERROR_TAG_ACTION, ERROR_TAG_NAME, STATE_NAME, DIFF_NAME, STATE_ORDER,
   buildDailyPlan, buildWeeklyReport, getLayer, getProfile, getMastery, localDate, recordAnswer,
-  resetLayer, saveProfile, answersOf, reviewOf, allMastery, addDays,
+  resetLayer, saveProfile, answersOf, reviewOf, allMastery, addDays, evidenceOf,
   type MasteryState, type WeeklyReport,
 } from './diagnosis'
 import { SUBJECT_NAME, findLesson, subjects as activeSubjects } from './content'
@@ -32,7 +32,7 @@ function fmtMin(sec: number): string {
 type D0Answer = string | string[] | number | null
 
 function D0ItemView({
-  item, index, paper, answer, onChange, checked, correct,
+  item, index, paper, answer, onChange, checked, correct, hint,
 }: {
   item: D0Item
   index: number
@@ -41,6 +41,7 @@ function D0ItemView({
   onChange: (v: D0Answer) => void
   checked: boolean
   correct?: boolean | null
+  hint?: string
 }) {
   const passage = item.passage ? paper.passages.find((p) => p.id === item.passage) : undefined
   const vals: string[] = item.type === 'fill' ? (Array.isArray(answer) ? (answer as string[]) : []) : []
@@ -130,6 +131,7 @@ function D0ItemView({
           onChange={(e) => onChange(e.target.value)}
         />
       ) : null}
+      {!checked && hint ? <div className="qhint">💡 {hint}</div> : null}
       {checked ? (
         <div className={`qexplain ${correct ? 'ok' : 'no'}`}>
           {correct === true ? '✅ 答对了！' : correct === false ? '❌ 再想想看——' : '📖 对照参考答案：'}
@@ -160,8 +162,23 @@ function D0View({ paper, gradeId, onDone, onBack }: {
   onBack: () => void
 }) {
   const [answers, setAnswers] = useState<Record<string, D0Answer>>({})
-  const [checked, setChecked] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const [results, setResults] = useState<Record<string, boolean | null>>({})
+  const [hints, setHints] = useState<Record<string, string>>({})
+  const [attempts, setAttempts] = useState<Record<string, number>>({})
+
+  const answered = (it: D0Item): boolean => {
+    const a = answers[it.id]
+    if (it.type === 'choice') return typeof a === 'number'
+    if (it.type === 'fill') return Array.isArray(a) && a.some((x) => String(x || '').trim() !== '')
+    return typeof a === 'string' && a.trim() !== ''
+  }
+
+  const hintFor = (it: D0Item): string => {
+    if (it.type === 'choice') return '回题目或短文里找一找关键句，再把选项一个一个比一比。'
+    if (it.type === 'fill') return '再读一遍题目，检查数字、单位或字形，再试一次。'
+    return ''
+  }
 
   const judgeItem = (it: D0Item): boolean | null => {
     const a = answers[it.id]
@@ -174,30 +191,50 @@ function D0View({ paper, gradeId, onDone, onBack }: {
   }
 
   const submit = () => {
-    const res: Record<string, boolean | null> = {}
+    const nextResults: Record<string, boolean | null> = { ...results }
+    const nextHints: Record<string, string> = { ...hints }
+    const nextAttempts: Record<string, number> = { ...attempts }
     const today = localDate()
     for (const it of paper.items) {
-      const ok = judgeItem(it)
-      res[it.id] = ok
-      // 客观题自动判分；开放题（含口语）由孩子/家长对照参考答案自评，暂不写入掌握度
-      if (ok === null) continue
-      const rec = recordAnswer({
-        gradeId,
-        subject: paper.subject,
-        kpId: it.kpId,
-        questionKey: it.id,
-        correct: ok,
-        difficulty: it.tier,
-        estSec: it.estSec,
-        today,
-        readMiss: !ok && it.errorTags.includes('READ_MISS'),
-        calcCopy: !ok && it.errorTags.includes('CALC_COPY'),
-        expressWeak: !ok && it.errorTags.includes('EXPRESS_WEAK'),
-      })
-      void rec
+      // 开放题（含口语）由孩子/家长对照参考答案自评，暂不写入掌握度
+      if (it.type === 'open') {
+        if (nextResults[it.id] === undefined) nextResults[it.id] = null
+        continue
+      }
+      if (nextResults[it.id] !== undefined) continue // 已定稿的题不再改
+      if (!answered(it)) {
+        nextHints[it.id] = '这道题还没作答，先填一填再交卷。'
+        continue
+      }
+      const ok = judgeItem(it) === true
+      const tries = nextAttempts[it.id] || 0
+      if (ok) {
+        recordAnswer({
+          gradeId, subject: paper.subject, kpId: it.kpId, questionKey: it.id,
+          correct: true, difficulty: it.tier, estSec: it.estSec, today,
+          tags: tries > 0 ? { hinted: true } : undefined,
+        })
+        nextResults[it.id] = true
+        delete nextHints[it.id]
+      } else if (tries === 0) {
+        // 第一次答错：只给线索，不公布答案，也不写入作答记录
+        nextAttempts[it.id] = 1
+        nextHints[it.id] = hintFor(it)
+      } else {
+        recordAnswer({
+          gradeId, subject: paper.subject, kpId: it.kpId, questionKey: it.id,
+          correct: false, difficulty: it.tier, estSec: it.estSec, today,
+          readMiss: it.errorTags.includes('READ_MISS'),
+          calcCopy: it.errorTags.includes('CALC_COPY'),
+          expressWeak: it.errorTags.includes('EXPRESS_WEAK'),
+        })
+        nextResults[it.id] = false
+      }
     }
-    setResults(res)
-    setChecked(true)
+    setResults(nextResults)
+    setHints(nextHints)
+    setAttempts(nextAttempts)
+    setSubmitted(true)
     onDone()
   }
 
@@ -223,6 +260,7 @@ function D0View({ paper, gradeId, onDone, onBack }: {
     if (it.type === 'fill') return Array.isArray(a) && a.some((x) => String(x || '').trim() !== '')
     return typeof a === 'string' && a.trim() !== ''
   }).length
+  const objectivePending = paper.items.some((it) => it.type !== 'open' && results[it.id] === undefined)
 
   return (
     <div className="page d0-page">
@@ -243,10 +281,11 @@ function D0View({ paper, gradeId, onDone, onBack }: {
             paper={paper}
             answer={answers[it.id] ?? null}
             onChange={(v) => setAnswers((a) => ({ ...a, [it.id]: v }))}
-            checked={checked}
-            correct={checked ? (results[it.id] ?? null) : undefined}
+            checked={results[it.id] !== undefined || (it.type === 'open' && submitted)}
+            correct={results[it.id] !== undefined ? results[it.id] : undefined}
+            hint={hints[it.id]}
           />
-          {checked && it.type === 'open' && results[it.id] === null ? (
+          {submitted && it.type === 'open' && results[it.id] === null ? (
             <div className="d0-self">
               <span>对照参考答案，自评一下：</span>
               <button className="btn ghost" onClick={() => selfAssess(it, true)}>👍 做对了</button>
@@ -255,9 +294,9 @@ function D0View({ paper, gradeId, onDone, onBack }: {
           ) : null}
         </div>
       ))}
-      {!checked ? (
+      {!submitted || objectivePending ? (
         <div className="actions">
-          <button className="btn primary" onClick={submit}>交卷，看看结果 →</button>
+          <button className="btn primary" onClick={submit}>{submitted ? '再试一次，再交卷 →' : '交卷，看看结果 →'}</button>
         </div>
       ) : (
         <div className="actions">
@@ -401,8 +440,9 @@ function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onOpenV1Pa
                     {pts.map((c) => {
                       const m = masteryMap[`${gradeId}|${c.kpId}`]
                       const st = m?.state ?? 'untouched'
+                      const ev = m ? evidenceOf(layer.answers, gradeId, c.kpId) : null
                       return (
-                        <button key={c.kpId} type="button" className={`kp-chip st-${st}`} title={`${c.kpId} · ${STATE_NAME[st]}${m ? ` · ${m.score} 分` : ''} · 点我开始九步学习`} onClick={() => onStartNine(c.kpId)}>
+                        <button key={c.kpId} type="button" className={`kp-chip st-${st}`} title={`${c.kpId} · ${STATE_NAME[st]}${m ? ` · ${m.score} 分 · 独立答对 ${ev!.independentQuestions} 题 / ${ev!.independentDays} 天 / 迁移 ${ev!.independentTransfer} 题` : ''} · 点我开始九步学习`} onClick={() => onStartNine(c.kpId)}>
                           <span className="kp-name">{c.name}</span>
                           <span className="kp-state">{m ? `${m.score}` : '—'}</span>
                         </button>

@@ -19,6 +19,7 @@ import { CnPracticeView } from './ChinesePractice'
 import type { V1Phase } from './v1Model'
 import { findD0, kpsOfLesson } from './diagContent'
 import { localDate, recordAnswer } from './diagnosis'
+import { chooseOption, createFlow, type QuizFlow, type QuizSummary } from './quizFlow'
 
 type PaperMode = 'full' | 'wrong'
 type View =
@@ -688,7 +689,10 @@ function LessonView(props: {
   const list = forSubject(lesson.subject, gradeId)
   const idx = list.findIndex((l) => l.id === lesson.id)
   const next = list[idx + 1]
-  const [quizScore, setQuizScore] = useState<{ right: number; total: number } | null>(null)
+  const [quizScore, setQuizScore] = useState<{ right: number; total: number; hinted: number; missed: number } | null>(null)
+  const [selfOpen, setSelfOpen] = useState(false)
+  const [selfNote, setSelfNote] = useState('')
+  const handsDone = !!rec.hands
 
   return (
     <div className="page lesson-page">
@@ -703,7 +707,12 @@ function LessonView(props: {
       <ol className="steps">
         {['讲解', '动手', '检测'].map((t, i) => (
           <li key={t}>
-            <button className={`step-tab ${step === i ? 'active' : ''} ${i === 0 && true ? 'ok' : ''}`} onClick={() => setStep(i)}>
+            <button
+              className={`step-tab ${step === i ? 'active' : ''} ${i === 0 ? 'ok' : ''} ${i === 2 && !handsDone ? 'locked' : ''}`}
+              disabled={i === 2 && !handsDone}
+              title={i === 2 && !handsDone ? '先完成动手，再解锁检测' : undefined}
+              onClick={() => { if (i === 2 && !handsDone) return; setStep(i) }}
+            >
               <span className="step-dot">{i + 1}</span>
               <span>{t}</span>
               {i === 1 && rec.hands ? <span className="mini-check">✓</span> : null}
@@ -732,6 +741,27 @@ function LessonView(props: {
             </div>
           ))}
           {lesson.tip ? <div className="tip">💡 {lesson.tip}</div> : null}
+          <div className="self-explain">
+            <button className="btn ghost" onClick={() => setSelfOpen((v) => !v)}>
+              🤔 {selfOpen ? '收起' : '合上讲解，试着说给自己听'}
+            </button>
+            {selfOpen ? (
+              <div className="self-box">
+                <p>
+                  {lesson.subject === 'math'
+                    ? '不看上面的讲解，说说这个方法是怎么想的：先做什么，为什么这样做？'
+                    : '不看课文，用自己的话说说：这段话或这件事讲了什么？你是从哪句话知道的？'}
+                </p>
+                <textarea
+                  value={selfNote}
+                  onChange={(e) => setSelfNote(e.target.value)}
+                  rows={3}
+                  placeholder="用自己的话说一说（不会写的字可以用拼音）"
+                />
+                <small>这一步只帮你整理思路，不计入掌握证据，也不会被评分。</small>
+              </div>
+            ) : null}
+          </div>
           <div className="actions">
             <button className="btn primary" onClick={() => setStep(1)}>我会了，去动手 →</button>
             {lesson.subject === 'math' ? (
@@ -750,8 +780,9 @@ function LessonView(props: {
           />
           <div className="actions">
             <button className="btn ghost" onClick={() => setStep(0)}>← 再看讲解</button>
-            <button className="btn primary" onClick={() => setStep(2)}>去检测 →</button>
+            <button className="btn primary" disabled={!handsDone} onClick={() => setStep(2)}>去检测 →</button>
           </div>
+          {!handsDone ? <p className="unlock-tip">先完成上面的动手任务，检测就会解锁。</p> : null}
         </div>
       )}
 
@@ -760,9 +791,9 @@ function LessonView(props: {
           key={`${lesson.id}-quiz`}
           quiz={lesson.quiz}
           done={!!rec.done}
-          onFinish={(right, total, picked) => {
-            setQuizScore({ right, total })
-            saveRec(lesson.id, { done: true, score: right })
+          onFinish={(res) => {
+            setQuizScore({ right: res.first, total: res.total, hinted: res.hinted, missed: res.missed })
+            saveRec(lesson.id, { done: true, score: res.first, hinted: res.hinted > 0 })
             // 写入诊断层：把本节检测题按知识点记录作答（第一题基础，最后一题变式）
             const kps = kpsOfLesson(lesson.id)
             const qs = lesson.quiz
@@ -776,7 +807,8 @@ function LessonView(props: {
                   kpId,
                   lessonId: lesson.id,
                   questionKey: `${lesson.id}-q${qi}`,
-                  correct: picked[qi] === q.answer,
+                  correct: res.outcomes[qi] === 'first',
+                  tags: { hinted: res.outcomes[qi] === 'hinted' },
                   difficulty,
                   estSec: 30,
                   today: localDate(),
@@ -790,7 +822,12 @@ function LessonView(props: {
 
       {step === 2 && quizScore && (
         <div className="result">
-          <div className="result-score">答对 {quizScore.right} / {quizScore.total} 题 🎉</div>
+          <div className="result-score">首次答对 {quizScore.right} / {quizScore.total} 题 🎉</div>
+          <p className="result-detail">
+            {quizScore.hinted || quizScore.missed
+              ? `提示后完成 ${quizScore.hinted} 题${quizScore.missed ? ` · 还需练习 ${quizScore.missed} 题` : ''}。${quizScore.missed ? '没关系，回到讲解和动手再看一遍。' : '记住方法，下次争取一次就答对。'}`
+              : '全部一次答对，真棒！'}
+          </p>
           <div className="actions">
             <button className="btn ghost" onClick={() => setStep(1)}>← 再动手</button>
             {next && next.subject === lesson.subject ? (
@@ -829,55 +866,61 @@ function blockLabel(kind?: string) {
   }
 }
 
-function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFinish: (right: number, total: number, picked: Record<number, number>) => void }) {
-  const [picked, setPicked] = useState<Record<number, number>>({})
-  const [finished, setFinished] = useState(false)
-  const all = quiz.length
-  const answered = Object.keys(picked).length
+function QuizView({ quiz, done, onFinish }: { quiz: Quiz[]; done: boolean; onFinish: (res: QuizSummary) => void }) {
+  const [flow, setFlow] = useState<QuizFlow>(() => createFlow(quiz.length))
+  const finishedRef = useRef(false)
 
   const choose = (qi: number, oi: number) => {
-    if (picked[qi] !== undefined) return
-    const next = { ...picked, [qi]: oi }
-    setPicked(next)
-    if (Object.keys(next).length === all && !finished) {
-      setFinished(true)
-      const right = quiz.reduce((n, q, i) => n + (next[i] === q.answer ? 1 : 0), 0)
-      onFinish(right, all, next)
+    const res = chooseOption(flow, qi, oi, quiz[qi].answer)
+    if (res.flow === flow) return
+    setFlow(res.flow)
+    if (res.complete && !finishedRef.current) {
+      finishedRef.current = true
+      onFinish(res.summary)
     }
   }
 
   return (
     <div className="panel quiz">
-      {done && !finished ? <div className="tip">这一节你已经做过了，再来复习一遍吧！</div> : null}
+      {done ? <div className="tip">这一节你已经做过了，再来复习一遍吧！</div> : null}
+      <div className="tip">每题可以试两次：第一次答错会给一点线索，再试一次；第二次还错，就一起看答案和讲解。</div>
       {quiz.map((q, qi) => {
-        const p = picked[qi]
+        const it = flow.items[qi]
         return (
           <div key={qi} className="qcard">
             <div className="qtitle"><span className="qno">{qi + 1}</span>{q.q}</div>
             <div className="options">
               {q.options.map((o, oi) => {
                 let cls = 'option'
-                if (p !== undefined) {
+                if (it.solved) {
                   if (oi === q.answer) cls += ' right'
-                  else if (oi === p) cls += ' wrong'
+                  else if (it.wrong.includes(oi)) cls += ' wrong'
                   cls += ' locked'
+                } else if (it.wrong.includes(oi)) {
+                  cls += ' wrong locked'
                 }
                 return (
-                  <button key={oi} className={cls} onClick={() => choose(qi, oi)} disabled={p !== undefined}>
+                  <button key={oi} className={cls} onClick={() => choose(qi, oi)} disabled={it.solved || it.wrong.includes(oi)}>
                     <span className="opt-key">{'ABCD'[oi]}</span>{o}
                   </button>
                 )
               })}
             </div>
-            {p !== undefined && (
-              <div className={`qexplain ${p === q.answer ? 'ok' : 'no'}`}>
-                {p === q.answer ? '✅ 答对了！' : '❌ 再想想看——'}{q.explain}
+            {!it.solved && it.wrong.length === 1 ? (
+              <div className="qhint">💡 {q.hint || '再读一遍题目，想一想课上讲的方法，再试一次。'}</div>
+            ) : null}
+            {it.solved && (
+              <div className={`qexplain ${it.outcome === 'first' ? 'ok' : 'no'}`}>
+                {it.outcome === 'first'
+                  ? '✅ 第一次就答对了！'
+                  : it.outcome === 'hinted'
+                    ? '👍 提示后答对了，记住这个方法。'
+                    : `📖 正确答案是 ${'ABCD'[q.answer]}。`}{q.explain}
               </div>
             )}
           </div>
         )
       })}
-      {answered === all && !finished && <div className="tip">全部答完了。</div>}
     </div>
   )
 }

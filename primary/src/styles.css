@@ -2084,3 +2084,20 @@ button.kp-chip:hover { border-color: #2f6f4f; }
   .cn-tzg { width: 68px; height: 68px; }
   .cn-tzg-char { font-size: 42px; }
 }
+
+/* ---- V1.2 自主学习体验 ---- */
+.step-tab.locked { opacity: 0.55; cursor: not-allowed; }
+.unlock-tip { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-align: right; }
+.self-explain { margin: 14px 0 4px; }
+.self-box { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fbfdfc; }
+.self-box p { margin: 0 0 8px; font-size: 14px; }
+.self-box textarea {
+  width: 100%; box-sizing: border-box; border: 1px solid #c9d6cf; border-radius: 10px;
+  padding: 8px 10px; font: inherit; font-size: 16px; resize: vertical; background: #fff;
+}
+.self-box small { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+.qhint {
+  margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+  background: var(--amber-soft); color: #7a4e0c; font-size: 14px; line-height: 1.6;
+}
+.result-detail { margin: 6px 0 0; color: var(--muted); font-size: 14px; text-align: center; }

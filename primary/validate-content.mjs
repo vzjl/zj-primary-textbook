@@ -73,6 +73,7 @@ function checkQuiz(subject, file, lesson) {
     })
     if (!isInt(q.answer, 0, q.options.length - 1)) fail(subject, file, `${p}.answer 越界`)
     if (!isStr(q.explain)) fail(subject, file, `${p}.explain 必填`)
+    if (q.hint !== undefined && !isStr(q.hint)) fail(subject, file, `${p}.hint 若存在须非空字符串`)
   })
 }
 

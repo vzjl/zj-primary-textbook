@@ -253,7 +253,10 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
         <section className="diag-card">
           <h3>第 2 步 · 诊断</h3>
           {noBank ? (
-            <p>这个知识点暂时没有诊断题。可以先到相关课时学习，再来做检测。</p>
+            <p>
+              这个知识点暂时没有诊断题。可以先到相关课时学习，再来做检测。
+              {lessonId ? <button className="linklike" onClick={() => onOpenLesson(lessonId)}>去学这一课 →</button> : null}
+            </p>
           ) : (
             <>
               <p>先做 1 道基础题，看看现在会不会。</p>

@@ -1,6 +1,6 @@
 import { cleanLayer, getLayer, replaceLayer, type DiagnosisLayer } from './diagnosis.ts'
 
-export type Rec = { hands?: boolean; done?: boolean; score?: number; paperScore?: number; paperTotal?: number }
+export type Rec = { hands?: boolean; done?: boolean; score?: number; hinted?: boolean; paperScore?: number; paperTotal?: number }
 
 /** 错题的失败阶段（参考 QiMath 的 errorKind）：错在哪一步，比「粗心」更有用。 */
 export type FailStage = 'answer' | 'order' | 'calculation' | 'unit' | 'reading' | 'help'
@@ -50,6 +50,7 @@ function cleanRec(v: unknown): Rec {
   const r = v as Record<string, unknown>
   if (r.hands === true) out.hands = true
   if (r.done === true) out.done = true
+  if (r.hinted === true) out.hinted = true
   if (typeof r.score === 'number' && Number.isSafeInteger(r.score) && r.score >= 0 && r.score <= MAX_SCORE) out.score = r.score
   if (typeof r.paperScore === 'number' && Number.isFinite(r.paperScore) && r.paperScore >= 0 && r.paperScore <= MAX_SCORE) out.paperScore = r.paperScore
   if (typeof r.paperTotal === 'number' && Number.isSafeInteger(r.paperTotal) && r.paperTotal > 0 && r.paperTotal <= MAX_SCORE) out.paperTotal = r.paperTotal

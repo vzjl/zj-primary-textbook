@@ -22,6 +22,8 @@ export interface Quiz {
   options: string[]
   answer: number
   explain: string
+  /** 第一次答错时给孩子的线索（可选） */
+  hint?: string
 }
 
 export interface Lesson {

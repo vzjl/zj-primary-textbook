@@ -10,6 +10,6 @@
     "build:web": "node pwa.mjs",
     "serve:web": "node serve-web.mjs",
     "check": "node validate-content.mjs && node validate-diagnosis.mjs && node validate-v1.mjs && tsc --noEmit",
-    "test": "node test-progress.mjs && node test-diagnosis.mjs && node test-v1.mjs"
+    "test": "node test-progress.mjs && node test-diagnosis.mjs && node test-v1.mjs && node test-quiz-flow.mjs"
   }
 }

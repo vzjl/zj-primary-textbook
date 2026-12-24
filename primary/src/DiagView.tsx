@@ -7,7 +7,7 @@ import {
   resetLayer, saveProfile, answersOf, reviewOf, allMastery, addDays,
   type MasteryState, type WeeklyReport,
 } from './diagnosis'
-import { SUBJECT_NAME, subjects as activeSubjects } from './content'
+import { SUBJECT_NAME, findLesson, subjects as activeSubjects } from './content'
 import { getV1, latestRun } from './v1Diag'
 import { v1PaperSubjects } from './v1Content'
 import type { V1Phase } from './v1Model'
@@ -458,7 +458,7 @@ function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onOpenV1Pa
                 <div key={i} className={`task-item track-${t.track}`}>
                   <span className="task-track">{t.track === 'review' ? '🔁 复习' : t.track === 'gap' ? '🎯 补漏' : '📘 同步'}</span>
                   <span className="task-main">
-                    {t.kpId ? kpName(t.kpId) : t.lessonId}
+                    {t.kpId ? kpName(t.kpId) : (t.lessonId ? (findLesson(t.lessonId, gradeId)?.title || t.lessonId) : '')}
                     <small>{t.reason} · {fmtMin(t.estSec)}</small>
                   </span>
                   {t.lessonId ? (

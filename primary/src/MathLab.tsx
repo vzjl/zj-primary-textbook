@@ -27,12 +27,60 @@ function loadDone(): number[] {
   return []
 }
 
-function Eq({ lines, note }: { lines: string[]; note?: string }) {
+/**
+ * 算式同步：先动手操作，再自己算出结果填进去。
+ * 未检查前只显示带 □ 的算式骨架；第一次填错给思路提示，第二次填错才一起核对。
+ */
+function Eq({ hiddenLines, shownLines, answer, note, hint, onReveal }: {
+  hiddenLines: string[]
+  shownLines: string[]
+  answer?: number
+  note?: string
+  hint?: string
+  onReveal?: () => void
+}) {
+  const [val, setVal] = useState('')
+  const [attempts, setAttempts] = useState(0)
+  const [state, setState] = useState<'idle' | 'wrong' | 'solved' | 'revealed'>('idle')
+  const done = state === 'solved' || state === 'revealed'
+  const submit = () => {
+    if (done || answer === undefined) return
+    const text = val.trim()
+    if (!text) return
+    if (Number(text) === answer) {
+      setState('solved')
+      onReveal?.()
+      return
+    }
+    const next = attempts + 1
+    setAttempts(next)
+    if (next >= 2) {
+      setState('revealed')
+      onReveal?.()
+    } else {
+      setState('wrong')
+    }
+  }
   return (
-    <div className="ml-eq" aria-live="polite">
+    <div className={`ml-eq ${done ? 'solved' : ''}`} aria-live="polite">
       <div className="ml-eq-title">🧮 算式同步</div>
-      {lines.map((l, i) => <div key={i} className="ml-eq-line">{l}</div>)}
-      {note ? <div className="ml-eq-note">{note}</div> : null}
+      {(done ? shownLines : hiddenLines).map((l, i) => <div key={i} className="ml-eq-line">{l}</div>)}
+      {!done && answer !== undefined ? (
+        <div className="ml-eq-check">
+          <input
+            value={val}
+            onChange={(e) => setVal(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') submit() }}
+            inputMode="numeric"
+            aria-label="算式的结果"
+            placeholder="先动手，再填结果"
+          />
+          <button className="btn primary" onClick={submit} disabled={!val.trim()}>检查算式</button>
+        </div>
+      ) : null}
+      {state === 'wrong' ? <div className="ml-eq-hint">💡 {hint || '再动手数一数、摆一摆，然后重新算一次。'}</div> : null}
+      {state === 'revealed' ? <div className="ml-eq-hint">📖 一起核对上面的算式，看看每一步是怎么来的。</div> : null}
+      {(done || answer === undefined) && note ? <div className="ml-eq-note">{note}</div> : null}
     </div>
   )
 }
@@ -102,7 +150,11 @@ function SortDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         ))}
       </div>
       <Eq
-        lines={[`${bins[0]} ${counts[0]} 个 + ${bins[1]} ${counts[1]} 个 = ${counts[0] + counts[1]} 个`]}
+        key={`${mode}-${counts[0] + counts[1]}`}
+        hiddenLines={[`${bins[0]} ${counts[0]} 个 + ${bins[1]} ${counts[1]} 个 = □ 个`]}
+        shownLines={[`${bins[0]} ${counts[0]} 个 + ${bins[1]} ${counts[1]} 个 = ${counts[0] + counts[1]} 个`]}
+        answer={counts[0] + counts[1]}
+        hint="把两个筐里的个数加起来，数一数一共有几个。"
         note={right ? '分类标准不同，每类的数量不同，但总数都是 8 个。' : '每张卡片放进一个筐，再读一读算式。'}
       />
     </DemoFrame>
@@ -155,7 +207,11 @@ function ArrayDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         })}
       </div>
       <Eq
-        lines={[`${cols} × ${rows} = ${total}`, `${Array.from({ length: rows }, () => cols).join(' + ')} = ${total}`]}
+        key={`${rows}-${cols}`}
+        hiddenLines={[`${cols} × ${rows} = □`, `${Array.from({ length: rows }, () => cols).join(' + ')} = □`]}
+        shownLines={[`${cols} × ${rows} = ${total}`, `${Array.from({ length: rows }, () => cols).join(' + ')} = ${total}`]}
+        answer={total}
+        hint="每行有几个、一共有几行？也可以先数一数涂色的圆点。"
         note={`已涂 ${filled.size} 个。${rows} 个 ${cols} 相加，用乘法算式 ${cols} × ${rows} 更简便。`}
       />
     </DemoFrame>
@@ -188,8 +244,12 @@ function DivideDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         </div>
       ) : <p className="muted">先选一种分法。</p>}
       <Eq
-        lines={per ? [`${total} ÷ ${per} = ${groups}（份）`, `${per} × ${groups} = ${total}`] : [`${total} 个苹果，每份同样多`]}
-        note={per ? '每份同样多，这样的分法叫平均分。' : '12 可以每份 2 个、3 个、4 个或 6 个。'}
+        key={per ? `${per}` : 'none'}
+        hiddenLines={per ? [`${total} ÷ ${per} = □（份）`, `${per} × □ = ${total}`] : [`${total} 个苹果，每份同样多`]}
+        shownLines={per ? [`${total} ÷ ${per} = ${groups}（份）`, `${per} × ${groups} = ${total}`] : [`${total} 个苹果，每份同样多`]}
+        answer={per ? groups : undefined}
+        hint="每份 2 个，12 里面有几个 2？用乘法口诀想一想。"
+        note={per ? '每份同样多，这样的分法叫平均分。' : '先选一种分法。'}
       />
     </DemoFrame>
   )
@@ -245,7 +305,11 @@ function DirectionDemo({ done, onDone }: { done: boolean; onDone: () => void }) 
         })}
       </div>
       <Eq
-        lines={[`向东 ${Math.max(0, east)} 格 + 向北 ${Math.max(0, north)} 格 = ${Math.max(0, east) + Math.max(0, north)} 格`]}
+        key={reached ? 'reached' : 'walking'}
+        hiddenLines={[`向东 ${Math.max(0, east)} 格 + 向北 ${Math.max(0, north)} 格 = □ 格`]}
+        shownLines={[`向东 ${Math.max(0, east)} 格 + 向北 ${Math.max(0, north)} 格 = ${Math.max(0, east) + Math.max(0, north)} 格`]}
+        answer={reached ? Math.max(0, east) + Math.max(0, north) : undefined}
+        hint="数一数从大门到图书馆，向东走了几格、向北走了几格，再加起来。"
         note={reached ? '到图书馆啦！从大门向东走 2 格，再向北走 1 格。' : `路线：${steps.length ? steps.join(' → ') : '从大门出发'}`}
       />
     </DemoFrame>
@@ -272,7 +336,7 @@ function RulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         <strong>{end} cm</strong>
         <button className="btn ghost" onClick={() => setE(end + 1)} aria-label="终点右移">+</button>
       </div>
-      <div className="ml-ruler" role="img" aria-label={`小棒从 ${start} 厘米到 ${end} 厘米，长 ${len} 厘米`}>
+      <div className="ml-ruler" role="img" aria-label={`小棒从 ${start} 厘米到 ${end} 厘米`}>
         <div className="ml-ruler-bar">
           <div className="ml-ruler-obj" style={{ left: `${(start / 15) * 100}%`, width: `${(len / 15) * 100}%` }} />
         </div>
@@ -284,7 +348,11 @@ function RulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         ))}
       </div>
       <Eq
-        lines={[`${end} − ${start} = ${len}（厘米）`]}
+        key={`${start}-${end}`}
+        hiddenLines={[`${end} − ${start} = □（厘米）`]}
+        shownLines={[`${end} − ${start} = ${len}（厘米）`]}
+        answer={len}
+        hint="用终点刻度减去起点刻度，数一数中间有几厘米。"
         note="从刻度几开始量，就用终点刻度减去起点刻度。"
       />
     </DemoFrame>
@@ -318,7 +386,11 @@ function BodyRulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) 
         <button className="btn ghost" onClick={() => changeN(n + 1)} aria-label="多一次">+</button>
       </div>
       <Eq
-        lines={[`${unit.cm} × ${n} = ${total}（厘米）`, `${total} 厘米 ${total < 100 ? '<' : total === 100 ? '=' : '>'} 100 厘米（1 米）`]}
+        key={`${unit.id}-${n}`}
+        hiddenLines={[`${unit.cm} × ${n} = □（厘米）`, `□ 厘米 和 100 厘米（1 米）比一比`]}
+        shownLines={[`${unit.cm} × ${n} = ${total}（厘米）`, `${total} 厘米 ${total < 100 ? '<' : total === 100 ? '=' : '>'} 100 厘米（1 米）`]}
+        answer={total}
+        hint="用身体尺的长度乘量了几次；100 厘米就是 1 米。"
         note="身体尺是估测，实际长度要用尺子量一量。"
       />
     </DemoFrame>
@@ -329,6 +401,7 @@ function BodyRulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) 
 function MulTableDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
   const [cell, setCell] = useState({ r: 7, c: 8 })
   const [clicks, setClicks] = useState(0)
+  const [solvedCells, setSolvedCells] = useState<Set<string>>(new Set())
   const product = cell.r * cell.c
   const pick = (r: number, c: number) => {
     setCell({ r, c })
@@ -355,10 +428,11 @@ function MulTableDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
                 {Array.from({ length: 9 }, (_, i) => {
                   const c = i + 1
                   const on = cell.r === r && cell.c === c
+                  const revealed = solvedCells.has(`${r}-${c}`)
                   return (
                     <td key={c}>
                       <button className={`ml-tcell ${on ? 'on' : ''}`} onClick={() => pick(r, c)} aria-label={`${r} 乘 ${c}`}>
-                        {r * c}
+                        {revealed ? r * c : '?'}
                       </button>
                     </td>
                   )
@@ -369,7 +443,15 @@ function MulTableDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         </table>
       </div>
       <Eq
-        lines={[`${cell.r} × ${cell.c} = ${product}`, `${product} ÷ ${cell.r} = ${cell.c}`, `${product} ÷ ${cell.c} = ${cell.r}`]}
+        key={`${cell.r}-${cell.c}`}
+        hiddenLines={[`${cell.r} × ${cell.c} = □`, `□ ÷ ${cell.r} = □`, `□ ÷ ${cell.c} = □`]}
+        shownLines={[`${cell.r} × ${cell.c} = ${product}`, `${product} ÷ ${cell.r} = ${cell.c}`, `${product} ÷ ${cell.c} = ${cell.r}`]}
+        answer={product}
+        hint={`想一想 ${cell.r} 和 ${cell.c} 的乘法口诀，先求出积。`}
+        onReveal={() => {
+          const key = `${cell.r}-${cell.c}`
+          setSolvedCells((prev) => (prev.has(key) ? prev : new Set(prev).add(key)))
+        }}
         note={`口诀：${cell.r}${cell.c}${product < 10 ? '得' : ''}${product}。${clicks < 3 ? `再点 ${3 - clicks} 格试试。` : ''}`}
       />
     </DemoFrame>
@@ -378,10 +460,10 @@ function MulTableDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
 
 /* ---------- 8. 复习与关联：选运算 ---------- */
 const REVIEW_QS = [
-  { q: '每盒 8 支铅笔，5 盒一共多少支？', options: ['8 × 5', '8 + 5', '8 ÷ 5'], ans: 0, eq: '8 × 5 = 40（支）', why: '求 5 个 8 是多少，用乘法。' },
-  { q: '有 24 个苹果，每袋 4 个，可以装几袋？', options: ['24 × 4', '24 ÷ 4', '24 − 4'], ans: 1, eq: '24 ÷ 4 = 6（袋）', why: '把 24 按每份 4 个平均分，用除法。' },
-  { q: '小明有 18 张卡片，小红比小明多 6 张，小红有多少张？', options: ['18 + 6', '18 − 6', '18 × 6'], ans: 0, eq: '18 + 6 = 24（张）', why: '小红比小明多 6 张，在小明的基础上再加 6。' },
-  { q: '63 个桃子平均分给 7 只猴子，每只分几个？', options: ['63 ÷ 7', '63 × 7', '63 − 7'], ans: 0, eq: '63 ÷ 7 = 9（个）', why: '平均分，求每份多少，用除法。' },
+  { q: '每盒 8 支铅笔，5 盒一共多少支？', options: ['8 × 5', '8 + 5', '8 ÷ 5'], ans: 0, eq: '8 × 5 = 40（支）', result: 40, why: '求 5 个 8 是多少，用乘法。' },
+  { q: '有 24 个苹果，每袋 4 个，可以装几袋？', options: ['24 × 4', '24 ÷ 4', '24 − 4'], ans: 1, eq: '24 ÷ 4 = 6（袋）', result: 6, why: '把 24 按每份 4 个平均分，用除法。' },
+  { q: '小明有 18 张卡片，小红比小明多 6 张，小红有多少张？', options: ['18 + 6', '18 − 6', '18 × 6'], ans: 0, eq: '18 + 6 = 24（张）', result: 24, why: '小红比小明多 6 张，在小明的基础上再加 6。' },
+  { q: '63 个桃子平均分给 7 只猴子，每只分几个？', options: ['63 ÷ 7', '63 × 7', '63 − 7'], ans: 0, eq: '63 ÷ 7 = 9（个）', result: 9, why: '平均分，求每份多少，用除法。' },
 ]
 
 function ReviewDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
@@ -426,7 +508,14 @@ function ReviewDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         <button className="btn primary" onClick={next} disabled={picked === null}>下一题 →</button>
         <span className="muted">已做 {answered} / {REVIEW_QS.length} 题</span>
       </div>
-      <Eq lines={[q.eq]} note={picked === null ? '先读题，圈出条件和问题。' : q.why} />
+      <Eq
+        key={idx}
+        hiddenLines={[q.eq.replace(String(q.result), '□')]}
+        shownLines={[q.eq]}
+        answer={q.result}
+        hint="先想清楚：是求几个几，还是把总数平均分？也可以先画一画。"
+        note={q.why}
+      />
     </DemoFrame>
   )
 }

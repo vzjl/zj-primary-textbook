@@ -118,6 +118,62 @@ const restored = v1.getV1()
 ok('导入后 V1 记录与首测日恢复', restored.runs.length === 2 && restored.planStart === '2026-12-20', JSON.stringify({ n: restored.runs.length, start: restored.planStart }))
 ok('导入后练习记录恢复', (restored.practice || []).length === 2)
 
+// 8b) 语文练习角结构化记录：旧字段可读、新字段持久化、脏数据清洗、备份往返
+const legacyPractice = { id: 'legacy-1', type: 'recite', text: '秋天来了', result: 'good', at: '2026-12-01T00:00:00.000Z', extra: 'drop' }
+v1.saveV1({ ...v1.getV1(), practice: [...(v1.getV1().practice || []), legacyPractice] })
+const legacyBack = v1.getV1().practice.find((p) => p.id === 'legacy-1')
+ok('旧练习记录字段保留且未知字段被清洗', !!legacyBack && legacyBack.type === 'recite' && legacyBack.result === 'good' && !('extra' in legacyBack), JSON.stringify(legacyBack))
+
+v1.addPractice({
+  type: 'recite', text: '秋天来了，天气凉了。', mode: 'independent', detailedResult: 'good',
+  hintLevel: 'none', parentReviewed: true, parentNote: '独立背完',
+})
+v1.addPractice({
+  type: 'writing', text: '秋', detailedResult: 'partial', parentReviewed: true,
+  writingReview: { structure: true, strokes: false, position: true }, parentNote: '横撇写歪了',
+})
+v1.addPractice({
+  type: 'expand', mode: 'independent', detailedResult: 'good', parentReviewed: true,
+  baseSentence: '小明写作业。', childSentence: '小明在教室里安静地写作业。', expandLevel: 'sentence',
+  entryMode: 'parent-dictated',
+})
+v1.addPractice({
+  type: 'read-aloud', text: '小蝌蚪游哇游', result: 'again', parentReviewed: true,
+  parentNote: '漏读“哇”', detailedResult: 'partial',
+})
+const rich = v1.getV1().practice
+const pRecite = rich.find((p) => p.type === 'recite' && p.parentNote === '独立背完')
+const pWriting = rich.find((p) => p.type === 'writing' && p.parentNote === '横撇写歪了')
+const pExpand = rich.find((p) => p.type === 'expand' && p.childSentence)
+const pRead = rich.find((p) => p.type === 'read-aloud' && p.parentNote === '漏读“哇”')
+ok('背诵记录结构化字段持久化', !!pRecite && pRecite.mode === 'independent' && pRecite.detailedResult === 'good' && pRecite.hintLevel === 'none' && pRecite.parentReviewed === true, JSON.stringify(pRecite))
+ok('写字分项评价持久化（保留 false）', !!pWriting && pWriting.writingReview?.structure === true && pWriting.writingReview?.strokes === false && pWriting.writingReview?.position === true && pWriting.detailedResult === 'partial', JSON.stringify(pWriting))
+ok('扩句孩子原句与层次持久化', !!pExpand && pExpand.childSentence === '小明在教室里安静地写作业。' && pExpand.baseSentence === '小明写作业。' && pExpand.expandLevel === 'sentence' && pExpand.mode === 'independent' && pExpand.entryMode === 'parent-dictated', JSON.stringify(pExpand))
+ok('朗读详细结果与家长评语持久化', !!pRead && pRead.detailedResult === 'partial' && pRead.parentNote === '漏读“哇”', JSON.stringify(pRead))
+
+v1.saveV1({
+  ...v1.getV1(),
+  practice: [
+    ...v1.getV1().practice,
+    {
+      id: 'bad-1', type: 'recite', text: '测试', result: 'good', at: '2026-12-25T00:00:00.000Z',
+      detailedResult: 'bogus', hintLevel: 'bogus', mode: 'bogus', expandLevel: 'bogus',
+      entryMode: 'bogus',
+      parentReviewed: 'yes', writingReview: { structure: 'yes', strokes: true }, childSentence: 123, extra: 'x',
+    },
+  ],
+})
+const dirty = v1.getV1().practice.find((p) => p.id === 'bad-1')
+ok('练习记录枚举/类型脏值被清洗', !!dirty && !('detailedResult' in dirty) && !('hintLevel' in dirty) && !('mode' in dirty) && !('expandLevel' in dirty) && !('entryMode' in dirty) && !('parentReviewed' in dirty) && dirty.writingReview?.structure === undefined && dirty.writingReview?.strokes === true && !('childSentence' in dirty) && !('extra' in dirty), JSON.stringify(dirty))
+
+const richBackup = prog.exportRecs()
+prog.resetRecs()
+prog.importRecs(richBackup)
+const afterRich = v1.getV1().practice
+ok('备份导出/导入往返保留全部练习新字段', afterRich.some((p) => p.id === pWriting.id && p.writingReview?.strokes === false) &&
+  afterRich.some((p) => p.id === pExpand.id && p.childSentence === '小明在教室里安静地写作业。' && p.expandLevel === 'sentence' && p.entryMode === 'parent-dictated') &&
+  afterRich.some((p) => p.id === pRecite.id && p.hintLevel === 'none' && p.mode === 'independent'), JSON.stringify(afterRich.slice(-4)))
+
 // 9) 初诊卷结果同步进诊断层：掌握度、错题归因、间隔复习
 const passedItems = v1.getV1().runs.flatMap((r) => r.items)
 ok('初诊记录折算 difficulty', passedItems.every((it) => it.difficulty === 'basic' || it.difficulty === 'variant' || it.difficulty === 'transfer'), JSON.stringify(passedItems.map((i) => i.difficulty)))

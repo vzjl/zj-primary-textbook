@@ -2071,10 +2071,9 @@ button.kp-chip:hover { border-color: #2f6f4f; }
 .ml-feedback.ok { color: #14745b; }
 .ml-feedback.no { color: #a43b2d; }
 
-.cn-text { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; line-height: 1.7; padding: 10px; border-radius: 12px; border: 1px solid var(--line); resize: vertical; }
+.cn-text { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.7; padding: 10px; border-radius: 12px; border: 1px solid var(--line); resize: vertical; }
 .cn-audio { max-width: 100%; height: 36px; }
 .cn-recite { padding: 10px 12px; border-radius: 12px; background: #f7faf8; line-height: 1.8; font-size: 15px; }
-.cn-recite.hidden { color: transparent; background: #eef2ef; user-select: none; }
 .cn-input { font: inherit; font-size: 18px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); width: 160px; }
 .cn-grid { display: flex; flex-wrap: wrap; gap: 10px; }
 .cn-tzg { position: relative; width: 84px; height: 84px; border: 1.5px solid #c75a4a; border-radius: 4px; background: #fff; display: flex; align-items: center; justify-content: center; }
@@ -2095,6 +2094,81 @@ button.kp-chip:hover { border-color: #2f6f4f; }
   .ml-demo { padding: 12px; }
   .cn-tzg { width: 68px; height: 68px; }
   .cn-tzg-char { font-size: 42px; }
+}
+
+/* ---- V1.6 语文练习角：四种活动的完整流程 ---- */
+.cn-recite-cover {
+  padding: 18px 14px; border: 1.5px dashed #b9cfc3; border-radius: 12px;
+  background: #f1f8f4; color: #0f5a46; font-size: 15px; line-height: 1.7; text-align: center;
+}
+.cn-recite-hint {
+  padding: 10px 12px; border-radius: 12px; background: #fdf3e2; color: #7a4e0c;
+  font-size: 15px; line-height: 1.8;
+}
+.cn-recite-used { margin: 0; font-size: 13px; color: #9a5f0d; line-height: 1.6; }
+.cn-parent-box {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fafcfb;
+}
+.cn-note-label { display: block; font-size: 13px; color: var(--muted); }
+.cn-note {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px 10px;
+  border: 1px solid #c9d6cf; border-radius: 10px; background: #fff;
+}
+.cn-check { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; }
+.cn-check input { width: 20px; height: 20px; flex: none; }
+.cn-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.cn-step {
+  padding: 8px 12px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line);
+  background: #fff; font-size: 13px; color: #42554e;
+}
+.cn-step.active { border-color: #14745b; background: #e7f4ee; color: #0f5a46; font-weight: 700; }
+.cn-char-blocks { display: flex; flex-direction: column; gap: 10px; }
+.cn-char-block {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fafcfb;
+}
+.cn-char-info { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.6; color: #35473f; }
+.cn-char-info strong { font-size: 16px; }
+.cn-tzg-trace .cn-tzg-char { color: #c9d2cc; }
+.cn-review { display: flex; flex-direction: column; gap: 10px; }
+.cn-review-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cn-review-label { flex: 1; min-width: 150px; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; }
+.cn-review-label small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.cn-choice.on { border-color: #14745b; background: #e7f4ee; color: #0f5a46; font-weight: 700; }
+.cn-writing-ui { display: flex; flex-direction: column; gap: 12px; }
+.cn-worksheet {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+}
+.cn-worksheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; color: #35473f; }
+.cn-ws-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cn-ws-char-label { width: 22px; font-size: 13px; color: var(--muted); text-align: center; flex: none; }
+.cn-worksheet .cn-tzg { width: 56px; height: 56px; flex: none; }
+.cn-worksheet .cn-tzg-char { font-size: 36px; }
+.cn-ws-tzg.trace .cn-tzg-char { color: #cfd6d2; }
+.cn-ws-tzg.blank .cn-tzg-char { display: none; }
+.cn-ws-tip { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.cn-expand-prompts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cn-history-main { font-weight: 600; }
+.cn-history-detail { font-size: 12px; color: var(--muted); }
+.cn-history small { margin-left: auto; }
+.cn-history-card { margin-top: 16px; }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; }
+  .mathlab-page { width: 100%; max-width: none; padding: 0; margin: 0; }
+  .mathlab-page > *:not(.cn-writing) { display: none !important; }
+  .mathlab-page .ml-demo.cn-writing { display: block; border: none; border-radius: 0; padding: 0; background: #fff; }
+  .cn-writing-ui { display: none !important; }
+  .cn-worksheet { display: flex; border: none; padding: 0; border-radius: 0; gap: 6mm; }
+  .cn-worksheet-head { font-size: 14pt; }
+  .cn-ws-row { gap: 4mm; break-inside: avoid; page-break-inside: avoid; }
+  .cn-worksheet .cn-tzg { width: 22mm; height: 22mm; }
+  .cn-worksheet .cn-tzg-char { font-size: 40pt; }
+  .cn-ws-char-label { font-size: 12pt; width: 8mm; }
+  .cn-ws-tip { font-size: 10pt; }
 }
 
 /* ---- V1.2 自主学习体验 ---- */
@@ -2215,6 +2289,7 @@ button.kp-chip:hover { border-color: #2f6f4f; }
   .calc-row input { width: 110px; font-size: 22px; min-height: 46px; }
   .slider-row input[type='range'] { min-height: 44px; }
   .d0-self .btn, .v1-level { min-height: 44px; }
+  .cn-check, .cn-note { min-height: 44px; }
 }
 @media (max-width: 560px) {
   .page { width: min(860px, 96%); padding-bottom: 36px; }

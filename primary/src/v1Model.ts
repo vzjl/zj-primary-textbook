@@ -110,6 +110,17 @@ export interface V1WrongChar {
   nextReviewAt?: string
 }
 
+export type PracticeMode = 'guided' | 'independent'
+export type PracticeDetailedResult = 'good' | 'partial' | 'again'
+export type PracticeHintLevel = 'none' | 'keyword' | 'first-line' | 'full'
+export type PracticeExpandLevel = 'imitate' | 'expand' | 'sentence'
+export type PracticeEntryMode = 'child-typed' | 'parent-dictated'
+export interface V1WritingReview {
+  structure?: boolean
+  strokes?: boolean
+  position?: boolean
+}
+
 /** 语文练习角的一次练习记录（朗读 / 背诵 / 写字 / 扩句）。 */
 export interface V1PracticeRecord {
   id: string
@@ -119,6 +130,27 @@ export interface V1PracticeRecord {
   result: 'good' | 'again'
   note?: string
   at: string
+  // ---- V1.6 新增：均为可选，旧记录与旧备份不受影响 ----
+  /** 练习方式：跟着选项/支架完成（guided）或独立完成（independent） */
+  mode?: PracticeMode
+  /** 更细的结果：完成 / 基本完成但有遗漏或不足 / 还需练习 */
+  detailedResult?: PracticeDetailedResult
+  /** 背诵时实际用到的最高提示 */
+  hintLevel?: PracticeHintLevel
+  /** 家长是否实际听过或检查过 */
+  parentReviewed?: boolean
+  /** 家长备注 */
+  parentNote?: string
+  /** 写字分项评价：true 做得好，false 还需练习 */
+  writingReview?: V1WritingReview
+  /** 扩句原句 */
+  baseSentence?: string
+  /** 孩子真正说/写出的句子（或模仿扩句时孩子说出的完整句） */
+  childSentence?: string
+  /** 扩句层次：模仿扩句 / 给基础句自己扩 / 自己造句 */
+  expandLevel?: PracticeExpandLevel
+  /** 独立表达的录入方式：孩子自己写，或孩子口头说、家长代录 */
+  entryMode?: PracticeEntryMode
 }
 
 export interface V1Layer {
@@ -291,6 +323,11 @@ function cleanWrongChar(raw: unknown): V1WrongChar | null {
 }
 
 const PRACTICE_TYPES: V1PracticeRecord['type'][] = ['read-aloud', 'recite', 'writing', 'expand']
+const PRACTICE_MODES: PracticeMode[] = ['guided', 'independent']
+const PRACTICE_RESULTS: PracticeDetailedResult[] = ['good', 'partial', 'again']
+const PRACTICE_ENTRY_MODES: PracticeEntryMode[] = ['child-typed', 'parent-dictated']
+const PRACTICE_HINTS: PracticeHintLevel[] = ['none', 'keyword', 'first-line', 'full']
+const EXPAND_LEVELS: PracticeExpandLevel[] = ['imitate', 'expand', 'sentence']
 
 function cleanPractice(raw: unknown): V1PracticeRecord | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null
@@ -306,6 +343,26 @@ function cleanPractice(raw: unknown): V1PracticeRecord | null {
   if (typeof r.lessonId === 'string' && r.lessonId) rec.lessonId = s(r.lessonId, 40)
   const note = s(r.note, 200)
   if (note) rec.note = note
+  if (PRACTICE_MODES.includes(r.mode as PracticeMode)) rec.mode = r.mode as PracticeMode
+  if (PRACTICE_RESULTS.includes(r.detailedResult as PracticeDetailedResult)) rec.detailedResult = r.detailedResult as PracticeDetailedResult
+  if (PRACTICE_HINTS.includes(r.hintLevel as PracticeHintLevel)) rec.hintLevel = r.hintLevel as PracticeHintLevel
+  if (EXPAND_LEVELS.includes(r.expandLevel as PracticeExpandLevel)) rec.expandLevel = r.expandLevel as PracticeExpandLevel
+  if (PRACTICE_ENTRY_MODES.includes(r.entryMode as PracticeEntryMode)) rec.entryMode = r.entryMode as PracticeEntryMode
+  if (typeof r.parentReviewed === 'boolean') rec.parentReviewed = r.parentReviewed
+  const parentNote = s(r.parentNote, 200)
+  if (parentNote) rec.parentNote = parentNote
+  const baseSentence = s(r.baseSentence, 200)
+  if (baseSentence) rec.baseSentence = baseSentence
+  const childSentence = s(r.childSentence, 500)
+  if (childSentence) rec.childSentence = childSentence
+  if (typeof r.writingReview === 'object' && r.writingReview !== null && !Array.isArray(r.writingReview)) {
+    const wr = r.writingReview as Record<string, unknown>
+    const review: V1WritingReview = {}
+    if (typeof wr.structure === 'boolean') review.structure = wr.structure
+    if (typeof wr.strokes === 'boolean') review.strokes = wr.strokes
+    if (typeof wr.position === 'boolean') review.position = wr.position
+    if (Object.keys(review).length) rec.writingReview = review
+  }
   return rec
 }
 

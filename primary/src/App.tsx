@@ -18,7 +18,8 @@ import { V1PaperView, V1MapView, V1ManualView } from './V1View'
 import { MathLabView } from './MathLab'
 import { CnPracticeView } from './ChinesePractice'
 import type { V1Phase } from './v1Model'
-import { Figure, LessonScene } from './visuals'
+import { Figure } from './visuals'
+import { ExplainPanel } from './LessonExplain'
 import { findD0, kpsOfLesson } from './diagContent'
 import { localDate, recordAnswer } from './diagnosis'
 import { chooseOption, createFlow, summarize, type QuizFlow, type QuizSummary } from './quizFlow'
@@ -32,7 +33,7 @@ type View =
   | { kind: 'wrongbook'; subject?: Subject }
   | { kind: 'diag' }
   | { kind: 'd0'; id: string }
-  | { kind: 'nine'; kpId: string }
+  | { kind: 'nine'; kpId: string; reviewSessionId?: string }
   | { kind: 'v1paper'; subject: Subject; phase: V1Phase }
   | { kind: 'v1map' }
   | { kind: 'v1manual' }
@@ -92,7 +93,7 @@ export function App() {
         gradeId={gradeId}
         onStartD0={(id) => setView({ kind: 'd0', id })}
         onOpenLesson={(id) => setView({ kind: 'lesson', id })}
-        onStartNine={(kpId) => setView({ kind: 'nine', kpId })}
+        onStartNine={(kpId, reviewSessionId) => setView({ kind: 'nine', kpId, reviewSessionId })}
         onOpenV1Paper={(subject, phase) => setView({ kind: 'v1paper', subject, phase })}
         onOpenV1Map={() => setView({ kind: 'v1map' })}
         onOpenV1Manual={() => setView({ kind: 'v1manual' })}
@@ -148,6 +149,7 @@ export function App() {
         key={view.kpId}
         gradeId={gradeId}
         kpId={view.kpId}
+        reviewSessionId={view.reviewSessionId}
         onExit={() => setView({ kind: 'diag' })}
         onOpenLesson={(id) => setView({ kind: 'lesson', id })}
         onChange={bump}
@@ -692,8 +694,8 @@ function LessonView(props: {
   const idx = list.findIndex((l) => l.id === lesson.id)
   const next = list[idx + 1]
   const [quizScore, setQuizScore] = useState<{ right: number; total: number; hinted: number; missed: number } | null>(null)
-  const [selfOpen, setSelfOpen] = useState(false)
-  const [selfNote, setSelfNote] = useState('')
+  // 回忆模式：把讲解真正收起来，只留口头提示；不写任何掌握记录
+  const [recallMode, setRecallMode] = useState(false)
   const handsDone = !!rec.hands
 
   return (
@@ -706,7 +708,6 @@ function LessonView(props: {
           <p>{lesson.unit}{lesson.page ? ` · 教材第 ${lesson.page} 页` : ''}</p>
         </div>
       </div>
-      {step === 0 ? <LessonScene lesson={lesson} /> : null}
       <ol className="steps">
         {['讲解', '动手', '检测'].map((t, i) => (
           <li key={t}>
@@ -714,7 +715,7 @@ function LessonView(props: {
               className={`step-tab ${step === i ? 'active' : ''} ${i === 0 ? 'ok' : ''} ${i === 2 && !handsDone ? 'locked' : ''}`}
               disabled={i === 2 && !handsDone}
               title={i === 2 && !handsDone ? '先完成动手，再解锁检测' : undefined}
-              onClick={() => { if (i === 2 && !handsDone) return; setStep(i) }}
+              onClick={() => { if (i === 2 && !handsDone) return; if (i === 0) setRecallMode(false); setStep(i) }}
             >
               <span className="step-dot">{i + 1}</span>
               <span>{t}</span>
@@ -725,54 +726,16 @@ function LessonView(props: {
         ))}
       </ol>
 
-      {step === 0 && (
-        <div className="panel explain">
-          <div className="intro-card"><span className="mascot">🦉</span><p>{lesson.intro}</p></div>
-          {lesson.story.map((s, i) => <p key={i} className="story">{s}</p>)}
-          {lesson.explain.map((b, i) => (
-            <div key={i} className={`eblock kind-${b.kind || 'why'}`}>
-              <div className="eb-title">{blockLabel(b.kind)} {b.title}</div>
-              {b.text ? <p>{b.text}</p> : null}
-              {b.table ? (
-                <div className="table-wrap">
-                  <table>
-                    <thead><tr>{b.table.head.map((h, j) => <th key={j}>{h}</th>)}</tr></thead>
-                    <tbody>{b.table.rows.map((row, j) => <tr key={j}>{row.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
-                  </table>
-                </div>
-              ) : null}
-            </div>
-          ))}
-          {lesson.tip ? <div className="tip">💡 {lesson.tip}</div> : null}
-          <div className="self-explain">
-            <button className="btn ghost" onClick={() => setSelfOpen((v) => !v)}>
-              🤔 {selfOpen ? '收起' : '合上讲解，试着说给自己听'}
-            </button>
-            {selfOpen ? (
-              <div className="self-box">
-                <p>
-                  {lesson.subject === 'math'
-                    ? '不看上面的讲解，说说这个方法是怎么想的：先做什么，为什么这样做？'
-                    : '不看课文，用自己的话说说：这段话或这件事讲了什么？你是从哪句话知道的？'}
-                </p>
-                <textarea
-                  value={selfNote}
-                  onChange={(e) => setSelfNote(e.target.value)}
-                  rows={3}
-                  placeholder="用自己的话说一说（不会写的字可以用拼音）"
-                />
-                <small>这一步只帮你整理思路，不计入掌握证据，也不会被评分。</small>
-              </div>
-            ) : null}
-          </div>
-          <div className="actions">
-            <button className="btn primary" onClick={() => setStep(1)}>我会了，去动手 →</button>
-            {lesson.subject === 'math' ? (
-              <button className="btn ghost" onClick={() => onOpenLab(lesson.unitNo)}>🧪 打开本单元数学实验室</button>
-            ) : null}
-          </div>
-        </div>
-      )}
+      {step === 0 ? (
+        <ExplainPanel
+          lesson={lesson}
+          recallMode={recallMode}
+          onStartRecall={() => { setRecallMode(true); window.scrollTo(0, 0) }}
+          onReopen={() => { setRecallMode(false); window.scrollTo(0, 0) }}
+          onNext={() => { setRecallMode(false); setStep(1); window.scrollTo(0, 0) }}
+          onOpenLab={onOpenLab}
+        />
+      ) : null}
 
       {step === 1 && (
         <div className="panel hands">
@@ -782,7 +745,7 @@ function LessonView(props: {
             onDone={() => { saveRec(lesson.id, { hands: true }); onChange() }}
           />
           <div className="actions">
-            <button className="btn ghost" onClick={() => setStep(0)}>← 再看讲解</button>
+            <button className="btn ghost" onClick={() => { setRecallMode(false); setStep(0) }}>← 再看讲解</button>
             <button className="btn primary" disabled={!handsDone} onClick={() => setStep(2)}>去检测 →</button>
           </div>
           {!handsDone ? <p className="unlock-tip">先完成上面的动手任务，检测就会解锁。</p> : null}
@@ -856,18 +819,6 @@ function LessonView(props: {
       </div>
     </div>
   )
-}
-
-function blockLabel(kind?: string) {
-  switch (kind) {
-    case 'why': return '🤔 为什么'
-    case 'how': return '🧭 怎么做'
-    case 'note': return '📌 记一记'
-    case 'poem': return '🖋'
-    case 'table': return '📊'
-    case 'method': return '🔑 好方法'
-    default: return '💬'
-  }
 }
 
 function QuizView({ quiz, done, subject, onFinish }: { quiz: Quiz[]; done: boolean; subject: Subject; onFinish: (res: QuizSummary) => void }) {

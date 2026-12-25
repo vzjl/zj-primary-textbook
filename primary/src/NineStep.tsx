@@ -131,9 +131,11 @@ function d0Hint(it: D0Item): string {
  * 九步教学模板（方案 §8）：复习→诊断→归因→讲解→示范→练习→反馈→迁移→计划。
  * 数据全部来自本地：D0 题库、课时讲解、诊断层。
  */
-export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: {
+export function NineStepView({ gradeId, kpId, reviewSessionId, onExit, onOpenLesson, onChange }: {
   gradeId: string
   kpId: string
+  /** 仅当从「今日任务 / 到期复习」进入时传入；普通学习不推进复习阶段 */
+  reviewSessionId?: string
   onExit: () => void
   onOpenLesson: (id: string) => void
   onChange: () => void
@@ -186,6 +188,8 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
       readMiss: !ok && it.errorTags.includes('READ_MISS'),
       calcCopy: !ok && it.errorTags.includes('CALC_COPY'),
       expressWeak: !ok && it.errorTags.includes('EXPRESS_WEAK'),
+      evaluator: 'system',
+      reviewSessionId,
     })
     setMastery(res.mastery)
     if (!ok) setLastError(res.errorTag)
@@ -197,13 +201,11 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
   const selfJudge = (it: D0Item, ok: boolean) => {
     setSelfAssess((s) => ({ ...s, [it.id]: ok }))
     setChecked((c) => ({ ...c, [it.id]: true }))
-    const res = recordAnswer({
+    // 开放题自评只作反思记录：evaluator=child 不写入掌握度、不推进复习
+    recordAnswer({
       gradeId, subject, kpId, questionKey: it.id, correct: ok, difficulty: it.tier, estSec: it.estSec, today: localDate(),
+      evaluator: 'child',
     })
-    setMastery(res.mastery)
-    if (!ok) setLastError(res.errorTag)
-    setQuizTotal((n) => n + 1)
-    if (ok) setQuizRight((n) => n + 1)
     onChange()
   }
 
@@ -224,9 +226,9 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
           </>
         ) : it.type === 'open' && selfAssess[it.id] === undefined ? (
           <div className="d0-self">
-            <span>对照参考答案，自评一下：</span>
-            <button className="btn ghost" onClick={() => selfJudge(it, true)}>👍 做对了</button>
-            <button className="btn ghost" onClick={() => selfJudge(it, false)}>📝 还要再练</button>
+            <span>对照参考答案，说说自己做到了哪一步（仅作记录，不计入掌握度）：</span>
+            <button className="btn ghost" onClick={() => selfJudge(it, true)}>👍 我说清楚了</button>
+            <button className="btn ghost" onClick={() => selfJudge(it, false)}>📝 还需要再练</button>
           </div>
         ) : null}
       </div>

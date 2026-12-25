@@ -2225,3 +2225,15 @@ button.kp-chip:hover { border-color: #2f6f4f; }
   .q-nav { position: sticky; bottom: 0; background: rgba(246, 248, 245, .96); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); margin-top: 10px; z-index: 5; }
   .paper-actions .paper-score { font-size: 17px; }
 }
+
+/* ---------- 课时回忆模式（讲解收起） ---------- */
+.recall-panel { display: flex; flex-direction: column; gap: 14px; }
+.recall-head { display: flex; align-items: flex-start; gap: 12px; }
+.recall-head h3 { margin: 0 0 6px; font-size: 18px; }
+.recall-lead { margin: 0; font-size: 16px; line-height: 1.7; color: #22312e; }
+.recall-tips { margin: 0; padding-left: 22px; color: var(--muted); line-height: 1.9; }
+.recall-note { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; background: #fbfdfb; }
+.recall-note summary { cursor: pointer; font-size: 14px; color: #3d5a50; min-height: 24px; }
+.recall-note textarea { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px 12px; border: 1px solid #c9d6cf; border-radius: 10px; font: inherit; font-size: 16px; resize: vertical; }
+.recall-hint { margin: 0; font-size: 13px; color: var(--muted); }
+.recall-panel .actions { margin-top: 4px; }

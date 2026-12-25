@@ -77,17 +77,55 @@ ok('排序：逾期优先→分低→语文优先→ID', JSON.stringify(sorted) 
 
 // 6) 记录作答 → 掌握度/归因/复习/持久化
 d.resetLayer()
-const r1 = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-002', correct: false, difficulty: 'basic', estSec: 30, today: '2026-12-21', readMiss: true })
+const r1 = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-002', questionKey: 'q0', correct: false, difficulty: 'basic', estSec: 30, today: '2026-12-21', readMiss: true })
 ok('首次答错 → exposed + READ_MISS + 复习 stage1', r1.mastery.state === 'exposed' && r1.errorTag === 'READ_MISS' && r1.review.stage === 1 && r1.review.dueDate === '2026-12-22', JSON.stringify(r1))
-const r2 = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-002', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-22' })
-ok('再次答对（非首次、非延迟）→ 0.6 增量 + 复习推进', r2.mastery.score === Math.round(12 * 0.6) && r2.review.stage === 2, JSON.stringify(r2))
-const r3 = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-002', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-23' })
+const r2 = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-002', questionKey: 'q1', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-22', reviewSessionId: 'rev-2026-12-22' })
+ok('复习任务中答对（非首次、非延迟）→ 0.6 增量 + 复习推进', r2.mastery.score === Math.round(12 * 0.6) && r2.review && r2.review.stage === 2, JSON.stringify(r2))
+const r3 = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-002', questionKey: 'q2', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-23', reviewSessionId: 'rev-2026-12-23' })
 ok('上次答对且隔天 → delayed 加权 12*0.6*1.2', r3.mastery.score === Math.round(12 * 0.6) + Math.round(12 * 0.6 * 1.2), JSON.stringify(r3))
 ok('首次答错分数不低于 0', r1.mastery.score === 0 && r1.mastery.state === 'exposed')
 ok('写入 localStorage', JSON.parse(store.get('zj-primary-diag-v1')).answers.length === 3)
 ok('allMastery 按年级过滤', d.allMastery('g2-t1').length === 1 && d.allMastery('g1-t1').length === 0)
 ok('answersOf 按知识点过滤', d.answersOf('g2-t1', 'MA-NUM-002').length === 3)
-ok('毕业：stage4 答对 → 5', (() => { d.resetLayer(); for (let i = 0; i < 4; i++) d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21' }); const r = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21' }); return r.review.stage === 5 && r.review.dueDate === '' })())
+ok('毕业：复习任务跨日答对 5 次 → stage5', (() => {
+  d.resetLayer()
+  const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']
+  let last = null
+  for (let i = 0; i < days.length; i++) last = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'grad-' + i, correct: true, difficulty: 'basic', estSec: 30, today: days[i], reviewSessionId: 'rev-' + days[i] })
+  return !!last.review && last.review.stage === 5 && last.review.dueDate === ''
+})())
+
+// 6a) 普通练习/同题重复/同日重复不推进复习
+{
+  d.resetLayer()
+  const wrong = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p0', correct: false, difficulty: 'basic', estSec: 20, today: '2026-12-21', readMiss: true })
+  ok('普通练习答错仍入队（明天复习）', wrong.review && wrong.review.stage === 1 && wrong.review.dueDate === '2026-12-22', JSON.stringify(wrong.review))
+
+  const practice = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p1', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22' })
+  ok('普通练习答对不推进复习阶段', practice.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-NUM-003').stage === 1, JSON.stringify(practice.review))
+
+  const session = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p2', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22', reviewSessionId: 'rev-A' })
+  ok('计划复习任务答对才推进（1→2）', session.review && session.review.stage === 2, JSON.stringify(session.review))
+
+  const sameDay = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p3', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22', reviewSessionId: 'rev-A' })
+  ok('同日已有复习记录不再推进', sameDay.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-NUM-003').stage === 2)
+
+  const repeatQ = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p2', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-23', reviewSessionId: 'rev-B' })
+  ok('同题重复答对不算新证据、不推进', repeatQ.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-NUM-003').stage === 2)
+
+  const freshQ = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p4', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-23', reviewSessionId: 'rev-C' })
+  ok('跨日新题复习答对继续推进（2→3）', freshQ.review && freshQ.review.stage === 3, JSON.stringify(freshQ.review))
+}
+
+// 6a-2) 孩子自评不计入掌握证据；家长确认可计入
+{
+  d.resetLayer()
+  const self = d.recordAnswer({ gradeId: 'g2-t1', subject: 'chinese', kpId: 'CN-EXP-001', questionKey: 'self-1', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21', evaluator: 'child' })
+  ok('孩子自评不改掌握度', self.mastery.touched === false && self.mastery.score === 0 && d.reviewOf('g2-t1').length === 0, JSON.stringify(self.mastery))
+  ok('孩子自评不计入证据', d.evidenceOf(d.getLayer().answers, 'g2-t1', 'CN-EXP-001').totalAnswers === 0)
+  const p1 = d.recordAnswer({ gradeId: 'g2-t1', subject: 'chinese', kpId: 'CN-EXP-001', questionKey: 'parent-1', correct: true, difficulty: 'basic', estSec: 30, today: '2026-12-21', evaluator: 'parent' })
+  ok('家长确认计入掌握证据', p1.mastery.touched === true && p1.mastery.score > 0, JSON.stringify(p1.mastery))
+}
 
 // 6b) 同一道题反复做对不再抬高掌握分；提示后迁移不写 everTransferCorrect
 {

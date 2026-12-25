@@ -53,6 +53,33 @@ try {
   assert.ok(html.includes('tap-blank-no'), '应输出空号标签')
   assert.ok(html.includes('unanswered'), '未作答应带 unanswered 类')
   assert.ok(html.includes('tap-display-label'), '数字键盘应有独立标签')
+  // 4) 课时讲解：回忆模式必须把讲解内容全部收起
+  const { ExplainPanel } = await server.ssrLoadModule('/src/LessonExplain.tsx')
+  const sampleLesson = {
+    id: 'm99', subject: 'math', order: 0, unitNo: 1, unit: '测试单元', no: '1', title: '测试课',
+    intro: 'INTRO_UNIQUE_密文', story: ['STORY_UNIQUE_密文'],
+    explain: [{ kind: 'why', title: 'WHY_UNIQUE_密文', text: 'EXPLAIN_UNIQUE_密文' }],
+    hands: { type: 'pick', prompt: 'x', options: ['a'], answer: 0 },
+    quiz: [], tip: 'TIP_UNIQUE_密文',
+  }
+  const noop = () => {}
+  const recallHtml = renderToStaticMarkup(
+    React.createElement(ExplainPanel, { lesson: sampleLesson, recallMode: true, onStartRecall: noop, onReopen: noop, onNext: noop, onOpenLab: noop }),
+  )
+  assert.ok(recallHtml.includes('讲解先收起来啦'), '回忆模式显示提示')
+  assert.ok(recallHtml.includes('重新打开讲解'), '回忆模式有重新打开讲解')
+  assert.ok(recallHtml.includes('我试着讲过了，去动手'), '回忆模式有去动手按钮')
+  assert.ok(recallHtml.includes('写几个关键词'), '回忆模式提供可选关键词记录')
+  for (const hidden of ['INTRO_UNIQUE_密文', 'STORY_UNIQUE_密文', 'WHY_UNIQUE_密文', 'EXPLAIN_UNIQUE_密文', 'TIP_UNIQUE_密文', 'eblock', 'intro-card', 'panel explain']) {
+    assert.ok(!recallHtml.includes(hidden), '回忆模式不得渲染讲解内容: ' + hidden)
+  }
+  const explainHtml = renderToStaticMarkup(
+    React.createElement(ExplainPanel, { lesson: sampleLesson, recallMode: false, onStartRecall: noop, onReopen: noop, onNext: noop, onOpenLab: noop }),
+  )
+  assert.ok(explainHtml.includes('INTRO_UNIQUE_密文') && explainHtml.includes('TIP_UNIQUE_密文'), '正常模式仍显示讲解')
+  assert.ok(explainHtml.includes('合上讲解，试着说给自己听'), '正常模式有回忆入口')
+  assert.ok(!explainHtml.includes('讲解先收起来啦'), '正常模式不显示回忆面板')
+
   console.log('V1.5 渲染校验通过 ✓')
 } finally {
   await server.close()

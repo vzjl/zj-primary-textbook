@@ -21,6 +21,20 @@ export interface AnswerTags {
   transfer: boolean
 }
 
+/**
+ * 作答证据来源：
+ * - system：系统客观判分（选择、计算、明确填空），可直接计入掌握证据
+ * - parent：家长确认（复述、阅读理解、应用题解释），可计入掌握证据
+ * - child：孩子自评/自我解释，只作反思记录，不单独计入掌握证据
+ */
+export type Evaluator = 'system' | 'parent' | 'child'
+
+export const EVALUATOR_NAME: Record<Evaluator, string> = {
+  system: '系统判分',
+  parent: '家长确认',
+  child: '孩子自评（不计入掌握证据）',
+}
+
 export interface AnswerRecord {
   id: string
   gradeId: string
@@ -34,6 +48,12 @@ export interface AnswerRecord {
   tags: AnswerTags
   errorTag?: ErrorTag
   estSec: number
+  /** 证据来源；旧数据缺省视为 system（兼容） */
+  evaluator?: Evaluator
+  /** 属于一次计划复习任务时的会话 id；普通练习为空 */
+  reviewSessionId?: string
+  /** 本次作答是否真正推进了复习阶段（用于同日去重） */
+  reviewAdvanced?: boolean
 }
 
 export interface Mastery {
@@ -191,6 +211,7 @@ export function evidenceOf(answers: AnswerRecord[], gradeId: string, kpId: strin
   let total = 0
   for (const a of answers) {
     if (a.gradeId !== gradeId || a.kpId !== kpId) continue
+    if ((a.evaluator ?? 'system') === 'child') continue
     total++
     const qk = questionIdentity(a)
     if (a.correct) correctQs.add(qk)
@@ -459,6 +480,9 @@ function cleanAnswer(v: unknown): AnswerRecord | null {
     tags: { hinted: t.hinted === true, first: t.first === true, delayed: t.delayed === true, transfer: t.transfer === true },
     errorTag: ERRORS.includes(r.errorTag as ErrorTag) ? (r.errorTag as ErrorTag) : undefined,
     estSec: typeof r.estSec === 'number' && r.estSec > 0 && r.estSec <= 3600 ? Math.round(r.estSec) : 30,
+    evaluator: r.evaluator === 'parent' || r.evaluator === 'child' ? r.evaluator : 'system',
+    reviewSessionId: str(r.reviewSessionId, 80) || undefined,
+    reviewAdvanced: r.reviewAdvanced === true ? true : undefined,
   }
 }
 
@@ -613,17 +637,23 @@ export function allMastery(gradeId: string): Mastery[] {
  * 返回更新后的掌握度与归因。
  */
 export function recordAnswer(
-  input: Omit<AnswerRecord, 'id' | 'at' | 'tags' | 'errorTag'> & {
+  input: Omit<AnswerRecord, 'id' | 'at' | 'tags' | 'errorTag' | 'evaluator' | 'reviewSessionId'> & {
     tags?: Partial<AnswerTags>
     at?: string
     today?: string
     readMiss?: boolean
     calcCopy?: boolean
     expressWeak?: boolean
+    /** 证据来源，默认 system */
+    evaluator?: Evaluator
+    /** 仅当这是一次计划复习任务时传入；普通练习不传，不推进复习阶段 */
+    reviewSessionId?: string
   },
 ): { mastery: Mastery; errorTag?: ErrorTag; review?: ReviewPlanItem } {
   const now = input.at || (input.today ? new Date(`${input.today}T12:00:00`).toISOString() : new Date().toISOString())
   const today = input.today || localDate(new Date(now))
+  const evaluator: Evaluator = input.evaluator ?? 'system'
+  const reviewSessionId = typeof input.reviewSessionId === 'string' && input.reviewSessionId.trim() ? input.reviewSessionId.trim().slice(0, 80) : undefined
   const key = `${input.gradeId}|${input.kpId}`
   const prev = layer.mastery[key] || {
     kpId: input.kpId,
@@ -655,6 +685,8 @@ export function recordAnswer(
     difficulty: input.difficulty,
     tags,
     estSec: input.estSec,
+    evaluator,
+    reviewSessionId,
   }
   if (!input.correct) {
     ans.errorTag = classifyError({
@@ -670,43 +702,70 @@ export function recordAnswer(
   }
   const repeatCorrect = input.correct && !!input.questionKey
     && hist.some((a) => a.correct && !a.tags.hinted && a.questionKey === input.questionKey)
-  const next = nextMastery(prev, ans, {
-    repeatCorrect,
-    evidence: evidenceOf([...layer.answers, ans], input.gradeId, input.kpId),
-  })
-  const mastery: Mastery = {
-    kpId: input.kpId,
-    gradeId: input.gradeId,
-    score: next.score,
-    state: next.state,
-    everTransferCorrect: next.everTransferCorrect,
-    touched: true,
-    updatedAt: now,
-  }
+  // 孩子自评只记录、不计分，也不产生掌握证据
+  const childSelf = evaluator === 'child'
+  const next = childSelf
+    ? { score: prev.score, state: prev.state, everTransferCorrect: prev.everTransferCorrect, touched: prev.touched }
+    : nextMastery(prev, ans, {
+        repeatCorrect,
+        evidence: evidenceOf([...layer.answers, ans], input.gradeId, input.kpId),
+      })
+  const mastery: Mastery = childSelf
+    ? (layer.mastery[key] || {
+        kpId: input.kpId, gradeId: input.gradeId, score: 0, state: 'untouched' as MasteryState,
+        everTransferCorrect: false, touched: false, updatedAt: '',
+      })
+    : {
+        kpId: input.kpId,
+        gradeId: input.gradeId,
+        score: next.score,
+        state: next.state,
+        everTransferCorrect: next.everTransferCorrect,
+        touched: true,
+        updatedAt: now,
+      }
+  const nextMasteryMap = childSelf ? layer.mastery : { ...layer.mastery, [key]: mastery }
   layer = {
     ...layer,
     answers: [...layer.answers.slice(-(MAX_ANSWERS - 1)), ans],
-    mastery: { ...layer.mastery, [key]: mastery },
+    mastery: nextMasteryMap,
   }
 
-  // 复习计划
+  // 复习计划：
+  // - 普通练习（没有 reviewSessionId）只记录错题入队，不推进已有复习阶段；
+  // - 只有计划复习任务里的独立作答才推进阶段；
+  // - 同一道题此前已独立答对、或当天重复作答，不算新的复习证据。
   const planIdx = layer.reviewPlan.findIndex((p) => p.gradeId === input.gradeId && p.kpId === input.kpId)
   const cur = planIdx >= 0 ? layer.reviewPlan[planIdx] : { kpId: input.kpId, gradeId: input.gradeId, subject: input.subject, stage: 0, dueDate: '', lastCorrectDate: '', overdue: false }
-  let rev = advanceReview({ stage: cur.stage, dueDate: cur.dueDate }, input.correct, today)
-  if (!input.correct && ans.errorTag) {
-    const adjusted = applyAttributionToReview(rev, ans.errorTag, today)
-    if (adjusted === null) rev = { stage: cur.stage, dueDate: '' } // 习惯与速度：不进复习队列
-    else rev = adjusted
+  const sameQkToday = input.correct && !!input.questionKey
+    && hist.some((a) => a.correct && !a.tags.hinted && a.questionKey === input.questionKey && localDate(new Date(a.at)) === today)
+  const alreadyReviewedToday = hist.some((a) =>
+    a.reviewAdvanced === true && a.kpId === input.kpId && a.gradeId === input.gradeId
+    && localDate(new Date(a.at)) === today)
+  const canAdvance = input.correct && !childSelf && !!reviewSessionId && !repeatCorrect && !sameQkToday && !alreadyReviewedToday
+  if (canAdvance) ans.reviewAdvanced = true
+  let rev: { stage: number; dueDate: string } | null = null
+  if (!input.correct && !childSelf) {
+    rev = { stage: 1, dueDate: addDays(today, 1) }
+    if (ans.errorTag) {
+      const adjusted = applyAttributionToReview(rev, ans.errorTag, today)
+      rev = adjusted === null ? { stage: cur.stage, dueDate: cur.dueDate } : adjusted // 习惯与速度：不进/不动队列
+    }
+  } else if (canAdvance) {
+    rev = advanceReview({ stage: cur.stage, dueDate: cur.dueDate }, true, today)
   }
-  const item: ReviewPlanItem = {
-    ...cur,
-    stage: rev.stage,
-    dueDate: rev.dueDate,
-    lastCorrectDate: input.correct ? today : cur.lastCorrectDate,
-    overdue: cur.dueDate !== '' && cur.dueDate < today && cur.dueDate !== rev.dueDate ? true : cur.overdue,
+  let item: ReviewPlanItem | undefined
+  if (rev) {
+    item = {
+      ...cur,
+      stage: rev.stage,
+      dueDate: rev.dueDate,
+      lastCorrectDate: canAdvance ? today : cur.lastCorrectDate,
+      overdue: cur.dueDate !== '' && cur.dueDate < today && cur.dueDate !== rev.dueDate ? true : cur.overdue,
+    }
+    const nextPlan = planIdx >= 0 ? layer.reviewPlan.map((p, i) => (i === planIdx ? item! : p)) : [...layer.reviewPlan, item]
+    layer = { ...layer, reviewPlan: nextPlan }
   }
-  const nextPlan = planIdx >= 0 ? layer.reviewPlan.map((p, i) => (i === planIdx ? item : p)) : [...layer.reviewPlan, item]
-  layer = { ...layer, reviewPlan: nextPlan }
   persist()
   return { mastery, errorTag: ans.errorTag, review: item }
 }

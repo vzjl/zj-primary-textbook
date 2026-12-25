@@ -234,7 +234,7 @@ function D0View({ paper, gradeId, onDone, onBack }: {
     onDone()
   }
 
-  // 开放题自评：孩子或家长点“对/再练练”，写入掌握度
+  // 开放题自评：孩子对照参考答案点“对/再练练”，只作反思记录（evaluator=child），不写入掌握度
   const selfAssess = (it: D0Item, ok: boolean) => {
     setResults((r) => ({ ...r, [it.id]: ok }))
     recordAnswer({
@@ -246,6 +246,7 @@ function D0View({ paper, gradeId, onDone, onBack }: {
       difficulty: it.tier,
       estSec: it.estSec,
       today: localDate(),
+      evaluator: 'child',
     })
   }
 
@@ -298,9 +299,9 @@ function D0View({ paper, gradeId, onDone, onBack }: {
           />
           {submitted && cur.type === 'open' && results[cur.id] === null ? (
             <div className="d0-self">
-              <span>对照参考答案，自评一下：</span>
-              <button className="btn ghost" onClick={() => selfAssess(cur, true)}>👍 做对了</button>
-              <button className="btn ghost" onClick={() => selfAssess(cur, false)}>📝 还要再练</button>
+              <span>对照参考答案，说说自己做到了哪一步（仅作记录，不计入掌握度）：</span>
+              <button className="btn ghost" onClick={() => selfAssess(cur, true)}>👍 我说清楚了</button>
+              <button className="btn ghost" onClick={() => selfAssess(cur, false)}>📝 还需要再练</button>
             </div>
           ) : null}
           <div className="q-nav">
@@ -327,7 +328,7 @@ function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onOpenV1Pa
   gradeId: string
   onStartD0: (id: string) => void
   onOpenLesson: (id: string) => void
-  onStartNine: (kpId: string) => void
+  onStartNine: (kpId: string, reviewSessionId?: string) => void
   onOpenV1Paper: (subject: Subject, phase: V1Phase) => void
   onOpenV1Map: () => void
   onOpenV1Manual: () => void
@@ -518,7 +519,7 @@ function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onOpenV1Pa
                   {t.lessonId ? (
                     <button className="btn ghost" onClick={() => onOpenLesson(t.lessonId!)}>去学 →</button>
                   ) : t.kpId ? (
-                    <button className="btn ghost" onClick={() => onStartNine(t.kpId!)}>九步学 →</button>
+                    <button className="btn ghost" onClick={() => onStartNine(t.kpId!, t.track === 'review' ? `review:${today}:${t.kpId}` : undefined)}>九步学 →</button>
                   ) : null}
                 </div>
               ))}
@@ -543,6 +544,9 @@ function LearningMap({ gradeId, onStartD0, onOpenLesson, onStartNine, onOpenV1Pa
                     <span className="review-kp">{kpName(p.kpId)}</span>
                     <span className="review-state">{m ? `${STATE_NAME[m.state]} · ${m.score} 分` : ''}</span>
                     <span className="review-due">{p.stage >= 5 ? '已毕业 🎓' : due ? `今天复习（到期 ${p.dueDate}）` : `下次 ${p.dueDate}`}</span>
+                    {due && p.stage < 5 ? (
+                      <button className="btn ghost" type="button" onClick={() => onStartNine(p.kpId, `review:${today}:${p.kpId}`)}>开始复习 →</button>
+                    ) : null}
                   </div>
                 )
               })}

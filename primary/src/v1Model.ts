@@ -57,6 +57,8 @@ export interface V1ItemRecord {
   phase: V1Phase
   /** 对应能力层级折算的难度：认识/理解=basic，运用=variant，迁移=transfer */
   difficulty?: 'basic' | 'variant' | 'transfer'
+  /** 证据来源：system 客观判分 / parent 家长确认 / child 孩子自评（不计入掌握证据） */
+  evaluator?: 'system' | 'parent' | 'child'
   /** 观察记录（朗读与口头表达等不计分项） */
   observe?: string
 }
@@ -184,6 +186,9 @@ function cleanRecord(raw: unknown): V1ItemRecord | null {
   }
   if (r.difficulty === 'basic' || r.difficulty === 'variant' || r.difficulty === 'transfer') {
     rec.difficulty = r.difficulty
+  }
+  if (r.evaluator === 'system' || r.evaluator === 'parent' || r.evaluator === 'child') {
+    rec.evaluator = r.evaluator
   }
   const opt = (k: 'explanation' | 'promptNote' | 'evidence' | 'observe') => {
     const v = s(r[k], 300)

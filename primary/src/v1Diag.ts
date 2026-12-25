@@ -59,6 +59,7 @@ function syncRunToDiagnosis(run: V1Run): void {
       },
       readMiss: rec.errorCode === 'R',
       expressWeak: rec.errorCode === 'E',
+      evaluator: rec.evaluator ?? 'system',
     })
   }
 }
@@ -161,6 +162,7 @@ export function buildItemRecord(paper: V1Paper, item: V1Item, draft: ItemDraft, 
       ? `${String.fromCharCode(65 + (item.answer ?? 0))}. ${item.options?.[item.answer ?? 0] ?? ''}`
       : (item.answerText || (item.levels || []).map((l) => `${l.label}(${l.points})`).join('；'))
   const rec: V1ItemRecord = {
+    evaluator: item.type === 'open' ? 'parent' : 'system',
     paperId: paper.id,
     itemId: item.id,
     no: item.no,

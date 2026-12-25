@@ -123,7 +123,7 @@ const passedItems = v1.getV1().runs.flatMap((r) => r.items)
 ok('初诊记录折算 difficulty', passedItems.every((it) => it.difficulty === 'basic' || it.difficulty === 'variant' || it.difficulty === 'transfer'), JSON.stringify(passedItems.map((i) => i.difficulty)))
 const layerBefore = d.getLayer()
 ok('掌握度已写入', !!layerBefore.mastery['g2-t1|CN-WRD-001'] && layerBefore.mastery['g2-t1|CN-WRD-001'].touched, JSON.stringify(layerBefore.mastery['g2-t1|CN-WRD-001']))
-ok('复习队列已生成', layerBefore.reviewPlan.some((r) => r.kpId === 'CN-WRD-001'))
+ok('普通练习答对不自动生成复习队列', !layerBefore.reviewPlan.some((r) => r.kpId === 'CN-WRD-001'))
 ok('作答历史带 v1 题号', layerBefore.answers.filter((a) => String(a.questionKey || '').startsWith('v1:')).length >= 2)
 
 const transferItem = { id: 'y1', no: '11', module: 'E', type: 'fill', kpId: 'CN-REA-004', points: 2, ability: '迁移', errorCode: 'R', answers: [['树林']] }

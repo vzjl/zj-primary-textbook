@@ -10,6 +10,7 @@ import {
   markWrongRight, setWrongStage, FAIL_STAGE_NAME, FailStage,
 } from './progress'
 import { HandsView } from './Hands'
+import { Stem } from './Stem'
 import { PaperView } from './Paper'
 import { D0View, LearningMap } from './DiagView'
 import { NineStepView } from './NineStep'
@@ -894,7 +895,7 @@ function QuizView({ quiz, done, subject, onFinish }: { quiz: Quiz[]; done: boole
         </span>
       </div>
       <div key={idx} className="qcard single">
-        <div className="qtitle"><span className="qno">{idx + 1}</span>{q.q}</div>
+        <div className="qtitle"><span className="qno">{idx + 1}</span><Stem text={q.q} /></div>
         <Figure text={q.q} subject={subject} />
         <div className="options">
           {q.options.map((o, oi) => {

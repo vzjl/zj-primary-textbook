@@ -8,6 +8,7 @@ import {
 import { findLesson } from './content'
 import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
+import { Stem } from './Stem'
 
 function norm(s: string): string {
   return s.trim().replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/　/g, ' ').replace(/\s+/g, '').toLowerCase()
@@ -55,7 +56,7 @@ function QCard({ item, paper, answer, onChange, checked, correct, index }: {
       <div className="paper-q-title">
         {index ? <span className="qno">{index}</span> : null}
         <span className="d0-tier">{DIFF_NAME[item.tier]}</span>
-        <span>{item.stem}</span>
+        <Stem text={item.stem} />
       </div>
       {passage ? (
         <details className="d0-passage" open>
@@ -347,7 +348,7 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
                 const demo = bank.items[0]
                 return (
                   <div className="ns-demo">
-                    <div className="paper-q-title"><span className="d0-tier">{DIFF_NAME[demo.tier]}</span><span>{demo.stem}</span></div>
+                    <div className="paper-q-title"><span className="d0-tier">{DIFF_NAME[demo.tier]}</span><Stem text={demo.stem} /></div>
                     <div className="qexplain ok">✅ 答案：{demo.type === 'choice' ? demo.options[demo.answer] : demo.type === 'fill' ? demo.answers.map((a) => a[0]).join('、') : demo.answer}</div>
                     <div className="qexplain">{demo.type === 'open' ? demo.rubric : demo.explain}</div>
                   </div>

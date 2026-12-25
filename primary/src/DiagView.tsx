@@ -10,6 +10,7 @@ import {
 import { SUBJECT_NAME, findLesson, subjects as activeSubjects } from './content'
 import { getV1, latestRun } from './v1Diag'
 import { v1PaperSubjects } from './v1Content'
+import { Stem } from './Stem'
 import type { V1Phase } from './v1Model'
 import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
@@ -54,7 +55,7 @@ function D0ItemView({
         <span className="qno">{item.no}</span>
         <span className="d0-tier">{DIFF_NAME[item.tier]}</span>
         {item.oral ? <span className="d0-tier oral">口语</span> : null}
-        <span>{item.stem}</span>
+        <Stem text={item.stem} />
       </div>
       {passage ? (
         <details className="d0-passage" open>

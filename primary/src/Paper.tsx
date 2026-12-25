@@ -3,6 +3,7 @@ import type { Paper, PaperQuestion } from './types'
 import type { WrongItem } from './progress'
 import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
+import { Stem } from './Stem'
 
 type Answer = string | number | boolean | string[] | null
 
@@ -289,7 +290,7 @@ function PaperQuestionView({
     <div className={`paper-q ${checked ? (correct ? 'q-right' : 'q-wrong') : ''}`}>
       <div className="paper-q-title">
         <span className="qno">{index}</span>
-        <span>{q.q}</span>
+        <Stem text={q.q} />
         <span className="paper-q-score">（{q.score}分）</span>
       </div>
       {q.label ? <div className="paper-q-label">{q.label}</div> : null}

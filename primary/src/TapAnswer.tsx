@@ -157,12 +157,13 @@ export function TapFill({ answers, choices, value, onChange, disabled, flags, ex
                 type="button"
                 role="tab"
                 aria-selected={i === active}
-                className={`tap-blank ${i === active ? 'active' : ''} ${f === true ? 'good' : f === false ? 'bad' : ''}`}
+                className={`tap-blank ${i === active ? 'active' : ''} ${v ? 'answered' : 'unanswered'} ${f === true ? 'good' : f === false ? 'bad' : ''}`}
                 disabled={disabled}
                 onClick={() => setActive(i)}
               >
-                <span>第 {i + 1} 空</span>
-                <strong>{v || '？'}</strong>
+                <span className="tap-blank-no">第 {i + 1} 空</span>
+                <span className="tap-blank-sep">：</span>
+                <span className="tap-blank-val">{v || '未答'}</span>
               </button>
             )
           })}
@@ -171,8 +172,9 @@ export function TapFill({ answers, choices, value, onChange, disabled, flags, ex
 
       {numeric ? (
         <>
-          <div className={`tap-display ${curGood ? 'good' : curBad ? 'bad' : ''}`} aria-live="polite">
-            {cur || (n > 1 ? `第 ${active + 1} 空` : '点数字作答')}
+          <div className={`tap-display ${cur ? 'answered' : 'unanswered'} ${curGood ? 'good' : curBad ? 'bad' : ''}`} aria-live="polite">
+            <span className="tap-display-label">第 {active + 1} 空：</span>
+            <span className="tap-display-val">{cur || '未答'}</span>
           </div>
           <NumberPad value={cur} onChange={(v) => setBlank(active, v)} disabled={disabled} maxLen={6} />
         </>
@@ -195,8 +197,9 @@ export function TapFill({ answers, choices, value, onChange, disabled, flags, ex
         </div>
       ) : (
         <>
-          <div className={`tap-display ${curGood ? 'good' : curBad ? 'bad' : ''}`} aria-live="polite">
-            {cur || '点字卡拼出答案'}
+          <div className={`tap-display ${cur ? 'answered' : 'unanswered'} ${curGood ? 'good' : curBad ? 'bad' : ''}`} aria-live="polite">
+            <span className="tap-display-label">第 {active + 1} 空：</span>
+            <span className="tap-display-val">{cur || '点字卡拼答案'}</span>
           </div>
           <div className="tap-tiles">
             {tiles.map((ch, i) => (

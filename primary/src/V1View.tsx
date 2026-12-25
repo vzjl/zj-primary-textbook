@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import type { Subject } from './types'
 import { SUBJECT_NAME } from './content'
 import manualMd from './content/grades/g2-t1/diagnosis/v1-manual.md?raw'
+import { Stem } from './Stem'
 import {
   V1_DOMAIN_NAME, v1Kp, v1KpName, v1Map, v1PaperOf, v1PaperSubjects, v1Points,
   type V1Item, type V1Paper, type V1Point,
@@ -272,7 +273,7 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
                       <span>{v1KpName(item.kpId)}</span>
                       <span className="v1-pts">{rec.got} / {rec.points} 分</span>
                     </div>
-                    <p className="v1-stem">{item.stem}</p>
+                    <p className="v1-stem"><Stem text={item.stem} /></p>
                     <div className="v1-wrong-rows">
                       <div><span>孩子答案</span><strong>{rec.firstAnswer || '（未作答）'}</strong></div>
                       <div><span>正确答案</span><strong>{item.type === 'open' ? (item.answerText || item.rubric || '') : rec.correctAnswer}</strong></div>
@@ -421,7 +422,7 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
                 <div className="v1-passage-text">{psg.text}</div>
               </details>
             ) : null}
-            <p className="v1-stem">{item.stem}</p>
+            <p className="v1-stem"><Stem text={item.stem} /></p>
             <Figure text={item.stem} subject={subject} />
             <V1ItemInput item={item} draft={d} onPatch={(p) => patch(item.id, p)} />
             <div className="v1-meta">

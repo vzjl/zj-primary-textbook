@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { Paper, PaperQuestion } from './types'
 import type { WrongItem } from './progress'
+import { Figure } from './visuals'
+import { TapFill } from './TapAnswer'
 
 type Answer = string | number | boolean | string[] | null
 
@@ -104,6 +106,7 @@ export function PaperView({
   // 答案按「大题索引-小题索引」存放
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
   const [checked, setChecked] = useState(false)
+  const [cur, setCur] = useState(0)
 
   const wrongKeySet = useMemo(() => new Set(wrongItems.map((w) => w.key)), [wrongItems])
 
@@ -124,6 +127,12 @@ export function PaperView({
     [visible],
   )
   const questionCount = visible.reduce((n, s) => n + s.questions.length, 0)
+  const flat = useMemo(
+    () => visible.flatMap((sec) => sec.questions.map((x) => ({ ...x, section: sec.title }))),
+    [visible],
+  )
+  const safeCur = Math.min(cur, Math.max(0, flat.length - 1))
+  const current = flat[safeCur]
 
   const set = (key: string, v: Answer) => {
     if (checked) return
@@ -175,6 +184,7 @@ export function PaperView({
   const redo = () => {
     setAnswers({})
     setChecked(false)
+    setCur(0)
   }
 
   const redoTitle = mode === 'wrong' ? '错题重做' : '闯关测评卷'
@@ -200,39 +210,58 @@ export function PaperView({
         <p>{mode === 'wrong' ? '这些是以前做错的题。再做一遍，答对就从错题本里划掉啦！' : paper.intro}</p>
       </div>
 
-      {visible.map((sec, si) => (
-        <section key={si} className="paper-section">
-          <h3>{sec.title}</h3>
-          {sec.questions.map(({ q, qi, key }) => (
-            <PaperQuestionView
-              key={key}
-              q={q}
-              index={qi + 1}
-              answer={answers[key] ?? null}
-              onChange={(v) => set(key, v)}
-              checked={checked}
-              flags={checked ? judge(q, answers[key] ?? null)[1] : []}
-            />
-          ))}
+      {current ? (
+        <section className="paper-section single">
+          <div className="q-progress">
+            <span className="q-page">第 {safeCur + 1} / {flat.length} 题 · {current.section}</span>
+            <span className="q-dots">
+              {flat.map((x, i) => {
+                const a = answers[x.key]
+                const done = a !== null && a !== undefined && (
+                  Array.isArray(a) ? a.length > 0 && a.every((v) => v !== '' && v !== undefined)
+                    : typeof a === 'string' ? a.trim() !== '' : true
+                )
+                return <i key={x.key} className={done ? 'done' : i === safeCur ? 'cur' : ''} />
+              })}
+            </span>
+          </div>
+          <PaperQuestionView
+            key={current.key}
+            q={current.q}
+            index={current.qi + 1}
+            subject={paper.subject}
+            answer={answers[current.key] ?? null}
+            onChange={(v) => set(current.key, v)}
+            checked={checked}
+            flags={checked ? judge(current.q, answers[current.key] ?? null)[1] : []}
+          />
+          <div className="q-nav">
+            {safeCur > 0 ? <button className="btn ghost" onClick={() => setCur(safeCur - 1)}>← 上一题</button> : <span />}
+            {safeCur < flat.length - 1 ? (
+              <button className="btn primary" onClick={() => setCur(safeCur + 1)}>下一题 →</button>
+            ) : !checked ? (
+              <button className="btn primary" onClick={check} disabled={answeredCount === 0 || questionCount === 0}>
+                检查{mode === 'wrong' ? '重做' : '整张卷子'}
+              </button>
+            ) : (
+              <button className="btn ghost" onClick={redo}>再做一次</button>
+            )}
+          </div>
         </section>
-      ))}
+      ) : null}
 
       {paper.tip && mode === 'full' ? <div className="tip">💡 {paper.tip}</div> : null}
 
       <div className="paper-actions">
-        {!checked ? (
-          <button className="btn primary" onClick={check} disabled={answeredCount === 0 || questionCount === 0}>
-            检查{mode === 'wrong' ? '重做' : '整张卷子'}
-          </button>
-        ) : (
+        {checked ? (
           <>
             <div className="paper-score">
               得分 <strong>{Math.round(score * 2) / 2}</strong> / {total}
               {score === total ? ' 🎉 满分！' : ' 💪 继续加油！'}
             </div>
-            <button className="btn ghost" onClick={redo}>再做一次</button>
+            <p className="paper-review-tip">点「上一题 / 下一题」逐题看对错和讲解。</p>
           </>
-        )}
+        ) : null}
       </div>
     </div>
   )
@@ -241,6 +270,7 @@ export function PaperView({
 function PaperQuestionView({
   q,
   index,
+  subject,
   answer,
   onChange,
   checked,
@@ -248,6 +278,7 @@ function PaperQuestionView({
 }: {
   q: PaperQuestion
   index: number
+  subject: Paper['subject']
   answer: Answer
   onChange: (v: Answer) => void
   checked: boolean
@@ -263,6 +294,7 @@ function PaperQuestionView({
       </div>
       {q.label ? <div className="paper-q-label">{q.label}</div> : null}
       {q.hint ? <div className="hands-hint">{q.hint}</div> : null}
+      <Figure text={q.q} subject={subject} />
 
       <QuestionInput q={q} answer={answer} onChange={onChange} flags={flags} checked={checked} />
 
@@ -293,47 +325,15 @@ function QuestionInput({
     case 'fill': {
       const vals = Array.isArray(answer) ? answer : []
       return (
-        <div className="paper-fill">
-          {q.answers.map((_, i) => {
-            const val = vals[i] ?? ''
-            const r = checked ? flags[i] : undefined
-            if (q.choices) {
-              return (
-                <div key={i} className={`fill-choice ${r === false ? 'bad' : ''}`}>
-                  {q.choices.map((c) => (
-                    <button
-                      key={c}
-                      className={`chip ${val === c ? 'sel' : ''}`}
-                      onClick={() => {
-                        const next = [...vals]
-                        next[i] = c
-                        onChange(next)
-                      }}
-                      disabled={checked}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              )
-            }
-            return (
-              <input
-                key={i}
-                className={`fill-input ${r === true ? 'good' : r === false ? 'bad' : ''}`}
-                value={val}
-                onChange={(e) => {
-                  const next = [...vals]
-                  next[i] = e.target.value
-                  onChange(next)
-                }}
-                disabled={checked}
-                placeholder="填一填"
-                inputMode="text"
-              />
-            )
-          })}
-        </div>
+        <TapFill
+          answers={q.answers}
+          choices={q.choices}
+          value={vals}
+          onChange={(next) => onChange(next)}
+          disabled={checked}
+          flags={checked ? flags : undefined}
+          extra={q.q}
+        />
       )
     }
     case 'judge': {

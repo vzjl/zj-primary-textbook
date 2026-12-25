@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { NumberPad } from './TapAnswer'
 
 /**
  * 数学实验室：二上 8 个单元各 1 个「动手操作 → 算式同步」演示。
@@ -67,14 +68,8 @@ function Eq({ hiddenLines, shownLines, answer, note, hint, onReveal }: {
       {(done ? shownLines : hiddenLines).map((l, i) => <div key={i} className="ml-eq-line">{l}</div>)}
       {!done && answer !== undefined ? (
         <div className="ml-eq-check">
-          <input
-            value={val}
-            onChange={(e) => setVal(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') submit() }}
-            inputMode="numeric"
-            aria-label="算式的结果"
-            placeholder="先动手，再填结果"
-          />
+          <div className="calc-answer-box" aria-label="算式的结果">{val || '?'}</div>
+          <NumberPad value={val} onChange={setVal} maxLen={4} />
           <button className="btn primary" onClick={submit} disabled={!val.trim()}>检查算式</button>
         </div>
       ) : null}

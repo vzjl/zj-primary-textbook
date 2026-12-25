@@ -21,6 +21,8 @@ const RECITE_TEXT = '秋天来了，天气凉了。一片片黄叶从树上落�
 
 const PLACES = ['在书桌前', '在教室里', '在家里']
 const MANNERS = ['认真地', '专心地', '仔细地']
+/** 写字练习常用字快选（二上写字表高频字），孩子点字即可，不用打字。 */
+const WRITE_PRESETS = ['秋', '天', '叶', '树', '飞', '雨', '花', '草', '春', '风', '山', '水', '田', '火', '小', '大', '人', '口']
 
 function ReadAloud({ onSaved }: { onSaved: () => void }) {
   const [text, setText] = useState(READ_TEXT)
@@ -112,6 +114,11 @@ function WritingGrid({ onSaved }: { onSaved: () => void }) {
   const [text, setText] = useState('秋')
   const [msg, setMsg] = useState('')
   const chars = [...text.replace(/\s+/g, '')].slice(0, 6)
+  const toggle = (c: string) => {
+    const cur = [...text.replace(/\s+/g, '')]
+    if (cur.includes(c)) setText(cur.filter((x) => x !== c).slice(0, 6).join(''))
+    else if (cur.length < 6) setText((cur.join('') + c).slice(0, 6))
+  }
   const save = (result: 'good' | 'again') => {
     if (!chars.length) { setMsg('先输入要练的字。'); return }
     addPractice({ type: 'writing', text: chars.join(''), result })
@@ -120,11 +127,19 @@ function WritingGrid({ onSaved }: { onSaved: () => void }) {
   }
   return (
     <div className="ml-demo">
-      <div className="ml-head"><div><div className="ml-title">✍️ 田字格练字</div><div className="ml-prompt">在纸上写一写，再请家长看结构、笔画和位置。输入要练的字（最多 6 个）。</div></div></div>
-      <div className="ml-actions">
-        <input className="cn-input" value={text} maxLength={6} onChange={(e) => setText(e.target.value)} placeholder="输入要练的字" aria-label="要练的字" />
-        <button className="btn ghost" onClick={() => setText('秋')}>示例：秋</button>
+      <div className="ml-head"><div><div className="ml-title">✍️ 田字格练字</div><div className="ml-prompt">点下面的字选进田字格（最多 6 个），再在纸上写一写，请家长看结构、笔画和位置。</div></div></div>
+      <div className="tap-tiles" role="group" aria-label="选要练的字">
+        {WRITE_PRESETS.map((c) => (
+          <button key={c} type="button" className={`tap-tile ${chars.includes(c) ? 'on' : ''}`} aria-pressed={chars.includes(c)} onClick={() => toggle(c)}>
+            {c}
+          </button>
+        ))}
       </div>
+      {chars.length > 0 ? (
+        <div className="tap-tile-ctrl">
+          <button className="btn ghost" onClick={() => setText('')}>清空</button>
+        </div>
+      ) : null}
       <div className="cn-grid">
         {chars.map((c, i) => (
           <div key={i} className="cn-tzg" aria-label={`田字格 ${c}`}>

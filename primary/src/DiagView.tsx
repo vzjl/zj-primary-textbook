@@ -11,6 +11,8 @@ import { SUBJECT_NAME, findLesson, subjects as activeSubjects } from './content'
 import { getV1, latestRun } from './v1Diag'
 import { v1PaperSubjects } from './v1Content'
 import type { V1Phase } from './v1Model'
+import { Figure } from './visuals'
+import { TapFill } from './TapAnswer'
 
 // ---------- 小工具 ----------
 function norm(s: string): string {
@@ -32,7 +34,7 @@ function fmtMin(sec: number): string {
 type D0Answer = string | string[] | number | null
 
 function D0ItemView({
-  item, index, paper, answer, onChange, checked, correct, hint,
+  item, index, paper, answer, onChange, checked, correct, hint, subject,
 }: {
   item: D0Item
   index: number
@@ -42,6 +44,7 @@ function D0ItemView({
   checked: boolean
   correct?: boolean | null
   hint?: string
+  subject: Subject
 }) {
   const passage = item.passage ? paper.passages.find((p) => p.id === item.passage) : undefined
   const vals: string[] = item.type === 'fill' ? (Array.isArray(answer) ? (answer as string[]) : []) : []
@@ -61,6 +64,7 @@ function D0ItemView({
           ))}
         </details>
       ) : null}
+      <Figure text={item.stem} subject={subject} />
       {item.type === 'choice' ? (
         <div className="options">
           {item.options.map((o, oi) => {
@@ -81,55 +85,45 @@ function D0ItemView({
         </div>
       ) : null}
       {item.type === 'fill' ? (
-        <div className="paper-fill">
-          {item.answers.map((_, i) => {
-            const val = vals[i] ?? ''
-            if (item.choices) {
-              return (
-                <div key={i} className="fill-choice">
-                  {item.choices.map((c) => (
-                    <button
-                      key={c}
-                      className={`chip ${val === c ? 'sel' : ''}`}
-                      disabled={checked}
-                      onClick={() => {
-                        const next = [...vals]
-                        next[i] = c
-                        onChange(next)
-                      }}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              )
-            }
-            return (
-              <input
-                key={i}
-                className="fill-input"
-                value={val}
-                disabled={checked}
-                placeholder={`第 ${i + 1} 空`}
-                onChange={(e) => {
-                  const next = [...vals]
-                  next[i] = e.target.value
-                  onChange(next)
-                }}
-              />
-            )
-          })}
-        </div>
+        <TapFill
+          answers={item.answers}
+          choices={item.choices}
+          value={vals}
+          onChange={(next) => onChange(next)}
+          disabled={checked}
+          extra={item.stem}
+        />
       ) : null}
       {item.type === 'open' ? (
-        <textarea
-          className="fill-input d0-open"
-          rows={2}
-          placeholder={item.oral ? '请大人听孩子口头回答，再在这里记一下要点（可不填）' : '写在这里，或者写在纸上再自己对照参考答案'}
-          value={typeof answer === 'string' ? answer : ''}
-          disabled={checked}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <div className="tap-open">
+          {(() => {
+            const txt = typeof answer === 'string' ? answer : ''
+            const done = txt.trim() !== ''
+            return (
+              <>
+                <button
+                  type="button"
+                  className={`btn ${done ? 'primary' : 'ghost'} big`}
+                  disabled={checked}
+                  onClick={() => onChange(done ? '' : '口头作答')}
+                >
+                  {done ? '✓ 我说好了 / 我写好了' : item.oral ? '🎤 我说好了（说给家长听）' : '✏️ 我想好了（说或写都可以）'}
+                </button>
+                <details className="v1-more">
+                  <summary>家长补充记录（可选，不用打字）</summary>
+                  <textarea
+                    className="fill-input d0-open"
+                    rows={2}
+                    placeholder="可记下孩子的原话要点"
+                    value={txt === '口头作答' ? '' : txt}
+                    disabled={checked}
+                    onChange={(e) => onChange(e.target.value)}
+                  />
+                </details>
+              </>
+            )
+          })()}
+        </div>
       ) : null}
       {!checked && hint ? <div className="qhint">💡 {hint}</div> : null}
       {checked ? (
@@ -163,6 +157,7 @@ function D0View({ paper, gradeId, onDone, onBack }: {
 }) {
   const [answers, setAnswers] = useState<Record<string, D0Answer>>({})
   const [submitted, setSubmitted] = useState(false)
+  const [idx, setIdx] = useState(0)
   const [results, setResults] = useState<Record<string, boolean | null>>({})
   const [hints, setHints] = useState<Record<string, string>>({})
   const [attempts, setAttempts] = useState<Record<string, number>>({})
@@ -261,6 +256,8 @@ function D0View({ paper, gradeId, onDone, onBack }: {
     return typeof a === 'string' && a.trim() !== ''
   }).length
   const objectivePending = paper.items.some((it) => it.type !== 'open' && results[it.id] === undefined)
+  const safeIdx = Math.min(idx, paper.items.length - 1)
+  const cur = paper.items[safeIdx]
 
   return (
     <div className="page d0-page">
@@ -273,35 +270,51 @@ function D0View({ paper, gradeId, onDone, onBack }: {
         <span>共 {total} 题 · 已作答 {doneN} 题 · 预计 {paper.estMin} 分钟</span>
         <div className="d0-bar"><span style={{ width: `${Math.round((doneN / total) * 100)}%` }} /></div>
       </div>
-      {paper.items.map((it, i) => (
-        <div key={it.id}>
+      <div className="q-progress">
+        <span className="q-page">第 {safeIdx + 1} / {total} 题</span>
+        <span className="q-dots">
+          {paper.items.map((it, i) => {
+            const a = answers[it.id]
+            const done = it.type === 'choice' ? typeof a === 'number'
+              : it.type === 'fill' ? (Array.isArray(a) && a.some((x) => String(x || '').trim() !== ''))
+                : (typeof a === 'string' && a.trim() !== '')
+            return <i key={it.id} className={done ? 'done' : i === safeIdx ? 'cur' : ''} />
+          })}
+        </span>
+      </div>
+      {cur ? (
+        <div key={cur.id}>
           <D0ItemView
-            item={it}
-            index={i}
+            item={cur}
+            index={safeIdx}
             paper={paper}
-            answer={answers[it.id] ?? null}
-            onChange={(v) => setAnswers((a) => ({ ...a, [it.id]: v }))}
-            checked={results[it.id] !== undefined || (it.type === 'open' && submitted)}
-            correct={results[it.id] !== undefined ? results[it.id] : undefined}
-            hint={hints[it.id]}
+            answer={answers[cur.id] ?? null}
+            onChange={(v) => setAnswers((a) => ({ ...a, [cur.id]: v }))}
+            checked={results[cur.id] !== undefined || (cur.type === 'open' && submitted)}
+            correct={results[cur.id] !== undefined ? results[cur.id] : undefined}
+            hint={hints[cur.id]}
+            subject={paper.subject}
           />
-          {submitted && it.type === 'open' && results[it.id] === null ? (
+          {submitted && cur.type === 'open' && results[cur.id] === null ? (
             <div className="d0-self">
               <span>对照参考答案，自评一下：</span>
-              <button className="btn ghost" onClick={() => selfAssess(it, true)}>👍 做对了</button>
-              <button className="btn ghost" onClick={() => selfAssess(it, false)}>📝 还要再练</button>
+              <button className="btn ghost" onClick={() => selfAssess(cur, true)}>👍 做对了</button>
+              <button className="btn ghost" onClick={() => selfAssess(cur, false)}>📝 还要再练</button>
             </div>
           ) : null}
-        </div>
-      ))}
-      {!submitted || objectivePending ? (
-        <div className="actions">
-          <button className="btn primary" onClick={submit}>{submitted ? '再试一次，再交卷 →' : '交卷，看看结果 →'}</button>
+          <div className="q-nav">
+            {safeIdx > 0 ? <button className="btn ghost" onClick={() => setIdx(safeIdx - 1)}>← 上一题</button> : <span />}
+            {safeIdx < total - 1 ? (
+              <button className="btn primary" onClick={() => setIdx(safeIdx + 1)}>下一题 →</button>
+            ) : !submitted || objectivePending ? (
+              <button className="btn primary" onClick={submit}>{submitted ? '再试一次，再交卷 →' : '交卷，看看结果 →'}</button>
+            ) : (
+              <button className="btn primary" onClick={onBack}>回首页看我的学习地图 →</button>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="actions">
-          <button className="btn primary" onClick={onBack}>回首页看我的学习地图 →</button>
-        </div>
+        null
       )}
       <p className="footnote">这一份摸底只用来了解现在的情况，不打分、不排名、不比较。</p>
     </div>

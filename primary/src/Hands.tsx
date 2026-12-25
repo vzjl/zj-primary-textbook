@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import type { Hands } from './types'
+import { NumberPad } from './TapAnswer'
 
 export function HandsView({ hands, onDone }: { hands: Hands; onDone: () => void }) {
   switch (hands.type) {
@@ -545,6 +546,7 @@ function MeasureHands({ h, onDone }: { h: Extract<Hands, { type: 'measure' }>; o
       </div>
       <div className="slider-row">
         <span>我量得：</span>
+        <button type="button" className="btn ghost round" onClick={() => setVal((v) => Math.max(0, v - 1))} disabled={done || val <= 0} aria-label="少一格">−</button>
         <input
           type="range"
           min={0}
@@ -553,6 +555,7 @@ function MeasureHands({ h, onDone }: { h: Extract<Hands, { type: 'measure' }>; o
           onChange={(e) => setVal(Number(e.target.value))}
           disabled={done}
         />
+        <button type="button" className="btn ghost round" onClick={() => setVal((v) => Math.min(max, v + 1))} disabled={done || val >= max} aria-label="多一格">＋</button>
         <strong>
           {val} {unit}
         </strong>
@@ -576,51 +579,59 @@ function MeasureHands({ h, onDone }: { h: Extract<Hands, { type: 'measure' }>; o
 /* ---------- 8. 算一算 ---------- */
 function CalcHands({ h, onDone }: { h: Extract<Hands, { type: 'calc' }>; onDone: () => void }) {
   const [inputs, setInputs] = useState<Record<number, string>>({})
-  const [checked, setChecked] = useState(false)
-  const allFilled = h.questions.every((_, i) => (inputs[i] ?? '').trim() !== '')
+  const [idx, setIdx] = useState(0)
+  const [solved, setSolved] = useState<Record<number, boolean>>({})
+  const [wrong, setWrong] = useState<Record<number, boolean>>({})
+  const i = Math.min(idx, h.questions.length - 1)
+  const q = h.questions[i]
+  const v = inputs[i] ?? ''
+  const allSolved = h.questions.every((_, k) => solved[k])
+
+  const setVal = (next: string) => {
+    setInputs((prev) => ({ ...prev, [i]: next }))
+    setWrong((prev) => ({ ...prev, [i]: false }))
+  }
 
   const check = () => {
-    setChecked(true)
-    if (h.questions.every((q, i) => Number(inputs[i]) === q.answer)) onDone()
+    if (v.trim() === '') return
+    const ok = Number(v) === q.answer
+    if (!ok) {
+      setWrong((prev) => ({ ...prev, [i]: true }))
+      return
+    }
+    const nextSolved = { ...solved, [i]: true }
+    setSolved(nextSolved)
+    setWrong((prev) => ({ ...prev, [i]: false }))
+    if (h.questions.every((_, k) => nextSolved[k])) onDone()
   }
-  const right = h.questions.filter((q, i) => checked && Number(inputs[i]) === q.answer).length
 
   return (
     <div className="hands">
       <HandsHead prompt={h.prompt} hint={h.hint} />
-      <div className="calc-list">
-        {h.questions.map((q, i) => {
-          const v = inputs[i] ?? ''
-          const isRight = checked && Number(v) === q.answer
-          const isWrong = checked && v.trim() !== '' && Number(v) !== q.answer
-          return (
-            <div key={i} className={`calc-row ${isRight ? 'right' : isWrong ? 'wrong' : ''}`}>
-              <span className="calc-q">{q.q}</span>
-              <input
-                type="number"
-                value={v}
-                onChange={(e) => {
-                  setInputs({ ...inputs, [i]: e.target.value })
-                  setChecked(false)
-                }}
-                disabled={isRight}
-                placeholder="?"
-              />
-              {isRight && <span className="okmsg">✓ 对啦</span>}
-              {isWrong && <span className="errmsg">✗ 再算算 {q.tip ? `（${q.tip}）` : ''}</span>}
-            </div>
-          )
-        })}
+      <div className="q-progress">
+        <span className="q-page">第 {i + 1} / {h.questions.length} 题</span>
+        <span className="q-dots">
+          {h.questions.map((_, k) => <i key={k} className={solved[k] ? 'done' : k === i ? 'cur' : ''} />)}
+        </span>
+      </div>
+      <div className={`calc-single ${solved[i] ? 'right' : wrong[i] ? 'wrong' : ''}`}>
+        <div className="calc-q big">{q.q}</div>
+        <div className="calc-answer-box">{v || '?'}</div>
+        <NumberPad value={v} onChange={setVal} disabled={!!solved[i]} maxLen={4} />
+        {wrong[i] ? <div className="errmsg">✗ 再算算 {q.tip ? `（${q.tip}）` : ''}</div> : null}
+        {solved[i] ? <div className="okmsg">✓ 对啦</div> : null}
       </div>
       <div className="hands-actions">
-        {!checked ? (
-          <button className="btn primary" onClick={check} disabled={!allFilled}>
-            {allFilled ? '检查答案' : '把空都填上'}
+        {!solved[i] ? (
+          <button className="btn primary" onClick={check} disabled={v.trim() === ''}>
+            {v.trim() === '' ? '先用数字键盘算一算' : '检查答案'}
           </button>
-        ) : right === h.questions.length ? (
+        ) : i < h.questions.length - 1 ? (
+          <button className="btn primary" onClick={() => setIdx(i + 1)}>下一题 →</button>
+        ) : allSolved ? (
           <span className="okmsg">全部算对！</span>
         ) : (
-          <span className="errmsg">答对 {right}/{h.questions.length}，把错的红框改一改再检查。</span>
+          <span className="muted">看看前面的题还有没有没做对的。</span>
         )}
       </div>
     </div>

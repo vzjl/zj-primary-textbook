@@ -6,6 +6,8 @@ import {
   localDate, type ErrorTag, type Mastery,
 } from './diagnosis'
 import { findLesson } from './content'
+import { Figure } from './visuals'
+import { TapFill } from './TapAnswer'
 
 function norm(s: string): string {
   return s.trim().replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/　/g, ' ').replace(/\s+/g, '').toLowerCase()
@@ -61,6 +63,7 @@ function QCard({ item, paper, answer, onChange, checked, correct, index }: {
           {passage.text.split('\n').map((line, i) => <p key={i}>{line}</p>)}
         </details>
       ) : null}
+      <Figure text={item.stem} subject={paper.subject} />
       {item.type === 'choice' ? (
         <div className="options">
           {item.options.map((o, oi) => {
@@ -80,29 +83,22 @@ function QCard({ item, paper, answer, onChange, checked, correct, index }: {
         </div>
       ) : null}
       {item.type === 'fill' ? (
-        <div className="paper-fill">
-          {item.answers.map((_, i) => {
-            const val = vals[i] ?? ''
-            if (item.choices) {
-              return (
-                <div key={i} className="fill-choice">
-                  {item.choices.map((c) => (
-                    <button key={c} className={`chip ${val === c ? 'sel' : ''}`} disabled={checked}
-                      onClick={() => { const next = [...vals]; next[i] = c; onChange(next) }}>{c}</button>
-                  ))}
-                </div>
-              )
-            }
-            return (
-              <input key={i} className="fill-input" value={val} disabled={checked} placeholder={`第 ${i + 1} 空`}
-                onChange={(e) => { const next = [...vals]; next[i] = e.target.value; onChange(next) }} />
-            )
-          })}
-        </div>
+        <TapFill answers={item.answers} choices={item.choices} value={vals}
+          onChange={(next) => onChange(next)} disabled={checked} extra={item.stem} />
       ) : null}
       {item.type === 'open' ? (
-        <textarea className="fill-input d0-open" rows={2} value={typeof answer === 'string' ? answer : ''} disabled={checked}
-          onChange={(e) => onChange(e.target.value)} />
+        <div className="tap-open">
+          <button type="button" className={`btn ${typeof answer === 'string' && answer.trim() ? 'primary' : 'ghost'} big`}
+            disabled={checked} onClick={() => onChange(typeof answer === 'string' && answer.trim() ? '' : '口头作答')}>
+            {typeof answer === 'string' && answer.trim() ? '✓ 我说好了' : '🎤 我说好了（说给家长听）'}
+          </button>
+          <details className="v1-more">
+            <summary>家长补充记录（可选）</summary>
+            <textarea className="fill-input d0-open" rows={2}
+              value={typeof answer === 'string' && answer !== '口头作答' ? answer : ''} disabled={checked}
+              onChange={(e) => onChange(e.target.value)} />
+          </details>
+        </div>
       ) : null}
       {checked ? (
         <div className={`qexplain ${correct ? 'ok' : 'no'}`}>
@@ -158,6 +154,7 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
   const [mastery, setMastery] = useState<Mastery | undefined>(() => getMastery(gradeId, kpId))
   const [quizRight, setQuizRight] = useState(0)
   const [quizTotal, setQuizTotal] = useState(0)
+  const [pracIdx, setPracIdx] = useState(0)
 
   const steps: StepKey[] = ['review', 'diagnose', 'attribute', 'explain', 'demo', 'practice', 'feedback', 'transfer', 'plan']
   const stepIdx = steps.indexOf(step)
@@ -373,15 +370,32 @@ export function NineStepView({ gradeId, kpId, onExit, onOpenLesson, onChange }: 
           {noBank ? (
             <p>这个知识点暂时没有练习题。</p>
           ) : (
-            <>
-              <p>做 2–3 道同知识点的题，从基础到变式。</p>
-              {[...basicItems.slice(0, 1), ...variantItems.slice(0, 2)].map((it, i) => renderItem(it, i + 1))}
-              {basicItems.length === 0 && variantItems.length === 0 ? renderItem(bank.items[0], 1) : null}
-            </>
+            (() => {
+              const list = [...basicItems.slice(0, 1), ...variantItems.slice(0, 2)]
+              const items = list.length > 0 ? list : [bank.items[0]]
+              const i = Math.min(pracIdx, items.length - 1)
+              const it = items[i]
+              const solved = !!checked[it.id]
+              return (
+                <>
+                  <p>一次做一道题：第 {i + 1} / {items.length} 题（从基础到变式）。</p>
+                  {renderItem(it, i + 1)}
+                  <div className="q-nav">
+                    {i > 0 ? <button className="btn ghost" onClick={() => setPracIdx(i - 1)}>← 上一题</button> : <span />}
+                    {i < items.length - 1 ? (
+                      <button className="btn primary" disabled={!solved} onClick={() => setPracIdx(i + 1)}>
+                        {solved ? '下一题 →' : '先做完这一题'}
+                      </button>
+                    ) : (
+                      <button className="btn primary" disabled={!solved} onClick={nextStep}>下一步：反馈 →</button>
+                    )}
+                  </div>
+                </>
+              )
+            })()
           )}
           <div className="actions">
             <button className="btn ghost" onClick={() => go('demo')}>← 上一步</button>
-            <button className="btn primary" onClick={nextStep}>下一步：反馈 →</button>
           </div>
         </section>
       )}

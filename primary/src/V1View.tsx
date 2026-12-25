@@ -17,6 +17,8 @@ import {
   type V1ErrorCode, type V1ItemRecord, type V1Observation, type V1Phase, type V1Run,
 } from './v1Model'
 import { localDate } from './diagnosis'
+import { Figure } from './visuals'
+import { TapFill } from './TapAnswer'
 
 // ---------- 小工具 ----------
 const round1 = (n: number) => Math.round(n * 10) / 10
@@ -76,37 +78,18 @@ function V1ItemInput({ item, draft, onPatch }: { item: V1Item; draft: Draft; onP
   if (item.type === 'fill') {
     const n = item.answers?.length ?? 1
     const parts = draft.raw ? draft.raw.split('；') : []
-    const setBlank = (i: number, v: string) => {
-      const arr = Array.from({ length: n }, (_, k) => parts[k] ?? '')
-      arr[i] = v.replace(/[；;]/g, '，')
-      onPatch({ raw: arr.join('；') })
-    }
     return (
-      <div className="v1-fills">
-        {Array.from({ length: n }, (_, i) => (
-          <label key={i} className="v1-fill">
-            <span className="v1-fill-no">第 {i + 1} 空</span>
-            <input
-              type="text"
-              autoComplete="off"
-              value={parts[i] ?? ''}
-              onChange={(e) => setBlank(i, e.target.value)}
-              placeholder={n > 1 ? `第 ${i + 1} 空` : '在这里作答'}
-            />
-            {item.choices?.[i]?.length ? <span className="v1-choice-hint">可选：{item.choices[i].join(' / ')}</span> : null}
-          </label>
-        ))}
-      </div>
+      <TapFill
+        answers={item.answers ?? [['']]}
+        choices={item.choices}
+        value={Array.from({ length: n }, (_, k) => parts[k] ?? '')}
+        onChange={(arr) => onPatch({ raw: arr.join('；') })}
+        extra={item.stem}
+      />
     )
   }
   return (
     <div className="v1-open">
-      <textarea
-        rows={3}
-        value={draft.raw}
-        onChange={(e) => onPatch({ raw: e.target.value })}
-        placeholder="写下孩子的原话或答案（口头题可由家长代记）"
-      />
       {item.rubric ? <details className="v1-rubric"><summary>评分标准（家长评）</summary><p>{item.rubric}</p></details> : null}
       <div className="v1-levels">
         {(item.levels || []).map((lv, i) => (
@@ -117,6 +100,15 @@ function V1ItemInput({ item, draft, onPatch }: { item: V1Item; draft: Draft; onP
           </label>
         ))}
       </div>
+      <details className="v1-more">
+        <summary>孩子口头回答的补充记录（可选，不用打字也能评）</summary>
+        <textarea
+          rows={2}
+          value={draft.raw}
+          onChange={(e) => onPatch({ raw: e.target.value })}
+          placeholder="家长代记孩子的原话（可选）"
+        />
+      </details>
     </div>
   )
 }
@@ -131,6 +123,7 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
   const [phase, setPhase] = useState<V1Phase>(initialPhase)
   const [step, setStep] = useState<'intro' | 'items'>('intro')
   const [modIdx, setModIdx] = useState(0)
+  const [itemIdx, setItemIdx] = useState(0)
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
   const [obs, setObs] = useState<Record<string, { level: number; note: string }>>({})
   const [result, setResult] = useState<{ run: V1Run; paired: { item: V1Item; rec: V1ItemRecord }[] } | null>(null)
@@ -146,9 +139,11 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
 
   const isAnswered = (it: V1Item) => {
     const d = draftOf(it.id)
-    if (!d.raw.trim()) return false
-    if (it.type === 'open' && d.level < 0) return false
-    return true
+    if (it.type === 'open') return d.level >= 0
+    if (it.type === 'choice') return d.raw.trim() !== ''
+    const n = it.answers?.length ?? 1
+    const parts = d.raw.split('；')
+    return Array.from({ length: n }, (_, k) => parts[k] ?? '').every((v) => v.trim() !== '')
   }
   const answeredInModule = (mid: string) => paper.items.filter((it) => it.module === mid && isAnswered(it)).length
   const totalAnswered = paper.items.filter(isAnswered).length
@@ -160,17 +155,20 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
     const paired: { item: V1Item; rec: V1ItemRecord }[] = []
     for (const item of paper.items) {
       const d = draftOf(item.id)
+      const raw = item.type === 'open' && !d.raw.trim() && d.level >= 0
+        ? `【口头作答】${item.levels?.[d.level]?.label ?? ''}`
+        : d.raw
       const rec = buildItemRecord(paper, item, {
-        raw: d.raw,
+        raw,
         independent: d.hints === 0,
         hintCount: d.hints,
-        elapsedSec: starts.current[item.id] ? (now - starts.current[item.id]!) / 1000 : (d.raw.trim() ? item.estSec : 0),
+        elapsedSec: starts.current[item.id] ? (now - starts.current[item.id]!) / 1000 : (isAnswered(item) ? item.estSec : 0),
         explanation: d.explain,
         promptNote: d.prompt,
         evidence: d.evidence,
         openLevelIdx: d.level >= 0 ? d.level : undefined,
       }, phase)
-      if (!d.raw.trim()) rec.conclusion = '未作答'
+      if (!isAnswered(item)) rec.conclusion = '未作答'
       paired.push({ item, rec })
     }
     const total = round1(paired.reduce((s, p) => s + p.rec.got, 0))
@@ -379,6 +377,8 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
 
   // ---------- 答题页 ----------
   const lastMod = modIdx >= modules.length - 1
+  const safeItemIdx = Math.min(itemIdx, Math.max(0, items.length - 1))
+  const isLastItem = safeItemIdx >= items.length - 1
   return (
     <div className="page v1-page">
       <div className="topbar">
@@ -391,13 +391,19 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
       </div>
       <div className="diag-tabs">
         {modules.map((m, i) => (
-          <button key={m.id} className={`chip ${i === modIdx ? 'active' : ''}`} onClick={() => { setModIdx(i); window.scrollTo(0, 0) }}>
+          <button key={m.id} className={`chip ${i === modIdx ? 'active' : ''}`} onClick={() => { setModIdx(i); setItemIdx(0); window.scrollTo(0, 0) }}>
             {m.id} {m.name}（{answeredInModule(m.id)}/{paper.items.filter((it) => it.module === m.id).length}）
           </button>
         ))}
       </div>
       <p className="v1-mod-desc">{curMod.desc} · 本模块 {curMod.points} 分</p>
-      {items.map((item) => {
+      <div className="q-progress">
+        <span className="q-page">本模块 第 {safeItemIdx + 1} / {items.length} 题</span>
+        <span className="q-dots">
+          {items.map((it, i) => <i key={it.id} className={isAnswered(it) ? 'done' : i === safeItemIdx ? 'cur' : ''} />)}
+        </span>
+      </div>
+      {items.filter((_, i) => i === safeItemIdx).map((item) => {
         const d = draftOf(item.id)
         const psg = passageOf(item.passage)
         return (
@@ -416,6 +422,7 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
               </details>
             ) : null}
             <p className="v1-stem">{item.stem}</p>
+            <Figure text={item.stem} subject={subject} />
             <V1ItemInput item={item} draft={d} onPatch={(p) => patch(item.id, p)} />
             <div className="v1-meta">
               <label>
@@ -455,7 +462,7 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
         )
       })}
 
-      {lastMod && (paper.observations || []).length > 0 && (
+      {lastMod && isLastItem && (paper.observations || []).length > 0 && (
         <section className="diag-card">
           <h3>朗读与口头表达观察（不计分）</h3>
           <p className="footnote">只做观察记录，不打分、不影响总分；没有观察到可留空。</p>
@@ -485,9 +492,15 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
       )}
 
       <div className="actions v1-nav">
-        {modIdx > 0 ? <button className="btn ghost" onClick={() => { setModIdx(modIdx - 1); window.scrollTo(0, 0) }}>← 上一模块</button> : null}
-        {!lastMod ? (
-          <button className="btn primary" onClick={() => { setModIdx(modIdx + 1); window.scrollTo(0, 0) }}>下一模块 →</button>
+        {safeItemIdx > 0 ? (
+          <button className="btn ghost" onClick={() => { setItemIdx(safeItemIdx - 1); window.scrollTo(0, 0) }}>← 上一题</button>
+        ) : modIdx > 0 ? (
+          <button className="btn ghost" onClick={() => { setModIdx(modIdx - 1); setItemIdx(0); window.scrollTo(0, 0) }}>← 上一模块</button>
+        ) : null}
+        {!isLastItem ? (
+          <button className="btn primary" onClick={() => { setItemIdx(safeItemIdx + 1); window.scrollTo(0, 0) }}>下一题 →</button>
+        ) : !lastMod ? (
+          <button className="btn primary" onClick={() => { setModIdx(modIdx + 1); setItemIdx(0); window.scrollTo(0, 0) }}>下一模块 →</button>
         ) : (
           <button className="btn primary" onClick={submit}>交卷并保存 →</button>
         )}

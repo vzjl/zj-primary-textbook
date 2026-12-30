@@ -19,7 +19,6 @@ import {
   type V1ErrorCode, type V1ItemRecord, type V1Observation, type V1Phase, type V1Run,
 } from './v1Model'
 import { localDate } from './diagnosis'
-import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
 
 // ---------- 小工具 ----------
@@ -427,7 +426,6 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
               </details>
             ) : null}
             <p className="v1-stem"><Stem text={item.stem} /></p>
-            <Figure text={item.stem} subject={subject} />
             <V1ItemInput item={item} draft={d} onPatch={(p) => patch(item.id, p)} />
             <div className="v1-meta">
               <label>

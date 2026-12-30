@@ -54,7 +54,7 @@ console.log('已上传 blob：', tree.length)
 
 const newTree = await api('POST', `/repos/${REPO}/git/trees`, { tree })
 const now = new Date().toISOString()
-const message = `同步源码：V1.7.3 数学实验室独立检测门槛、试卷分数精度与内容审计断言（${now.slice(0, 16).replace('T', ' ')} UTC）`
+const message = `同步源码：V1.7.4 移除自动配图修复图文不符，动手题改为自包含（${now.slice(0, 16).replace('T', ' ')} UTC）`
 const commit = await api('POST', `/repos/${REPO}/git/commits`, {
   message, tree: newTree.sha, parents: parent ? [parent] : [],
 })

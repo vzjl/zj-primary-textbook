@@ -1,5 +1,4 @@
 import type { Lesson } from './types'
-import { LessonScene } from './visuals'
 import { RecallPanel } from './RecallPanel'
 
 export function blockLabel(kind?: string) {
@@ -31,7 +30,6 @@ export function ExplainPanel({ lesson, recallMode, onStartRecall, onReopen, onNe
   }
   return (
     <>
-      <LessonScene lesson={lesson} />
       <div className="panel explain">
         <div className="intro-card"><span className="mascot">🦉</span><p>{lesson.intro}</p></div>
         {lesson.story.map((s, i) => <p key={i} className="story">{s}</p>)}

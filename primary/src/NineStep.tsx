@@ -6,7 +6,6 @@ import {
   localDate, type ErrorTag, type Mastery,
 } from './diagnosis'
 import { findLesson } from './content'
-import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
 import { Stem } from './Stem'
 
@@ -64,7 +63,6 @@ function QCard({ item, paper, answer, onChange, checked, correct, index }: {
           {passage.text.split('\n').map((line, i) => <p key={i}>{line}</p>)}
         </details>
       ) : null}
-      <Figure text={item.stem} subject={paper.subject} />
       {item.type === 'choice' ? (
         <div className="options">
           {item.options.map((o, oi) => {

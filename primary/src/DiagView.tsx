@@ -12,7 +12,6 @@ import { getV1, latestRun } from './v1Diag'
 import { v1PaperSubjects } from './v1Content'
 import { Stem } from './Stem'
 import type { V1Phase } from './v1Model'
-import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
 
 // ---------- 小工具 ----------
@@ -66,7 +65,6 @@ function D0ItemView({
           ))}
         </details>
       ) : null}
-      <Figure text={item.stem} subject={subject} />
       {item.type === 'choice' ? (
         <div className="options">
           {item.options.map((o, oi) => {

@@ -62,7 +62,7 @@ for (const rel of files) {
 const newTree = await api('POST', `/repos/${REPO}/git/trees`, { tree })
 const now = new Date().toISOString()
 const commit = await api('POST', `/repos/${REPO}/git/commits`, {
-  message: `发布：拾阶小学·二年级上册（语文+数学）互动教材 V1.7.3（${now.slice(0, 16).replace('T', ' ')} UTC）`,
+  message: `发布：拾阶小学·二年级上册（语文+数学）互动教材 V1.7.4（${now.slice(0, 16).replace('T', ' ')} UTC）`,
   tree: newTree.sha,
   parents: parent ? [parent] : [],
 })

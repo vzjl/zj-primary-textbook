@@ -18,7 +18,6 @@ import { V1PaperView, V1MapView, V1ManualView } from './V1View'
 import { MathLabView } from './MathLab'
 import { CnPracticeView } from './ChinesePractice'
 import type { V1Phase } from './v1Model'
-import { Figure } from './visuals'
 import { ExplainPanel } from './LessonExplain'
 import textbookInfo from './content/grades/g2-t1/textbook.json'
 import { findD0, kpsOfLesson } from './diagContent'
@@ -837,7 +836,6 @@ function QuizView({ quiz, done, subject, onFinish }: { quiz: Quiz[]; done: boole
       </div>
       <div key={idx} className="qcard single">
         <div className="qtitle"><span className="qno">{idx + 1}</span><Stem text={q.q} /></div>
-        <Figure text={q.q} subject={subject} />
         <div className="options">
           {q.options.map((o, oi) => {
             let cls = 'option'

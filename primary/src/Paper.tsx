@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Paper, PaperQuestion } from './types'
 import type { WrongItem } from './progress'
-import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
 import { Stem } from './Stem'
 import {
@@ -232,8 +231,6 @@ function PaperQuestionView({
       </div>
       {q.label ? <div className="paper-q-label">{q.label}</div> : null}
       {q.hint ? <div className="hands-hint">{q.hint}</div> : null}
-      <Figure text={q.q} subject={subject} />
-
       <QuestionInput q={q} answer={answer} onChange={onChange} flags={flags} checked={checked} />
 
       {checked ? (

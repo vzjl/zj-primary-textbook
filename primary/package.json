@@ -10,7 +10,7 @@
     "build:web": "node pwa.mjs",
     "serve:web": "node serve-web.mjs",
     "audit": "node audit-content.mjs",
-    "check": "node validate-content.mjs && node validate-diagnosis.mjs && node validate-v1.mjs && node audit-content.mjs && tsc --noEmit",
-    "test": "node test-progress.mjs && node test-diagnosis.mjs && node test-v1.mjs && node test-quiz-flow.mjs && node test-v15-render.mjs && node test-chinese-practice.mjs && node test-practice-interaction.mjs && node test-paper.mjs && node test-kp-sync.mjs && node test-mathlab.mjs && node test-mathlab-interaction.mjs"
+    "check": "node validate-content.mjs && node validate-diagnosis.mjs && node validate-v1.mjs && node audit-content.mjs && node audit-figures.mjs && tsc --noEmit",
+    "test": "node test-progress.mjs && node test-diagnosis.mjs && node test-v1.mjs && node test-quiz-flow.mjs && node test-v15-render.mjs && node test-chinese-practice.mjs && node test-practice-interaction.mjs && node test-paper.mjs && node test-kp-sync.mjs && node test-mathlab.mjs && node test-mathlab-interaction.mjs && node audit-figures.mjs"
   }
 }

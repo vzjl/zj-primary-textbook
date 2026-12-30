@@ -82,6 +82,7 @@ export interface V1Point {
   name: string
   domain: string
   textbook: string
+  track?: 'sync' | 'supplement'
   status?: string
   ability: string
   levelNow?: number

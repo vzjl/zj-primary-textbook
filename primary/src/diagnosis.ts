@@ -5,6 +5,7 @@
  */
 import type { Subject } from './types'
 import { cleanV1Layer, type V1Layer } from './v1Model.ts'
+import { kpInLessons } from './kpSync.ts'
 
 export type KnowledgePointId = string // 稳定 ID：CN-<域>-<三位> / MA-<域>-<三位>
 export type MasteryState = 'untouched' | 'exposed' | 'learning' | 'proficient' | 'mastered'
@@ -120,6 +121,18 @@ export interface DiagnosisLayer {
   profile: Record<string, TeachingProfile> // key = gradeId
   /** V1.0 初始诊断与六周计划数据（可选，旧数据无此字段） */
   v1?: V1Layer
+  /**
+   * 补充/衔接/二下知识点（未映射到当前教材课时）的独立记录：
+   * 保留作答、掌握度与复习计划，但不进入同步掌握度、每日任务与同步周报。
+   */
+  supplement?: TrackStore
+}
+
+/** 一条学习轨道的记录（同步轨道直接用 layer 顶层字段，补充轨道放在 layer.supplement）。 */
+export interface TrackStore {
+  answers: AnswerRecord[]
+  mastery: Record<string, Mastery>
+  reviewPlan: ReviewPlanItem[]
 }
 
 export const ERROR_TAG_NAME: Record<ErrorTag, string> = {
@@ -551,18 +564,50 @@ export function cleanLayer(v: unknown): DiagnosisLayer {
   const out = emptyLayer()
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return out
   const r = v as Record<string, unknown>
+  const sup: TrackStore = { answers: [], mastery: {}, reviewPlan: [] }
+  const addAnswer = (a: AnswerRecord) => {
+    const target = kpInLessons(a.kpId) ? out : sup
+    target.answers = [...target.answers.slice(-(MAX_ANSWERS - 1)), a]
+  }
+  const addMastery = (m: Mastery) => {
+    const target = kpInLessons(m.kpId) ? out.mastery : sup.mastery
+    target[`${m.gradeId}|${m.kpId}`] = m
+  }
+  const addPlan = (p: ReviewPlanItem) => {
+    const target = kpInLessons(p.kpId) ? out.reviewPlan : sup.reviewPlan
+    const i = target.findIndex((x) => x.gradeId === p.gradeId && x.kpId === p.kpId)
+    if (i >= 0) target[i] = p
+    else target.push(p)
+  }
   if (Array.isArray(r.answers)) {
-    out.answers = r.answers.map(cleanAnswer).filter((x): x is AnswerRecord => x !== null).slice(-MAX_ANSWERS)
+    for (const a of r.answers.map(cleanAnswer)) if (a) addAnswer(a)
   }
   if (typeof r.mastery === 'object' && r.mastery !== null && !Array.isArray(r.mastery)) {
     for (const m of Object.values(r.mastery as Record<string, unknown>)) {
       const c = cleanMastery(m)
-      if (c) out.mastery[`${c.gradeId}|${c.kpId}`] = c
+      if (c) addMastery(c)
     }
   }
   if (Array.isArray(r.reviewPlan)) {
-    out.reviewPlan = r.reviewPlan.map(cleanPlan).filter((x): x is ReviewPlanItem => x !== null)
+    for (const p of r.reviewPlan.map(cleanPlan)) if (p) addPlan(p)
   }
+  // 显式携带的补充轨道数据（新格式备份）；旧版混在顶层的数据已在上面按 kpInLessons 分流
+  if (typeof r.supplement === 'object' && r.supplement !== null && !Array.isArray(r.supplement)) {
+    const s = r.supplement as Record<string, unknown>
+    if (Array.isArray(s.answers)) {
+      for (const a of s.answers.map(cleanAnswer)) if (a && !kpInLessons(a.kpId)) addAnswer(a)
+    }
+    if (typeof s.mastery === 'object' && s.mastery !== null && !Array.isArray(s.mastery)) {
+      for (const m of Object.values(s.mastery as Record<string, unknown>)) {
+        const c = cleanMastery(m)
+        if (c && !kpInLessons(c.kpId)) addMastery(c)
+      }
+    }
+    if (Array.isArray(s.reviewPlan)) {
+      for (const p of s.reviewPlan.map(cleanPlan)) if (p && !kpInLessons(p.kpId)) addPlan(p)
+    }
+  }
+  if (sup.answers.length || Object.keys(sup.mastery).length || sup.reviewPlan.length) out.supplement = sup
   if (typeof r.profile === 'object' && r.profile !== null && !Array.isArray(r.profile)) {
     for (const [gid, p] of Object.entries(r.profile as Record<string, unknown>)) {
       const c = cleanProfile(p, gid)
@@ -654,8 +699,14 @@ export function recordAnswer(
   const today = input.today || localDate(new Date(now))
   const evaluator: Evaluator = input.evaluator ?? 'system'
   const reviewSessionId = typeof input.reviewSessionId === 'string' && input.reviewSessionId.trim() ? input.reviewSessionId.trim().slice(0, 80) : undefined
+  // 统一分流：只有映射到当前教材课时的知识点才进入同步学情；
+  // 补充/衔接/二下知识点进入 layer.supplement，独立保留掌握度与复习计划，不混入同步统计。
+  const tracked = kpInLessons(input.kpId)
+  const store: TrackStore = tracked
+    ? { answers: layer.answers, mastery: layer.mastery, reviewPlan: layer.reviewPlan }
+    : (layer.supplement ?? { answers: [], mastery: {}, reviewPlan: [] })
   const key = `${input.gradeId}|${input.kpId}`
-  const prev = layer.mastery[key] || {
+  const prev = store.mastery[key] || {
     kpId: input.kpId,
     gradeId: input.gradeId,
     score: 0,
@@ -664,7 +715,7 @@ export function recordAnswer(
     touched: false,
     updatedAt: '',
   }
-  const hist = layer.answers.filter((a) => a.gradeId === input.gradeId && a.kpId === input.kpId)
+  const hist = store.answers.filter((a) => a.gradeId === input.gradeId && a.kpId === input.kpId)
   const last = hist[hist.length - 1]
   const lastDate = last ? localDate(new Date(last.at)) : ''
   const tags: AnswerTags = {
@@ -708,10 +759,10 @@ export function recordAnswer(
     ? { score: prev.score, state: prev.state, everTransferCorrect: prev.everTransferCorrect, touched: prev.touched }
     : nextMastery(prev, ans, {
         repeatCorrect,
-        evidence: evidenceOf([...layer.answers, ans], input.gradeId, input.kpId),
+        evidence: evidenceOf([...store.answers, ans], input.gradeId, input.kpId),
       })
   const mastery: Mastery = childSelf
-    ? (layer.mastery[key] || {
+    ? (store.mastery[key] || {
         kpId: input.kpId, gradeId: input.gradeId, score: 0, state: 'untouched' as MasteryState,
         everTransferCorrect: false, touched: false, updatedAt: '',
       })
@@ -724,19 +775,15 @@ export function recordAnswer(
         touched: true,
         updatedAt: now,
       }
-  const nextMasteryMap = childSelf ? layer.mastery : { ...layer.mastery, [key]: mastery }
-  layer = {
-    ...layer,
-    answers: [...layer.answers.slice(-(MAX_ANSWERS - 1)), ans],
-    mastery: nextMasteryMap,
-  }
+  const nextMasteryMap = childSelf ? store.mastery : { ...store.mastery, [key]: mastery }
+  const nextAnswers = [...store.answers.slice(-(MAX_ANSWERS - 1)), ans]
 
   // 复习计划：
   // - 普通练习（没有 reviewSessionId）只记录错题入队，不推进已有复习阶段；
   // - 只有计划复习任务里的独立作答才推进阶段；
   // - 同一道题此前已独立答对、或当天重复作答，不算新的复习证据。
-  const planIdx = layer.reviewPlan.findIndex((p) => p.gradeId === input.gradeId && p.kpId === input.kpId)
-  const cur = planIdx >= 0 ? layer.reviewPlan[planIdx] : { kpId: input.kpId, gradeId: input.gradeId, subject: input.subject, stage: 0, dueDate: '', lastCorrectDate: '', overdue: false }
+  const planIdx = store.reviewPlan.findIndex((p) => p.gradeId === input.gradeId && p.kpId === input.kpId)
+  const cur = planIdx >= 0 ? store.reviewPlan[planIdx] : { kpId: input.kpId, gradeId: input.gradeId, subject: input.subject, stage: 0, dueDate: '', lastCorrectDate: '', overdue: false }
   const sameQkToday = input.correct && !!input.questionKey
     && hist.some((a) => a.correct && !a.tags.hinted && a.questionKey === input.questionKey && localDate(new Date(a.at)) === today)
   const alreadyReviewedToday = hist.some((a) =>
@@ -763,8 +810,21 @@ export function recordAnswer(
       lastCorrectDate: canAdvance ? today : cur.lastCorrectDate,
       overdue: cur.dueDate !== '' && cur.dueDate < today && cur.dueDate !== rev.dueDate ? true : cur.overdue,
     }
-    const nextPlan = planIdx >= 0 ? layer.reviewPlan.map((p, i) => (i === planIdx ? item! : p)) : [...layer.reviewPlan, item]
-    layer = { ...layer, reviewPlan: nextPlan }
+    const nextPlan = planIdx >= 0 ? store.reviewPlan.map((p, i) => (i === planIdx ? item! : p)) : [...store.reviewPlan, item]
+    store.reviewPlan = nextPlan
+  }
+  if (tracked) {
+    layer = {
+      ...layer,
+      answers: nextAnswers,
+      mastery: nextMasteryMap,
+      reviewPlan: store.reviewPlan,
+    }
+  } else {
+    layer = {
+      ...layer,
+      supplement: { answers: nextAnswers, mastery: nextMasteryMap, reviewPlan: store.reviewPlan },
+    }
   }
   persist()
   return { mastery, errorTag: ans.errorTag, review: item }

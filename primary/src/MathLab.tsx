@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { NumberPad } from './TapAnswer'
+import { getMathLab, saveMathLab, type LabLevel, type LabMeasures, type MathLabState } from './progress'
+import { LAB_LEVEL_NAME, isIndependentCorrect, isReviewIndependentPass, labSummary, markLabUnit } from './mathlabModel'
 
 /**
  * 数学实验室：二上 8 个单元各 1 个「动手操作 → 算式同步」演示。
@@ -18,27 +20,21 @@ const UNITS: { no: number; title: string }[] = [
   { no: 8, title: '复习与关联' },
 ]
 
-const LAB_KEY = 'zj-primary-mathlab-v1'
-
-function loadDone(): number[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(LAB_KEY) || '[]')
-    if (Array.isArray(raw)) return raw.filter((n) => typeof n === 'number' && n >= 1 && n <= 8)
-  } catch { /* ignore */ }
-  return []
-}
+type MarkFn = (level: LabLevel) => void
 
 /**
  * 算式同步：先动手操作，再自己算出结果填进去。
  * 未检查前只显示带 □ 的算式骨架；第一次填错给思路提示，第二次填错才一起核对。
  */
-function Eq({ hiddenLines, shownLines, answer, note, hint, onReveal }: {
+function Eq({ hiddenLines, shownLines, answer, note, hint, onReveal, onCorrect }: {
   hiddenLines: string[]
   shownLines: string[]
   answer?: number
   note?: string
   hint?: string
   onReveal?: () => void
+  /** 只有第一次尝试就答对才触发；提示后答对只算练习完成 */
+  onCorrect?: () => void
 }) {
   const [val, setVal] = useState('')
   const [attempts, setAttempts] = useState(0)
@@ -51,6 +47,7 @@ function Eq({ hiddenLines, shownLines, answer, note, hint, onReveal }: {
     if (Number(text) === answer) {
       setState('solved')
       onReveal?.()
+      if (isIndependentCorrect(attempts, true)) onCorrect?.()
       return
     }
     const next = attempts + 1
@@ -80,7 +77,7 @@ function Eq({ hiddenLines, shownLines, answer, note, hint, onReveal }: {
   )
 }
 
-function DemoFrame({ title, prompt, children, done }: { title: string; prompt: string; children: React.ReactNode; done: boolean }) {
+function DemoFrame({ title, prompt, children, level }: { title: string; prompt: string; children: React.ReactNode; level: LabLevel | null }) {
   return (
     <div className="ml-demo">
       <div className="ml-head">
@@ -88,7 +85,7 @@ function DemoFrame({ title, prompt, children, done }: { title: string; prompt: s
           <div className="ml-title">{title}</div>
           <div className="ml-prompt">{prompt}</div>
         </div>
-        {done ? <span className="ml-done">✓ 已通关</span> : null}
+        {level ? <span className={`ml-done ${level === 'practiced' ? 'practiced' : ''}`}>{level === 'checked' ? '✓ ' : ''}{LAB_LEVEL_NAME[level]}</span> : null}
       </div>
       {children}
     </div>
@@ -107,7 +104,7 @@ const SORT_CARDS = [
   { id: 8, label: '💙', color: '蓝', shape: '圆' },
 ]
 
-function SortDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
+function SortDemo({ level, onDone }: { level: LabLevel | null; onDone: MarkFn }) {
   const [mode, setMode] = useState<'color' | 'shape'>('color')
   const [placed, setPlaced] = useState<Record<number, string>>({})
   const [sel, setSel] = useState<number | null>(null)
@@ -118,12 +115,19 @@ function SortDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
   const right = allPlaced && SORT_CARDS.every((c) => placed[c.id] === binOf(c))
   const place = (b: string) => {
     if (sel === null) return
-    setPlaced({ ...placed, [sel]: b })
+    const next = { ...placed, [sel]: b }
+    setPlaced(next)
     setSel(null)
+    const all = Object.keys(next).length === SORT_CARDS.length
+    if (all && SORT_CARDS.every((c) => next[c.id] === binOf(c))) onDone('practiced')
   }
-  if (right && !done) onDone()
+  const remove = (id: number) => {
+    const next = { ...placed }
+    delete next[id]
+    setPlaced(next)
+  }
   return (
-    <DemoFrame title="按标准分一分" prompt="先点一张卡片，再点它该去的筐。换一个分类标准，结果会怎样？" done={done}>
+    <DemoFrame title="按标准分一分" prompt="先点一张卡片，再点它该去的筐；放错了点筐里的卡片就能放回。换一个分类标准，结果会怎样？" level={level}>
       <div className="ml-actions">
         <button className={`btn ${mode === 'color' ? 'primary' : 'ghost'}`} onClick={() => { setMode('color'); setPlaced({}); setSel(null) }}>按颜色分</button>
         <button className={`btn ${mode === 'shape' ? 'primary' : 'ghost'}`} onClick={() => { setMode('shape'); setPlaced({}); setSel(null) }}>按形状分</button>
@@ -137,19 +141,28 @@ function SortDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
       </div>
       <div className="ml-bins">
         {bins.map((b, i) => (
-          <button key={b} className={`ml-bin ${sel !== null ? 'ready' : ''}`} onClick={() => place(b)}>
-            <strong>{b}</strong>
-            <span className="ml-bin-items">{SORT_CARDS.filter((c) => placed[c.id] === b).map((c) => c.label).join(' ')}</span>
-            <span className="ml-bin-count">{counts[i]} 个</span>
-          </button>
+          <div key={b} className={`ml-bin ${sel !== null ? 'ready' : ''}`}>
+            <button className="ml-bin-drop" onClick={() => place(b)}>
+              <strong>{b}</strong>
+              <span className="ml-bin-count">{counts[i]} 个</span>
+            </button>
+            <span className="ml-bin-items">
+              {SORT_CARDS.filter((c) => placed[c.id] === b).map((c) => (
+                <button key={c.id} className="chip-item" aria-label={`把 ${c.label} 放回待分类`} onClick={() => remove(c.id)}>
+                  {c.label} ×
+                </button>
+              ))}
+            </span>
+          </div>
         ))}
       </div>
       <Eq
-        key={`${mode}-${counts[0] + counts[1]}`}
+        key={`${mode}-${placed ? Object.keys(placed).length : 0}`}
         hiddenLines={[`${bins[0]} ${counts[0]} 个 + ${bins[1]} ${counts[1]} 个 = □ 个`]}
         shownLines={[`${bins[0]} ${counts[0]} 个 + ${bins[1]} ${counts[1]} 个 = ${counts[0] + counts[1]} 个`]}
-        answer={counts[0] + counts[1]}
+        answer={allPlaced ? counts[0] + counts[1] : undefined}
         hint="把两个筐里的个数加起来，数一数一共有几个。"
+        onCorrect={() => { if (right) onDone('checked') }}
         note={right ? '分类标准不同，每类的数量不同，但总数都是 8 个。' : '每张卡片放进一个筐，再读一读算式。'}
       />
     </DemoFrame>
@@ -157,13 +170,12 @@ function SortDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
 }
 
 /* ---------- 2. 表内乘法：阵列 ---------- */
-function ArrayDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
+function ArrayDemo({ level, onDone }: { level: LabLevel | null; onDone: MarkFn }) {
   const [rows, setRows] = useState(3)
   const [cols, setCols] = useState(4)
   const [filled, setFilled] = useState<Set<string>>(new Set())
   const total = rows * cols
   const all = filled.size === total
-  if (all && !done) onDone()
   const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
   const change = (dr: number, dc: number) => {
     setRows((r) => clamp(r + dr, 1, 6))
@@ -171,7 +183,7 @@ function ArrayDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
     setFilled(new Set())
   }
   return (
-    <DemoFrame title="点一点，摆出阵列" prompt="每行摆几个、摆几行？点小圆点涂色，看看一共几个。" done={done}>
+    <DemoFrame title="点一点，摆出阵列" prompt="每行摆几个、摆几行？点小圆点涂色，摆满后算出总数。" level={level}>
       <div className="ml-actions">
         <span>行数</span>
         <button className="btn ghost" onClick={() => change(-1, 0)} aria-label="少一行">−</button>
@@ -196,6 +208,7 @@ function ArrayDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
                 if (next.has(key)) next.delete(key)
                 else next.add(key)
                 setFilled(next)
+                if (next.size === total) onDone('practiced')
               }}
             />
           )
@@ -205,8 +218,9 @@ function ArrayDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         key={`${rows}-${cols}`}
         hiddenLines={[`${cols} × ${rows} = □`, `${Array.from({ length: rows }, () => cols).join(' + ')} = □`]}
         shownLines={[`${cols} × ${rows} = ${total}`, `${Array.from({ length: rows }, () => cols).join(' + ')} = ${total}`]}
-        answer={total}
+        answer={all ? total : undefined}
         hint="每行有几个、一共有几行？也可以先数一数涂色的圆点。"
+        onCorrect={() => onDone('checked')}
         note={`已涂 ${filled.size} 个。${rows} 个 ${cols} 相加，用乘法算式 ${cols} × ${rows} 更简便。`}
       />
     </DemoFrame>
@@ -214,16 +228,16 @@ function ArrayDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
 }
 
 /* ---------- 3. 表内除法：平均分 ---------- */
-function DivideDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
+function DivideDemo({ level, onDone }: { level: LabLevel | null; onDone: MarkFn }) {
   const total = 12
   const [per, setPer] = useState<number | null>(null)
   const groups = per ? total / per : 0
   const choose = (p: number) => {
     setPer(p)
-    if (!done) onDone()
+    onDone('practiced')
   }
   return (
-    <DemoFrame title="平均分一分" prompt="12 个苹果，每份分得同样多。选「每份几个」，看看能分成几份。" done={done}>
+    <DemoFrame title="平均分一分" prompt="12 个苹果，每份分得同样多。选「每份几个」，再独立算出能分成几份。" level={level}>
       <div className="ml-actions">
         {[2, 3, 4, 6].map((p) => (
           <button key={p} className={`btn ${per === p ? 'primary' : 'ghost'}`} onClick={() => choose(p)}>每份 {p} 个</button>
@@ -244,6 +258,7 @@ function DivideDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         shownLines={per ? [`${total} ÷ ${per} = ${groups}（份）`, `${per} × ${groups} = ${total}`] : [`${total} 个苹果，每份同样多`]}
         answer={per ? groups : undefined}
         hint="每份 2 个，12 里面有几个 2？用乘法口诀想一想。"
+        onCorrect={() => onDone('checked')}
         note={per ? '每份同样多，这样的分法叫平均分。' : '先选一种分法。'}
       />
     </DemoFrame>
@@ -260,7 +275,7 @@ const DIRS: { id: string; label: string; dx: number; dy: number }[] = [
   { id: 's', label: '南 ↓', dx: 0, dy: -1 },
 ]
 
-function DirectionDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
+function DirectionDemo({ level, onDone }: { level: LabLevel | null; onDone: MarkFn }) {
   const [pos, setPos] = useState({ x: 0, y: 0 })
   const [steps, setSteps] = useState<string[]>([])
   const [east, setEast] = useState(0)
@@ -275,11 +290,11 @@ function DirectionDemo({ done, onDone }: { done: boolean; onDone: () => void }) 
     if (d.dx === -1) setEast((v) => v - 1)
     if (d.dy === 1) setNorth((v) => v + 1)
     if (d.dy === -1) setNorth((v) => v - 1)
-    if (nx === TARGET.x && ny === TARGET.y) onDone()
+    if (nx === TARGET.x && ny === TARGET.y) onDone('practiced')
   }
   const reached = pos.x === TARGET.x && pos.y === TARGET.y
   return (
-    <DemoFrame title="带小客人去图书馆" prompt="图书馆在大门向东 2 格、向北 1 格的位置。按方向键走一走。" done={done}>
+    <DemoFrame title="带小客人去图书馆" prompt="图书馆在大门向东 2 格、向北 1 格的位置。按方向键走到图书馆，再算出走的格数。" level={level}>
       <div className="ml-actions">
         {DIRS.map((d) => <button key={d.id} className="btn ghost" onClick={() => move(d)}>{d.label}</button>)}
         <button className="btn ghost" onClick={() => { setPos({ x: 0, y: 0 }); setSteps([]); setEast(0); setNorth(0) }}>回到大门</button>
@@ -305,6 +320,7 @@ function DirectionDemo({ done, onDone }: { done: boolean; onDone: () => void }) 
         shownLines={[`向东 ${Math.max(0, east)} 格 + 向北 ${Math.max(0, north)} 格 = ${Math.max(0, east) + Math.max(0, north)} 格`]}
         answer={reached ? Math.max(0, east) + Math.max(0, north) : undefined}
         hint="数一数从大门到图书馆，向东走了几格、向北走了几格，再加起来。"
+        onCorrect={() => onDone('checked')}
         note={reached ? '到图书馆啦！从大门向东走 2 格，再向北走 1 格。' : `路线：${steps.length ? steps.join(' → ') : '从大门出发'}`}
       />
     </DemoFrame>
@@ -312,15 +328,15 @@ function DirectionDemo({ done, onDone }: { done: boolean; onDone: () => void }) 
 }
 
 /* ---------- 5. 厘米和米：尺子（非 0 起点） ---------- */
-function RulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
+function RulerDemo({ level, onDone }: { level: LabLevel | null; onDone: MarkFn }) {
   const [start, setStart] = useState(3)
   const [end, setEnd] = useState(8)
   const len = end - start
-  const touch = () => { if (!done) onDone() }
+  const touch = () => onDone('practiced')
   const setS = (v: number) => { setStart(Math.min(14, Math.max(0, v))); touch() }
   const setE = (v: number) => { setEnd(Math.min(15, Math.max(start + 1, v))); touch() }
   return (
-    <DemoFrame title="断尺量物体" prompt="小棒不是从 0 刻度开始的。移动起点和终点，看长度怎么算。" done={done}>
+    <DemoFrame title="断尺量物体" prompt="小棒不是从 0 刻度开始的。移动起点和终点，再自己算出小棒长几厘米。" level={level}>
       <div className="ml-actions">
         <span>起点</span>
         <button className="btn ghost" onClick={() => setS(start - 1)} aria-label="起点左移">−</button>
@@ -348,6 +364,7 @@ function RulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         shownLines={[`${end} − ${start} = ${len}（厘米）`]}
         answer={len}
         hint="用终点刻度减去起点刻度，数一数中间有几厘米。"
+        onCorrect={() => onDone('checked')}
         note="从刻度几开始量，就用终点刻度减去起点刻度。"
       />
     </DemoFrame>
@@ -355,25 +372,56 @@ function RulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
 }
 
 /* ---------- 6. 身体上的尺子 ---------- */
-const BODY_UNITS = [
-  { id: 'zha', label: '一拃（约 12 厘米）', cm: 12 },
-  { id: 'bu', label: '一步（约 50 厘米）', cm: 50 },
-  { id: 'jiao', label: '一脚（约 20 厘米）', cm: 20 },
+const BODY_UNITS: { id: keyof LabMeasures; label: string; hint: string }[] = [
+  { id: 'zha', label: '一拃', hint: '张开手掌，从大拇指尖到中指尖' },
+  { id: 'bu', label: '一步', hint: '正常走一步，从后脚尖到前脚尖' },
+  { id: 'jiao', label: '一脚', hint: '脚后跟到脚尖' },
 ]
 
-function BodyRulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
-  const [unit, setUnit] = useState(BODY_UNITS[0])
+function BodyRulerDemo({ level, onDone, measures, onMeasure }: {
+  level: LabLevel | null
+  onDone: MarkFn
+  measures: LabMeasures
+  onMeasure: (key: keyof LabMeasures, value: number) => void
+}) {
+  const [unitId, setUnitId] = useState<keyof LabMeasures>('zha')
   const [n, setN] = useState(1)
-  const total = unit.cm * n
-  const pick = (u: typeof BODY_UNITS[number]) => { setUnit(u); if (!done) onDone() }
-  const changeN = (v: number) => { setN(Math.min(9, Math.max(1, v))); if (!done) onDone() }
+  const unit = BODY_UNITS.find((u) => u.id === unitId)!
+  const cm = measures[unitId]
+  const total = cm * n
+  const pick = (id: keyof LabMeasures) => setUnitId(id)
+  const changeN = (v: number) => { setN(Math.min(9, Math.max(1, v))); onDone('practiced') }
+  const changeMeasure = (v: string) => {
+    if (v.trim() === '') return
+    const num = Number(v)
+    if (Number.isFinite(num) && num >= 1 && num <= 300) onMeasure(unitId, num)
+  }
   return (
-    <DemoFrame title="用身体尺估一估" prompt="一拃、一步、一脚都能当尺子。选一种，再选量了几次，算一算一共多长。" done={done}>
+    <DemoFrame title="用身体尺估一估" prompt="先用自己的尺量一量一拃、一步、一脚有多长，填进下面的数；再选一种量几次，算出总长。" level={level}>
       <div className="ml-actions">
         {BODY_UNITS.map((u) => (
-          <button key={u.id} className={`btn ${unit.id === u.id ? 'primary' : 'ghost'}`} onClick={() => pick(u)}>{u.label}</button>
+          <button key={u.id} className={`btn ${unitId === u.id ? 'primary' : 'ghost'}`} onClick={() => pick(u.id)}>{u.label}</button>
         ))}
       </div>
+      <div className="ml-actions">
+        <label>
+          我量的一{unit.label.slice(1)}是
+          <input
+            className="ml-measure-input"
+            type="number"
+            inputMode="decimal"
+            min={1}
+            max={300}
+            step={0.5}
+            value={cm}
+            aria-label={`我量的一${unit.label.slice(1)}长度（厘米）`}
+            onChange={(e) => changeMeasure(e.target.value)}
+          />{' '}
+          厘米
+        </label>
+        <span className="muted">（{unit.hint}，用尺子量自己的）</span>
+      </div>
+      <p className="muted">我的{unit.label}约 {cm} 厘米，不是所有小朋友都一样哦。</p>
       <div className="ml-actions">
         <span>量了</span>
         <button className="btn ghost" onClick={() => changeN(n - 1)} aria-label="少一次">−</button>
@@ -381,33 +429,33 @@ function BodyRulerDemo({ done, onDone }: { done: boolean; onDone: () => void }) 
         <button className="btn ghost" onClick={() => changeN(n + 1)} aria-label="多一次">+</button>
       </div>
       <Eq
-        key={`${unit.id}-${n}`}
-        hiddenLines={[`${unit.cm} × ${n} = □（厘米）`, `□ 厘米 和 100 厘米（1 米）比一比`]}
-        shownLines={[`${unit.cm} × ${n} = ${total}（厘米）`, `${total} 厘米 ${total < 100 ? '<' : total === 100 ? '=' : '>'} 100 厘米（1 米）`]}
+        key={`${unitId}-${cm}-${n}`}
+        hiddenLines={[`${cm} × ${n} = □（厘米）`, `□ 厘米 和 100 厘米（1 米）比一比`]}
+        shownLines={[`${cm} × ${n} = ${total}（厘米）`, `${total} 厘米 ${total < 100 ? '<' : total === 100 ? '=' : '>'} 100 厘米（1 米）`]}
         answer={total}
         hint="用身体尺的长度乘量了几次；100 厘米就是 1 米。"
-        note="身体尺是估测，实际长度要用尺子量一量。"
+        onCorrect={() => onDone('checked')}
+        note="每个人的身体尺不一样，身体尺是估测工具，实际长度要用标准尺子量一量。"
       />
     </DemoFrame>
   )
 }
 
 /* ---------- 7. 7～9 表内乘除法 ---------- */
-function MulTableDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
+function MulTableDemo({ level, onDone }: { level: LabLevel | null; onDone: MarkFn }) {
   const [cell, setCell] = useState({ r: 7, c: 8 })
   const [clicks, setClicks] = useState(0)
-  const [solvedCells, setSolvedCells] = useState<Set<string>>(new Set())
+  const [revealedCells, setRevealedCells] = useState<Set<string>>(new Set())
+  const [correctCells, setCorrectCells] = useState<Set<string>>(new Set())
   const product = cell.r * cell.c
   const pick = (r: number, c: number) => {
     setCell({ r, c })
-    setClicks((v) => {
-      const next = v + 1
-      if (next >= 3 && !done) onDone()
-      return next
-    })
+    const next = clicks + 1
+    setClicks(next)
+    if (next >= 3) onDone('practiced')
   }
   return (
-    <DemoFrame title="乘法口诀表点一点" prompt="点表格里的任意一格，看乘法算式和对应的两道除法算式。" done={done}>
+    <DemoFrame title="乘法口诀表点一点" prompt="点表格里的任意一格，独立算出乘法算式和对应的两道除法算式。算对 3 格才算检测通过。" level={level}>
       <div className="ml-table-wrap">
         <table className="ml-table">
           <thead>
@@ -423,7 +471,7 @@ function MulTableDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
                 {Array.from({ length: 9 }, (_, i) => {
                   const c = i + 1
                   const on = cell.r === r && cell.c === c
-                  const revealed = solvedCells.has(`${r}-${c}`)
+                  const revealed = revealedCells.has(`${r}-${c}`)
                   return (
                     <td key={c}>
                       <button className={`ml-tcell ${on ? 'on' : ''}`} onClick={() => pick(r, c)} aria-label={`${r} 乘 ${c}`}>
@@ -445,9 +493,16 @@ function MulTableDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
         hint={`想一想 ${cell.r} 和 ${cell.c} 的乘法口诀，先求出积。`}
         onReveal={() => {
           const key = `${cell.r}-${cell.c}`
-          setSolvedCells((prev) => (prev.has(key) ? prev : new Set(prev).add(key)))
+          setRevealedCells((prev) => (prev.has(key) ? prev : new Set(prev).add(key)))
         }}
-        note={`口诀：${cell.r}${cell.c}${product < 10 ? '得' : ''}${product}。${clicks < 3 ? `再点 ${3 - clicks} 格试试。` : ''}`}
+        onCorrect={() => {
+          const key = `${cell.r}-${cell.c}`
+          const next = new Set(correctCells)
+          next.add(key)
+          setCorrectCells(next)
+          if (next.size >= 3) onDone('checked')
+        }}
+        note={`口诀：${cell.r}${cell.c}${product < 10 ? '得' : ''}${product}。${correctCells.size < 3 ? `已独立算对 ${correctCells.size} 格，再算对 ${3 - correctCells.size} 格。` : '3 格独立算对，检测通过！'}`}
       />
     </DemoFrame>
   )
@@ -461,26 +516,29 @@ const REVIEW_QS = [
   { q: '63 个桃子平均分给 7 只猴子，每只分几个？', options: ['63 ÷ 7', '63 × 7', '63 − 7'], ans: 0, eq: '63 ÷ 7 = 9（个）', result: 9, why: '平均分，求每份多少，用除法。' },
 ]
 
-function ReviewDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
+function ReviewDemo({ level, onDone }: { level: LabLevel | null; onDone: MarkFn }) {
   const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
-  const [answered, setAnswered] = useState(0)
+  const [firstPicks, setFirstPicks] = useState<Record<number, number>>({})
   const q = REVIEW_QS[idx]
+  const answers = REVIEW_QS.map((x) => x.ans)
+  const answeredCount = Object.keys(firstPicks).length
+  const firstCorrectCount = REVIEW_QS.filter((x, i) => firstPicks[i] === x.ans).length
   const choose = (i: number) => {
-    if (picked !== null) return
+    if (picked !== null || firstPicks[idx] !== undefined) return
     setPicked(i)
-    setAnswered((v) => {
-      const next = v + 1
-      if (next >= REVIEW_QS.length && !done) onDone()
-      return next
-    })
+    const next = { ...firstPicks, [idx]: i }
+    setFirstPicks(next)
+    if (Object.keys(next).length >= REVIEW_QS.length) onDone('practiced')
+    if (isReviewIndependentPass(next, answers, REVIEW_QS.length)) onDone('checked')
   }
   const next = () => {
-    setPicked(null)
-    setIdx((i) => (i + 1) % REVIEW_QS.length)
+    const nextIdx = (idx + 1) % REVIEW_QS.length
+    setIdx(nextIdx)
+    setPicked(firstPicks[nextIdx] ?? null)
   }
   return (
-    <DemoFrame title="该用哪种运算？" prompt="先想数量关系，再选算式。不用背「多就加、少就减」。" done={done}>
+    <DemoFrame title="该用哪种运算？" prompt="先想数量关系，再选算式；选错会告诉你怎么想。4 道都独立选对才算检测通过。" level={level}>
       <div className="ml-qcard">
         <div className="ml-q">{idx + 1}. {q.q}</div>
         <div className="ml-options">
@@ -501,7 +559,7 @@ function ReviewDemo({ done, onDone }: { done: boolean; onDone: () => void }) {
       </div>
       <div className="ml-actions">
         <button className="btn primary" onClick={next} disabled={picked === null}>下一题 →</button>
-        <span className="muted">已做 {answered} / {REVIEW_QS.length} 题</span>
+        <span className="muted">首答 {answeredCount} 题 · 首答独立选对 {firstCorrectCount} / {REVIEW_QS.length} 题</span>
       </div>
       <Eq
         key={idx}
@@ -521,13 +579,21 @@ export function MathLabView({ initialUnit, onBack, onChange }: {
   onChange?: () => void
 }) {
   const [unit, setUnit] = useState(initialUnit && initialUnit >= 1 && initialUnit <= 8 ? initialUnit : 1)
-  const [doneUnits, setDoneUnits] = useState<number[]>(loadDone)
-  const done = doneUnits.includes(unit)
-  const markDone = () => {
-    if (doneUnits.includes(unit)) return
-    const next = [...doneUnits, unit].sort((a, b) => a - b)
-    setDoneUnits(next)
-    try { localStorage.setItem(LAB_KEY, JSON.stringify(next)) } catch { /* ignore */ }
+  const [lab, setLab] = useState<MathLabState>(getMathLab)
+  const unitKey = String(unit)
+  const level = lab.units[unitKey] ?? null
+  const summary = labSummary(lab)
+  const mark = (nextLevel: LabLevel) => {
+    const next = markLabUnit(lab, unitKey, nextLevel)
+    if (!next) return
+    setLab(next)
+    saveMathLab(next)
+    onChange?.()
+  }
+  const setMeasure = (key: keyof LabMeasures, value: number) => {
+    const next: MathLabState = { ...lab, measures: { ...lab.measures, [key]: value } }
+    setLab(next)
+    saveMathLab(next)
     onChange?.()
   }
   const title = useMemo(() => UNITS.find((u) => u.no === unit)?.title || '', [unit])
@@ -537,7 +603,7 @@ export function MathLabView({ initialUnit, onBack, onChange }: {
         <button className="back" onClick={onBack}>← 返回</button>
         <span className="topbar-title">🧪 数学实验室</span>
         <span style={{ flex: 1 }} />
-        <span className="muted">已通关 {doneUnits.length} / 8</span>
+        <span className="muted">已体验 {summary.practiced} / 8 · 已检测 {summary.completed} / 8{summary.migrated ? `（含已迁移 ${summary.migrated}）` : ''}</span>
       </div>
       <div className="subject-head math">
         <div>
@@ -551,24 +617,25 @@ export function MathLabView({ initialUnit, onBack, onChange }: {
             key={u.no}
             role="tab"
             aria-selected={unit === u.no}
-            className={`ml-tab ${unit === u.no ? 'active' : ''} ${doneUnits.includes(u.no) ? 'ok' : ''}`}
+            className={`ml-tab ${unit === u.no ? 'active' : ''} ${lab.units[String(u.no)] === 'checked' || lab.units[String(u.no)] === 'migrated' ? 'ok' : lab.units[String(u.no)] === 'practiced' ? 'practiced' : ''}`}
             onClick={() => setUnit(u.no)}
           >
             <span className="ml-tab-no">{u.no}</span>
             <span className="ml-tab-title">{u.title}</span>
-            {doneUnits.includes(u.no) ? <span className="mini-check">✓</span> : null}
+            {lab.units[String(u.no)] === 'checked' || lab.units[String(u.no)] === 'migrated' ? <span className="mini-check">✓</span>
+              : lab.units[String(u.no)] === 'practiced' ? <span className="ml-tab-state">体验</span> : null}
           </button>
         ))}
       </div>
       <h3 className="ml-unit-title">第 {unit} 单元 · {title}</h3>
-      {unit === 1 && <SortDemo done={done} onDone={markDone} />}
-      {unit === 2 && <ArrayDemo done={done} onDone={markDone} />}
-      {unit === 3 && <DivideDemo done={done} onDone={markDone} />}
-      {unit === 4 && <DirectionDemo done={done} onDone={markDone} />}
-      {unit === 5 && <RulerDemo done={done} onDone={markDone} />}
-      {unit === 6 && <BodyRulerDemo done={done} onDone={markDone} />}
-      {unit === 7 && <MulTableDemo done={done} onDone={markDone} />}
-      {unit === 8 && <ReviewDemo done={done} onDone={markDone} />}
+      {unit === 1 && <SortDemo level={level} onDone={mark} />}
+      {unit === 2 && <ArrayDemo level={level} onDone={mark} />}
+      {unit === 3 && <DivideDemo level={level} onDone={mark} />}
+      {unit === 4 && <DirectionDemo level={level} onDone={mark} />}
+      {unit === 5 && <RulerDemo level={level} onDone={mark} />}
+      {unit === 6 && <BodyRulerDemo level={level} onDone={mark} measures={lab.measures} onMeasure={setMeasure} />}
+      {unit === 7 && <MulTableDemo level={level} onDone={mark} />}
+      {unit === 8 && <ReviewDemo level={level} onDone={mark} />}
     </div>
   )
 }

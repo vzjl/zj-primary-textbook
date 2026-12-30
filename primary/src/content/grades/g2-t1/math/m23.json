@@ -126,7 +126,8 @@
       ],
       "answer": 1,
       "explain": "想九九八十一，9×9=81。",
-      "kpId": "MA-MUL-006"
+      "kpId": "MA-MUL-006",
+      "tier": "basic"
     },
     {
       "q": "七九的得数是多少？",
@@ -137,7 +138,8 @@
       ],
       "answer": 1,
       "explain": "想七九六十三，得63。",
-      "kpId": "MA-MUL-006"
+      "kpId": "MA-MUL-006",
+      "tier": "basic"
     },
     {
       "q": "下面哪个数不是9的乘法口诀中的积？",
@@ -148,7 +150,8 @@
       ],
       "answer": 2,
       "explain": "9的乘法口诀的积十位和个位相加都等于9，58不是。",
-      "kpId": "MA-LOG-004"
+      "kpId": "MA-LOG-004",
+      "tier": "variant"
     }
   ],
   "tip": "9的口诀积有规律：十位加个位都等于9。"

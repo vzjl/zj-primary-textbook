@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createFlow, chooseOption, summarize } from './src/quizFlow.ts'
+import { createFlow, chooseOption, summarize, buildLessonRecordInputs } from './src/quizFlow.ts'
 
 // 1) 首次答对
 {
@@ -44,6 +44,34 @@ import { createFlow, chooseOption, summarize } from './src/quizFlow.ts'
   assert.equal(locked.justSolved, false)
   assert.equal(locked.outcome, undefined)
   assert.equal(summarize(locked.flow).missed, 1)
+}
+
+// 4) 提示后答对写入诊断层：correct=true + hinted=true，不按错误扣分；显式 tier 优先
+{
+  const lesson = {
+    id: 'm01',
+    subject: 'math',
+    quiz: [
+      { kpId: 'MA-NUM-001', tier: 'basic' },
+      { kpId: 'MA-NUM-002', tier: 'transfer' },
+    ],
+  }
+  const inputs = buildLessonRecordInputs(lesson, ['hinted', 'missed'], 'g2-t1', '2026-12-28')
+  assert.equal(inputs.length, 2)
+  assert.equal(inputs[0].correct, true)
+  assert.equal(inputs[0].tags.hinted, true)
+  assert.equal(inputs[0].difficulty, 'basic')
+  assert.equal(inputs[1].correct, false)
+  assert.equal(inputs[1].tags.hinted, false)
+  assert.equal(inputs[1].difficulty, 'transfer')
+  assert.equal(inputs[0].questionKey, 'm01-q0')
+  // 旧内容未标注 tier 时才回退到位置规则
+  const legacy = buildLessonRecordInputs(
+    { id: 'c01', subject: 'chinese', quiz: [{ kpId: 'CN-FOU-001' }, { kpId: 'CN-FOU-002' }] },
+    ['first', 'first'], 'g2-t1', '2026-12-28',
+  )
+  assert.equal(legacy[0].difficulty, 'basic')
+  assert.equal(legacy[1].difficulty, 'variant')
 }
 
 console.log('test-quiz-flow: 全部通过')

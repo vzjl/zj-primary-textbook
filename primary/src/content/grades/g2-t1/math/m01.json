@@ -131,7 +131,8 @@
       ],
       "answer": 2,
       "explain": "圆形气球有5个，比其他都多。",
-      "kpId": "MA-LOG-001"
+      "kpId": "MA-LOG-001",
+      "tier": "basic"
     },
     {
       "q": "分类整理以后，有什么好处？",
@@ -142,7 +143,8 @@
       ],
       "answer": 1,
       "explain": "分类后每类有几个，一看就知道。",
-      "kpId": "MA-LOG-001"
+      "kpId": "MA-LOG-001",
+      "tier": "basic"
     },
     {
       "q": "下面哪种做法是分类整理？",
@@ -153,7 +155,8 @@
       ],
       "answer": 1,
       "explain": "把同类物品放在一起，就是分类整理。",
-      "kpId": "MA-LOG-001"
+      "kpId": "MA-LOG-001",
+      "tier": "variant"
     }
   ],
   "tip": "分类前先想好按什么标准分，再一类一类地数。"

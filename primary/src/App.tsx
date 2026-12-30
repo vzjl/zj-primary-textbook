@@ -20,9 +20,10 @@ import { CnPracticeView } from './ChinesePractice'
 import type { V1Phase } from './v1Model'
 import { Figure } from './visuals'
 import { ExplainPanel } from './LessonExplain'
+import textbookInfo from './content/grades/g2-t1/textbook.json'
 import { findD0, kpsOfLesson } from './diagContent'
 import { localDate, recordAnswer } from './diagnosis'
-import { chooseOption, createFlow, summarize, type QuizFlow, type QuizSummary } from './quizFlow'
+import { buildLessonRecordInputs, chooseOption, createFlow, summarize, type QuizFlow, type QuizSummary } from './quizFlow'
 
 type PaperMode = 'full' | 'wrong'
 type View =
@@ -215,8 +216,8 @@ export function App() {
         mode={view.mode}
         wrongItems={wrongs}
         onBack={() => setView({ kind: 'subject', subject: paper.subject })}
-        onFinish={(score, total, newWrongs, fixedKeys) => {
-          saveRec(paper.id, { done: true, paperScore: score, paperTotal: total })
+        onFinish={(score, total, newWrongs, fixedKeys, pendingCount) => {
+          saveRec(paper.id, { done: true, paperScore: score, paperTotal: total, paperPending: pendingCount })
           if (view.mode === 'wrong') {
             for (const key of fixedKeys) markWrongRight(paper.subject, gradeId, paper.id, key)
           } else {
@@ -269,7 +270,8 @@ function PaperList({ gradeId, onOpenPaper }: { gradeId: string; onOpenPaper: (id
                   <span className="pe-title">{p.title}</span>
                   <span className="pe-sub">
                     {SUBJECT_NAME[p.subject]}
-                    {r.done ? ` · 得分 ${r.paperScore}/${r.paperTotal}` : ' · 还没做'}
+                    {p.track === 'supplement' ? ' · 补充练习（非同步诊断）' : p.track === 'sync' ? ' · 教材同步' : ''}
+                    {r.done ? ` · 得分 ${r.paperScore}/${r.paperTotal}${r.paperPending ? ` · 待确认 ${r.paperPending} 题` : ''}` : ' · 还没做'}
                     {n > 0 ? ` · ❌ 错题 ${n}` : ''}
                   </span>
                 </span>
@@ -303,6 +305,7 @@ function Home({ gradeId, onGrade, onPick, onOpenPaper, onWrongBook, onDiag, onCh
         <div className="logo">拾阶小学</div>
         <h1>{g.name} · 互动教材</h1>
         <p className="sub">会讲解 · 能动手 · 纯离线</p>
+        <p className="textbook-baseline">教材基线：{textbookInfo.region} · {textbookInfo.publisher} · {textbookInfo.edition} · {textbookInfo.term}（已确认）</p>
       </header>
       {grades.length > 1 && (
         <div className="grade-switch">
@@ -560,7 +563,7 @@ function SubjectView(props: {
                     <span className="lc-no">卷</span>
                     <span className="lc-main">
                       <span className="lc-title">{p.title}</span>
-                      <span className="lc-sub">{r.done ? `得分 ${r.paperScore}/${r.paperTotal}` : '还没做 · 点我闯关'}{n > 0 ? ` · ❌ ${n} 道错题` : ''}</span>
+                      <span className="lc-sub">{r.done ? `得分 ${r.paperScore}/${r.paperTotal}${r.paperPending ? ` · 待确认 ${r.paperPending} 题` : ''}` : '还没做 · 点我闯关'}{n > 0 ? ` · ❌ ${n} 道错题` : ''}</span>
                     </span>
                     <span className="lc-state">{r.done ? '✓' : '›'}</span>
                   </button>
@@ -761,26 +764,13 @@ function LessonView(props: {
           onFinish={(res) => {
             setQuizScore({ right: res.first, total: res.total, hinted: res.hinted, missed: res.missed })
             saveRec(lesson.id, { done: true, score: res.first, hinted: res.hinted > 0 })
-            // 写入诊断层：把本节检测题按知识点记录作答（第一题基础，最后一题变式）
+            // 写入诊断层：口径与 D0 / 九步一致——提示后答对仍是正确，带 hinted 标记；
+            // 难度优先取题目 JSON 的 tier，不再按题目在数组中的位置推断。
             const kps = kpsOfLesson(lesson.id)
-            const qs = lesson.quiz
             if (kps.length > 0) {
-              qs.forEach((q, qi) => {
-                const kpId = q.kpId
-                const difficulty = qi === qs.length - 1 && qs.length > 1 ? 'variant' : 'basic'
-                recordAnswer({
-                  gradeId,
-                  subject: lesson.subject,
-                  kpId,
-                  lessonId: lesson.id,
-                  questionKey: `${lesson.id}-q${qi}`,
-                  correct: res.outcomes[qi] === 'first',
-                  tags: { hinted: res.outcomes[qi] === 'hinted' },
-                  difficulty,
-                  estSec: 30,
-                  today: localDate(),
-                })
-              })
+              for (const input of buildLessonRecordInputs(lesson, res.outcomes, gradeId, localDate())) {
+                recordAnswer(input)
+              }
             }
             onChange()
           }}

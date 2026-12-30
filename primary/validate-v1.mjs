@@ -41,6 +41,31 @@ for (const p of mapPoints) {
     if (pre === p.kpId) err(`v1-map: ${p.kpId} 前置依赖自身`)
   }
   if (!['二上', '二下', '前置（一上）'].includes(p.textbook)) err(`v1-map: ${p.kpId} textbook 非法：${p.textbook}`)
+  if (p.track !== undefined && !['sync', 'supplement'].includes(p.track)) err(`v1-map: ${p.kpId} track 非法：${p.track}`)
+}
+
+// 前置依赖图必须是有向无环图：发现环直接报错，避免知识地图出现互相依赖。
+{
+  const state = new Map() // 0=未访问 1=访问中 2=已完成
+  const stack = []
+  const reported = new Set()
+  const visit = (id) => {
+    state.set(id, 1)
+    stack.push(id)
+    for (const pre of mapById.get(id)?.prerequisites || []) {
+      if (!mapById.has(pre)) continue
+      if (state.get(pre) === 1) {
+        const cycle = [...stack.slice(stack.indexOf(pre)), pre].join(' → ')
+        if (!reported.has(cycle)) {
+          reported.add(cycle)
+          err(`v1-map: 前置依赖成环：${cycle}`)
+        }
+      } else if (!state.get(pre)) visit(pre)
+    }
+    stack.pop()
+    state.set(id, 2)
+  }
+  for (const p of mapPoints) if (!state.get(p.kpId)) visit(p.kpId)
 }
 
 const EXPECT = {

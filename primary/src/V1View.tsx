@@ -3,6 +3,7 @@ import type { Subject } from './types'
 import { SUBJECT_NAME } from './content'
 import manualMd from './content/grades/g2-t1/diagnosis/v1-manual.md?raw'
 import { Stem } from './Stem'
+import { kpInLessons } from './diagContent'
 import {
   V1_DOMAIN_NAME, v1Kp, v1KpName, v1Map, v1PaperOf, v1PaperSubjects, v1Points,
   type V1Item, type V1Paper, type V1Point,
@@ -328,6 +329,9 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
         <section className="diag-card">
           <h2>{paper.title}</h2>
           <p>{paper.intro}</p>
+          {paper.items.some((it) => it.bLayer || !kpInLessons(it.kpId)) ? (
+            <p className="paper-track-note supplement">标注「补充 · 不计同步」的题目来自其他版本或衔接内容，只作了解，不计入当前教材的掌握度与复习计划。</p>
+          ) : null}
           <div className="v1-intro-grid">
             <div><span>题量</span><strong>{paper.items.length} 题</strong></div>
             <div><span>总分</span><strong>{paper.modules.reduce((s, m) => s + m.points, 0)} 分</strong></div>
@@ -413,7 +417,7 @@ function V1PaperView({ subject, phase: initialPhase, onBack, onChange }: {
               <span className="v1-no">{item.no}</span>
               <span className="v1-badge">{v1KpName(item.kpId)}</span>
               {item.tag ? <span className="v1-badge soft">{item.tag}</span> : null}
-              {item.bLayer ? <span className="v1-badge b">补齐内容</span> : null}
+              {item.bLayer || !kpInLessons(item.kpId) ? <span className="v1-badge b">补充 · 不计同步</span> : null}
               <span className="v1-pts">{item.points} 分</span>
             </div>
             {psg ? (
@@ -655,9 +659,10 @@ function V1MapView({ onBack, onOpenPaper, onStartNine, onChange }: {
                   <span className="v1-point-id">{p.kpId}</span>
                   <span className={`v1-kp-tag st-${st}`}>{V1_KP_STATUS_NAME[st]}</span>
                   <span className="v1-badge soft">{p.subject === 'chinese' ? '语文' : '数学'} · {p.domain} · {p.textbook}</span>
+                  {p.track === 'supplement' ? <span className="v1-badge b">补充 · 不计同步</span> : null}
                 </summary>
                 <div className="v1-point-body">
-                  <div className="v1-kv"><span>能力要求</span><strong>{p.ability}{p.status ? ` · 状态：${p.status}` : ''}{p.status === '补齐' ? '（补齐课程包，需确认学校教材）' : ''}</strong></div>
+                  <div className="v1-kv"><span>能力要求</span><strong>{p.ability}{p.status ? ` · 状态：${p.status}` : ''}{p.status === '补齐' ? '（经典版/补充内容，不计入 2025 新版同步诊断）' : ''}</strong></div>
                   {p.prerequisites.length > 0 && (
                     <div className="v1-kv"><span>前置依赖</span><strong>{p.prerequisites.map((id) => `${v1KpName(id)}（${id}）`).join('；')}</strong></div>
                   )}

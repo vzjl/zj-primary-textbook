@@ -98,22 +98,22 @@ ok('毕业：复习任务跨日答对 5 次 → stage5', (() => {
 // 6a) 普通练习/同题重复/同日重复不推进复习
 {
   d.resetLayer()
-  const wrong = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p0', correct: false, difficulty: 'basic', estSec: 20, today: '2026-12-21', readMiss: true })
+  const wrong = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'p0', correct: false, difficulty: 'basic', estSec: 20, today: '2026-12-21', readMiss: true })
   ok('普通练习答错仍入队（明天复习）', wrong.review && wrong.review.stage === 1 && wrong.review.dueDate === '2026-12-22', JSON.stringify(wrong.review))
 
-  const practice = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p1', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22' })
-  ok('普通练习答对不推进复习阶段', practice.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-NUM-003').stage === 1, JSON.stringify(practice.review))
+  const practice = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'p1', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22' })
+  ok('普通练习答对不推进复习阶段', practice.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-MUL-006').stage === 1, JSON.stringify(practice.review))
 
-  const session = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p2', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22', reviewSessionId: 'rev-A' })
+  const session = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'p2', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22', reviewSessionId: 'rev-A' })
   ok('计划复习任务答对才推进（1→2）', session.review && session.review.stage === 2, JSON.stringify(session.review))
 
-  const sameDay = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p3', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22', reviewSessionId: 'rev-A' })
-  ok('同日已有复习记录不再推进', sameDay.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-NUM-003').stage === 2)
+  const sameDay = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'p3', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-22', reviewSessionId: 'rev-A' })
+  ok('同日已有复习记录不再推进', sameDay.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-MUL-006').stage === 2)
 
-  const repeatQ = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p2', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-23', reviewSessionId: 'rev-B' })
-  ok('同题重复答对不算新证据、不推进', repeatQ.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-NUM-003').stage === 2)
+  const repeatQ = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'p2', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-23', reviewSessionId: 'rev-B' })
+  ok('同题重复答对不算新证据、不推进', repeatQ.review === undefined && d.reviewOf('g2-t1').find((r) => r.kpId === 'MA-MUL-006').stage === 2)
 
-  const freshQ = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-NUM-003', questionKey: 'p4', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-23', reviewSessionId: 'rev-C' })
+  const freshQ = d.recordAnswer({ gradeId: 'g2-t1', subject: 'math', kpId: 'MA-MUL-006', questionKey: 'p4', correct: true, difficulty: 'basic', estSec: 20, today: '2026-12-23', reviewSessionId: 'rev-C' })
   ok('跨日新题复习答对继续推进（2→3）', freshQ.review && freshQ.review.stage === 3, JSON.stringify(freshQ.review))
 }
 

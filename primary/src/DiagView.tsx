@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Subject } from './types'
-import { d0Papers, kpCatalog, kpName, kpSubject, type D0Item, type D0Paper } from './diagContent'
+import { d0Papers, kpCatalog, kpInLessons, kpName, kpSubject, type D0Item, type D0Paper } from './diagContent'
 import {
   ERROR_TAG_ACTION, ERROR_TAG_NAME, STATE_NAME, DIFF_NAME, STATE_ORDER,
   buildDailyPlan, buildWeeklyReport, getLayer, getProfile, getMastery, localDate, recordAnswer,
@@ -55,6 +55,7 @@ function D0ItemView({
         <span className="qno">{item.no}</span>
         <span className="d0-tier">{DIFF_NAME[item.tier]}</span>
         {item.oral ? <span className="d0-tier oral">口语</span> : null}
+        {!kpInLessons(item.kpId) ? <span className="d0-tier b">补充 · 不计同步</span> : null}
         <Stem text={item.stem} />
       </div>
       {passage ? (
@@ -268,6 +269,9 @@ function D0View({ paper, gradeId, onDone, onBack }: {
         <span className="topbar-title">{paper.title}</span>
       </div>
       <div className="intro-card"><span className="mascot">🦉</span><p>{paper.intro}</p></div>
+      {paper.items.some((it) => !kpInLessons(it.kpId)) ? (
+        <p className="paper-track-note supplement">标注「补充 · 不计同步」的题目来自其他版本或衔接内容，只作了解，不计入当前教材的掌握度与复习计划。</p>
+      ) : null}
       <div className="d0-progress">
         <span>共 {total} 题 · 已作答 {doneN} 题 · 预计 {paper.estMin} 分钟</span>
         <div className="d0-bar"><span style={{ width: `${Math.round((doneN / total) * 100)}%` }} /></div>

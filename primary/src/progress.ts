@@ -1,6 +1,7 @@
 import { cleanLayer, getLayer, replaceLayer, type DiagnosisLayer } from './diagnosis.ts'
+import type { LabLevel, LabMeasures, MathLabState } from './mathlabModel.ts'
 
-export type Rec = { hands?: boolean; done?: boolean; score?: number; hinted?: boolean; paperScore?: number; paperTotal?: number }
+export type Rec = { hands?: boolean; done?: boolean; score?: number; hinted?: boolean; paperScore?: number; paperTotal?: number; paperPending?: number }
 
 /** 错题的失败阶段（参考 QiMath 的 errorKind）：错在哪一步，比「粗心」更有用。 */
 export type FailStage = 'answer' | 'order' | 'calculation' | 'unit' | 'reading' | 'help'
@@ -36,6 +37,7 @@ export interface WrongItem {
 
 const KEY = 'zj-primary-v1'
 const WRONG_KEY = 'zj-primary-wrong-v1'
+const LAB_KEY = 'zj-primary-mathlab-v1'
 const FORMAT = 'zj-primary-progress'
 const VERSION = 3
 const MAX_BACKUP_BYTES = 512 * 1024
@@ -54,6 +56,7 @@ function cleanRec(v: unknown): Rec {
   if (typeof r.score === 'number' && Number.isSafeInteger(r.score) && r.score >= 0 && r.score <= MAX_SCORE) out.score = r.score
   if (typeof r.paperScore === 'number' && Number.isFinite(r.paperScore) && r.paperScore >= 0 && r.paperScore <= MAX_SCORE) out.paperScore = r.paperScore
   if (typeof r.paperTotal === 'number' && Number.isSafeInteger(r.paperTotal) && r.paperTotal > 0 && r.paperTotal <= MAX_SCORE) out.paperTotal = r.paperTotal
+  if (typeof r.paperPending === 'number' && Number.isSafeInteger(r.paperPending) && r.paperPending >= 0 && r.paperPending <= MAX_SCORE) out.paperPending = r.paperPending
   return out
 }
 
@@ -65,6 +68,113 @@ function cleanAll(v: unknown): Record<string, Rec> {
     out[id] = cleanRec(rec)
   }
   return out
+}
+
+/** 数学实验室：units 区分「已体验（操作完成）」「已检测（算式答对）」「已迁移（换情境）」，不把点过按钮当掌握。 */
+export type { LabLevel, LabMeasures, MathLabState } from './mathlabModel.ts'
+
+const LAB_UNIT_IDS = ['1', '2', '3', '4', '5', '6', '7', '8']
+const LAB_MEASURE_KEYS: (keyof LabMeasures)[] = ['zha', 'bu', 'jiao']
+
+function emptyMathLab(): MathLabState {
+  return { units: {}, measures: { zha: 12, bu: 50, jiao: 20 } }
+}
+
+function cleanMeasure(v: unknown, fallback: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 300 ? Math.round(v * 10) / 10 : fallback
+}
+
+/** 宽松读取本机存储：兼容旧版数字数组（视为只完成过操作）。 */
+function loadMathLab(): MathLabState {
+  const out = emptyMathLab()
+  try {
+    const raw = JSON.parse(localStorage.getItem(LAB_KEY) || 'null')
+    if (Array.isArray(raw)) {
+      for (const n of raw) if (Number.isInteger(n) && n >= 1 && n <= 8) out.units[String(n)] = 'practiced'
+    } else if (raw && typeof raw === 'object') {
+      const r = raw as Record<string, unknown>
+      for (const id of LAB_UNIT_IDS) {
+        const lv = (r.units as Record<string, unknown> | undefined)?.[id]
+        if (lv === 'practiced' || lv === 'checked' || lv === 'migrated') out.units[id] = lv
+      }
+      if (r.measures && typeof r.measures === 'object') {
+        const m = r.measures as Record<string, unknown>
+        for (const k of LAB_MEASURE_KEYS) out.measures[k] = cleanMeasure(m[k], out.measures[k])
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return out
+}
+
+/** 备份导入用严格校验：任何不合法内容整份拒绝，不做静默丢弃。 */
+function parseMathLabBackup(v: unknown): MathLabState | null {
+  const out = emptyMathLab()
+  if (Array.isArray(v)) {
+    for (const n of v) {
+      if (!Number.isInteger(n) || n < 1 || n > 8) return null
+      out.units[String(n)] = 'practiced'
+    }
+    return out
+  }
+  if (typeof v !== 'object' || v === null) return null
+  const r = v as Record<string, unknown>
+  for (const k of Object.keys(r)) {
+    if (k !== 'units' && k !== 'measures') return null
+  }
+  if (r.units !== undefined) {
+    if (typeof r.units !== 'object' || r.units === null || Array.isArray(r.units)) return null
+    for (const [id, lv] of Object.entries(r.units as Record<string, unknown>)) {
+      if (!LAB_UNIT_IDS.includes(id)) return null
+      if (lv !== 'practiced' && lv !== 'checked' && lv !== 'migrated') return null
+      out.units[id] = lv
+    }
+  }
+  if (r.measures !== undefined) {
+    if (typeof r.measures !== 'object' || r.measures === null || Array.isArray(r.measures)) return null
+    for (const [k, n] of Object.entries(r.measures as Record<string, unknown>)) {
+      if (!LAB_MEASURE_KEYS.includes(k as keyof LabMeasures)) return null
+      if (typeof n !== 'number' || !Number.isFinite(n) || n < 1 || n > 300) return null
+      out.measures[k as keyof LabMeasures] = Math.round(n * 10) / 10
+    }
+  }
+  return out
+}
+
+let mathlab: MathLabState = loadMathLab()
+
+/** 读取数学实验室进度（返回副本，避免调用方直接改内部状态）。 */
+export function getMathLab(): MathLabState {
+  return {
+    units: { ...mathlab.units },
+    measures: { ...mathlab.measures },
+  }
+}
+
+/** 保存数学实验室进度：unit 级别只能升级（practiced → checked → migrated）。 */
+export function saveMathLab(next: MathLabState) {
+  const clean = emptyMathLab()
+  for (const id of LAB_UNIT_IDS) {
+    const lv = next.units[id]
+    if (lv === 'practiced' || lv === 'checked' || lv === 'migrated') clean.units[id] = lv
+  }
+  for (const k of LAB_MEASURE_KEYS) clean.measures[k] = cleanMeasure(next.measures[k], mathlab.measures[k])
+  mathlab = clean
+  try {
+    localStorage.setItem(LAB_KEY, JSON.stringify(mathlab))
+  } catch {
+    /* ignore */
+  }
+}
+
+export function resetMathLab() {
+  mathlab = emptyMathLab()
+  try {
+    localStorage.removeItem(LAB_KEY)
+  } catch {
+    /* ignore */
+  }
 }
 
 function str(v: unknown, max = 2000): string {
@@ -248,6 +358,7 @@ export function exportRecs(): string {
       records: memory,
       wrong,
       diagnosis: getLayer(),
+      mathlab: getMathLab(),
     },
     null,
     1,
@@ -272,8 +383,12 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
   if (b.format !== FORMAT) throw new Error('这不是拾阶小学的学习进度备份。')
   if (b.version !== 1 && b.version !== 2 && b.version !== VERSION) throw new Error('备份版本与本教材不兼容。')
   for (const k of Object.keys(b)) {
-    if (!['format', 'version', 'exportedAt', 'records', 'wrong', 'diagnosis'].includes(k)) throw new Error('备份里含有无法识别的字段：' + k)
+    if (!['format', 'version', 'exportedAt', 'records', 'wrong', 'diagnosis', 'mathlab'].includes(k)) throw new Error('备份里含有无法识别的字段：' + k)
   }
+  const labBackup = b.mathlab !== undefined ? parseMathLabBackup(b.mathlab) : null
+  if (b.mathlab !== undefined && labBackup === null) throw new Error('备份里的数学实验室数据格式不对。')
+  const hasLabData = !!labBackup && (Object.keys(labBackup.units).length > 0
+    || labBackup.measures.zha !== 12 || labBackup.measures.bu !== 50 || labBackup.measures.jiao !== 20)
   if (b.diagnosis !== undefined) {
     if (typeof b.diagnosis !== 'object' || b.diagnosis === null || Array.isArray(b.diagnosis)) throw new Error('备份里的诊断数据格式不对。')
   }
@@ -281,16 +396,23 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
   if (b.diagnosis !== undefined) {
     const dg = b.diagnosis as Record<string, unknown>
     const v1 = dg.v1 && typeof dg.v1 === 'object' && !Array.isArray(dg.v1) ? (dg.v1 as Record<string, unknown>) : null
+    const sup = dg.supplement && typeof dg.supplement === 'object' && !Array.isArray(dg.supplement) ? (dg.supplement as Record<string, unknown>) : null
+    const hasSupData = !!sup && (
+      (Array.isArray(sup.answers) && sup.answers.length > 0)
+      || (Array.isArray(sup.reviewPlan) && sup.reviewPlan.length > 0)
+      || (sup.mastery && typeof sup.mastery === 'object' && !Array.isArray(sup.mastery) && Object.keys(sup.mastery as object).length > 0)
+    )
     hasDiagData = !!(
       (v1 && ((Array.isArray(v1.runs) && v1.runs.length > 0) || (Array.isArray(v1.wrongChars) && v1.wrongChars.length > 0) || (Array.isArray(v1.practice) && v1.practice.length > 0)))
       || (Array.isArray(dg.answers) && dg.answers.length > 0)
       || (Array.isArray(dg.reviewPlan) && dg.reviewPlan.length > 0)
       || (dg.mastery && typeof dg.mastery === 'object' && !Array.isArray(dg.mastery) && Object.keys(dg.mastery as object).length > 0)
+      || hasSupData
     )
   }
   if (typeof b.records !== 'object' || b.records === null || Array.isArray(b.records)) throw new Error('备份里没有学习进度记录。')
   const entries = Object.entries(b.records as Record<string, unknown>)
-  if (entries.length === 0 && !(Array.isArray(b.wrong) && b.wrong.length > 0) && !hasDiagData) throw new Error('备份里没有学习进度记录。')
+  if (entries.length === 0 && !(Array.isArray(b.wrong) && b.wrong.length > 0) && !hasDiagData && !hasLabData) throw new Error('备份里没有学习进度记录。')
   if (entries.length > MAX_RECORDS) throw new Error('备份里的记录太多，无法导入。')
   for (const [id, rec] of entries) {
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('备份里有无法识别的课时编号：' + id.slice(0, 20))
@@ -302,6 +424,8 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
         if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > MAX_SCORE) throw new Error(`记录 ${id} 的 ${k} 无效。`)
       } else if (k === 'paperScore') {
         if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > MAX_SCORE) throw new Error(`记录 ${id} 的 paperScore 无效。`)
+      } else if (k === 'paperPending') {
+        if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > MAX_SCORE) throw new Error(`记录 ${id} 的 paperPending 无效。`)
       } else throw new Error(`记录 ${id} 含有无法识别的字段：${k}`)
     }
   }
@@ -320,7 +444,7 @@ export function previewRecs(raw: string): { records: number; wrong: number } {
 /** 用备份内容替换本机全部进度。先调用 previewRecs 校验。 */
 export function importRecs(raw: string): number {
   const info = previewRecs(raw)
-  const data = JSON.parse(raw) as { records: Record<string, unknown>; wrong?: unknown[]; diagnosis?: unknown }
+  const data = JSON.parse(raw) as { records: Record<string, unknown>; wrong?: unknown[]; diagnosis?: unknown; mathlab?: unknown }
   // 导入前留一份快照，导入后发现不对还能从 localStorage 找回
   try {
     localStorage.setItem(BEFORE_IMPORT_KEY, JSON.stringify({ records: memory, wrong, at: new Date().toISOString() }))
@@ -331,5 +455,9 @@ export function importRecs(raw: string): number {
   persistWrong()
   // 诊断层：有 diagnosis 则清洗后导入；旧备份（v1/v2，无 diagnosis）视为空诊断层，不清空已有诊断数据
   if (data.diagnosis !== undefined) replaceLayer(cleanLayer(data.diagnosis))
+  if (data.mathlab !== undefined) {
+    const lab = parseMathLabBackup(data.mathlab)
+    if (lab) saveMathLab(lab)
+  }
   return info.records
 }

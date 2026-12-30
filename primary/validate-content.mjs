@@ -75,6 +75,8 @@ function checkQuiz(subject, file, lesson) {
     if (!isStr(q.explain)) fail(subject, file, `${p}.explain 必填`)
     if (q.hint !== undefined && !isStr(q.hint)) fail(subject, file, `${p}.hint 若存在须非空字符串`)
     if (!isStr(q.kpId)) fail(subject, file, `${p}.kpId 必填（题目对应的知识点）`)
+    if (q.tier !== undefined && !['basic', 'variant', 'transfer'].includes(q.tier))
+      fail(subject, file, `${p}.tier 若存在须为 basic / variant / transfer`)
   })
 }
 
@@ -183,6 +185,8 @@ function validatePaper(file, data) {
   if (!isInt(data.order, 1, 999)) P('order 需 1–999')
   if (!isStr(data.title)) P('title 必填')
   if (!isStr(data.intro)) P('intro 必填')
+  if (data.track !== undefined && !['sync', 'supplement'].includes(data.track)) P('track 若存在须为 sync / supplement')
+  if (data.textbookNote !== undefined && !isStr(data.textbookNote)) P('textbookNote 若存在须非空字符串')
   if (!Array.isArray(data.sections) || data.sections.length < 1) return P('sections 至少 1 个')
   let total = 0
   data.sections.forEach((sec, si) => {
@@ -197,6 +201,9 @@ function validatePaper(file, data) {
       if (!isStr(q.explain)) P(`${p}.explain 必填`)
       if (q.label !== undefined && !isStr(q.label)) P(`${p}.label 若存在须非空字符串`)
       if (q.hint !== undefined && !isStr(q.hint)) P(`${p}.hint 若存在须非空字符串`)
+      if (q.kpId !== undefined && !isStr(q.kpId)) P(`${p}.kpId 若存在须非空字符串`)
+      if (q.tier !== undefined && !['basic', 'variant', 'transfer'].includes(q.tier)) P(`${p}.tier 若存在须为 basic / variant / transfer`)
+      if (q.assess !== undefined && !['auto', 'parent'].includes(q.assess)) P(`${p}.assess 若存在须为 auto / parent`)
       switch (q.type) {
         case 'fill': {
           if (!Array.isArray(q.answers) || q.answers.length < 1) P(`${p}.answers 至少 1 空`)
@@ -219,6 +226,7 @@ function validatePaper(file, data) {
           break
         case 'draw':
           if (q.guide !== undefined && !isStr(q.guide)) P(`${p}.guide 若存在须非空字符串`)
+          if (q.assess !== undefined && q.assess !== 'parent') P(`${p}.assess 动手题须为 parent（家长确认）`)
           break
       }
     })

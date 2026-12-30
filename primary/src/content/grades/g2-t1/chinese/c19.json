@@ -102,7 +102,8 @@
       ],
       "answer": 0,
       "explain": "青蛙坐在井里，井口挡住了它的视线。",
-      "kpId": "CN-REA-005"
+      "kpId": "CN-REA-005",
+      "tier": "basic"
     },
     {
       "q": "“无边无际”是什么意思？",
@@ -113,7 +114,8 @@
       ],
       "answer": 1,
       "explain": "无边无际就是宽广得看不到边。",
-      "kpId": "CN-SEN-001"
+      "kpId": "CN-SEN-001",
+      "tier": "basic"
     },
     {
       "q": "小鸟最后劝青蛙做什么？",
@@ -124,7 +126,8 @@
       ],
       "answer": 0,
       "explain": "小鸟说：不信，你跳出井来看一看吧。",
-      "kpId": "CN-FOU-006"
+      "kpId": "CN-FOU-006",
+      "tier": "variant"
     }
   ],
   "tip": "读书要多看多想，可别做“坐井观天”的小青蛙。"

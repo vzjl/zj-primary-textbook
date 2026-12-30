@@ -36,6 +36,38 @@ export interface ChooseResult {
   summary: QuizSummary
 }
 
+export type QuizTier = 'basic' | 'variant' | 'transfer'
+
+/**
+ * 把一次课时检测的结果转成诊断层输入。
+ * 口径与 D0 / 九步一致：提示后答对仍是「正确」，但要带 hinted 标记，
+ * 由诊断引擎降低独立性权重；只有两次都错（missed）才算错误。
+ * 题目难度优先读内容里显式标注的 tier，未标注才回退到旧规则（兼容旧内容）。
+ */
+export function buildLessonRecordInputs(
+  lesson: { id: string; subject: 'math' | 'chinese'; quiz: { kpId: string; tier?: QuizTier }[] },
+  outcomes: (QuizOutcome | undefined)[],
+  gradeId: string,
+  today: string,
+) {
+  return lesson.quiz.map((q, qi) => {
+    const outcome = outcomes[qi]
+    const difficulty: QuizTier = q.tier ?? (qi === lesson.quiz.length - 1 && lesson.quiz.length > 1 ? 'variant' : 'basic')
+    return {
+      gradeId,
+      subject: lesson.subject,
+      kpId: q.kpId,
+      lessonId: lesson.id,
+      questionKey: `${lesson.id}-q${qi}`,
+      correct: outcome !== 'missed',
+      tags: { hinted: outcome === 'hinted' },
+      difficulty,
+      estSec: 30,
+      today,
+    }
+  })
+}
+
 export function createFlow(n: number): QuizFlow {
   return { items: Array.from({ length: Math.max(0, n) }, () => ({ wrong: [], solved: false })) }
 }

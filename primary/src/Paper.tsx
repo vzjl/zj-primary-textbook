@@ -4,90 +4,18 @@ import type { WrongItem } from './progress'
 import { Figure } from './visuals'
 import { TapFill } from './TapAnswer'
 import { Stem } from './Stem'
+import {
+  type GradedPaper,
+  type PaperAnswer,
+  gradePaper,
+  itemState,
+  judgeQuestion as judge,
+  paperAnswerText as answerText,
+  paperCorrectText as correctText,
+  roundScore,
+} from './paperGrading'
 
-type Answer = string | number | boolean | string[] | null
-
-/** 规范化文本：去首尾空格、全角转半角、统一大小写。 */
-function norm(s: string): string {
-  return s
-    .trim()
-    .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    .replace(/　/g, ' ')
-    .toLowerCase()
-}
-
-function totalScore(paper: Paper): number {
-  return paper.sections.reduce((n, s) => n + s.questions.reduce((m, q) => m + q.score, 0), 0)
-}
-
-function scoreOf(q: PaperQuestion): number {
-  return q.score
-}
-
-/** 判定一题。返回 [得分, 逐空对错]。 */
-function judge(q: PaperQuestion, ans: Answer): [number, boolean[]] {
-  const blanks = q.type === 'fill' ? q.answers.length : 1
-  switch (q.type) {
-    case 'fill': {
-      const vals = Array.isArray(ans) ? ans : []
-      const per = q.score / blanks
-      const flags = q.answers.map((opts, i) => opts.some((o) => norm(o) === norm(String(vals[i] ?? ''))))
-      return [flags.filter(Boolean).length * per, flags]
-    }
-    case 'judge':
-      return [ans === q.answer ? q.score : 0, [ans === q.answer]]
-    case 'choice':
-      return [ans === q.answer ? q.score : 0, [ans === q.answer]]
-    case 'sort': {
-      const chosen = Array.isArray(ans) ? ans : []
-      const ok = chosen.length === q.answer.length && q.answer.every((v, i) => v === chosen[i])
-      return [ok ? q.score : 0, [ok]]
-    }
-    case 'draw':
-      // 操作题由孩子自己确认完成，点「我做完了」即算完成。
-      return [ans === 'done' ? q.score : 0, [ans === 'done']]
-  }
-}
-
-function isCorrect(q: PaperQuestion, ans: Answer): boolean {
-  const [, flags] = judge(q, ans)
-  return flags.length > 0 && flags.every(Boolean)
-}
-
-/** 把一道题的可读答案转成文本，用于写进错题本。 */
-function answerText(q: PaperQuestion, ans: Answer): string {
-  switch (q.type) {
-    case 'fill': {
-      const vals = Array.isArray(ans) ? ans : []
-      return vals.map((v, i) => (v === '' || v === undefined || v === null ? `__${i + 1}__` : String(v))).join('、')
-    }
-    case 'judge':
-      return ans === true ? '√ 对' : ans === false ? '× 错' : '未作答'
-    case 'choice': {
-      if (typeof ans !== 'number') return '未作答'
-      return q.options[ans] ?? `选项 ${ans + 1}`
-    }
-    case 'sort':
-      return Array.isArray(ans) && ans.length > 0 ? ans.join(' → ') : '未作答'
-    case 'draw':
-      return ans === 'done' ? '已完成动手操作' : '未作答'
-  }
-}
-
-function correctText(q: PaperQuestion): string {
-  switch (q.type) {
-    case 'fill':
-      return q.answers.map((opts) => opts[0] ?? '').join('、')
-    case 'judge':
-      return q.answer ? '√ 对' : '× 错'
-    case 'choice':
-      return q.options[q.answer] ?? ''
-    case 'sort':
-      return q.answer.join(' → ')
-    case 'draw':
-      return '完成动手操作'
-  }
-}
+type Answer = PaperAnswer
 
 export function PaperView({
   paper,
@@ -102,11 +30,12 @@ export function PaperView({
   mode: 'full' | 'wrong'
   wrongItems: WrongItem[]
   onBack: () => void
-  onFinish: (score: number, total: number, newWrongs: WrongItem[], fixedKeys: string[]) => void
+  onFinish: (score: number, total: number, newWrongs: WrongItem[], fixedKeys: string[], pendingCount: number) => void
 }) {
   // 答案按「大题索引-小题索引」存放
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
   const [checked, setChecked] = useState(false)
+  const [result, setResult] = useState<GradedPaper | null>(null)
   const [cur, setCur] = useState(0)
 
   const wrongKeySet = useMemo(() => new Set(wrongItems.map((w) => w.key)), [wrongItems])
@@ -124,7 +53,7 @@ export function PaperView({
   )
 
   const total = useMemo(
-    () => visible.reduce((n, s) => n + s.questions.reduce((m, x) => m + scoreOf(x.q), 0), 0),
+    () => visible.reduce((n, s) => n + s.questions.reduce((m, x) => m + x.q.score, 0), 0),
     [visible],
   )
   const questionCount = visible.reduce((n, s) => n + s.questions.length, 0)
@@ -134,6 +63,10 @@ export function PaperView({
   )
   const safeCur = Math.min(cur, Math.max(0, flat.length - 1))
   const current = flat[safeCur]
+  const graded = useMemo(
+    () => gradePaper(flat.map(({ q, key }) => ({ q, key })), answers, paper, gradeId, mode),
+    [flat, answers, paper, gradeId, mode],
+  )
 
   const set = (key: string, v: Answer) => {
     if (checked) return
@@ -150,41 +83,21 @@ export function PaperView({
     }).length
   }, 0)
 
-  const score = visible.reduce((n, s) => {
-    return n + s.questions.reduce((m, { q, key }) => m + judge(q, answers[key] ?? null)[0], 0)
-  }, 0)
-
   const check = () => {
-    setChecked(true)
-    const newWrongs: WrongItem[] = []
-    const fixedKeys: string[] = []
-    for (const sec of visible) {
-      for (const { q, key } of sec.questions) {
-        const ans = answers[key] ?? null
-        if (isCorrect(q, ans)) {
-          if (mode === 'wrong') fixedKeys.push(key)
-        } else {
-          newWrongs.push({
-            subject: paper.subject,
-            gradeId,
-            paperId: paper.id,
-            key,
-            q: q.q,
-            answer: correctText(q),
-            mine: answerText(q, ans),
-            explain: q.explain,
-            at: new Date().toISOString(),
-            times: 1,
-          })
-        }
-      }
+    const pending = graded.pendingConfirm + graded.pendingRedo + graded.pendingBlank
+    if (pending > 0) {
+      const ok = window.confirm(`有 ${pending} 道动手题还没完成或家长还没确认。它们不会判错，但本次成绩将暂不完整，确定交卷吗？`)
+      if (!ok) return
     }
-    onFinish(Math.round(score * 2) / 2, total, newWrongs, fixedKeys)
+    setChecked(true)
+    setResult(graded)
+    onFinish(roundScore(graded.score), total, graded.newWrongs, graded.fixedKeys, pending)
   }
 
   const redo = () => {
     setAnswers({})
     setChecked(false)
+    setResult(null)
     setCur(0)
   }
 
@@ -200,6 +113,10 @@ export function PaperView({
         <div className="paper-badge">{redoTitle}</div>
         <h2>{paper.title}</h2>
         {paper.subtitle ? <p className="paper-sub">{paper.subtitle}</p> : null}
+        {paper.textbookNote ? <p className={`paper-track-note ${paper.track === 'supplement' ? 'supplement' : 'sync'}`}>{paper.textbookNote}</p> : null}
+        {flat.some((x) => x.q.type === 'draw') ? (
+          <p className="paper-track-note">🖍 动手操作题需家长检查并点击「家长已确认」后才计入有效分数。</p>
+        ) : null}
         <p className="paper-progress">
           {mode === 'wrong' ? '只重做收进错题本的题目 · ' : ''}
           已作答 {answeredCount} / {questionCount} 题 · 满分 {total} 分
@@ -257,9 +174,27 @@ export function PaperView({
         {checked ? (
           <>
             <div className="paper-score">
-              得分 <strong>{Math.round(score * 2) / 2}</strong> / {total}
-              {score === total ? ' 🎉 满分！' : ' 💪 继续加油！'}
+              {result && result.incomplete ? (
+                <>
+                  已确认得分 <strong>{roundScore(result.score)}</strong> / {result.scoredTotal}
+                </>
+              ) : (
+                <>
+                  得分 <strong>{roundScore(result?.score ?? 0)}</strong> / {total}
+                  {(result?.score ?? 0) === total ? ' 🎉 满分！' : ' 💪 继续加油！'}
+                </>
+              )}
             </div>
+            {result && result.incomplete ? (
+              <p className="paper-pending-notice" role="status">
+                本次成绩暂不完整：{result.pendingConfirm > 0 ? `${result.pendingConfirm} 道动手题待家长确认` : ''}
+                {result.pendingConfirm > 0 && (result.pendingRedo > 0 || result.pendingBlank > 0) ? '、' : ''}
+                {result.pendingRedo > 0 ? `${result.pendingRedo} 道需要重做` : ''}
+                {result.pendingRedo > 0 && result.pendingBlank > 0 ? '、' : ''}
+                {result.pendingBlank > 0 ? `${result.pendingBlank} 道未开始` : ''}
+                ，这些题目不计分也不判错；整卷满分 {total} 分。如需补确认，请点「再做一次」重做本卷。
+              </p>
+            ) : null}
             <p className="paper-review-tip">点「上一题 / 下一题」逐题看对错和讲解。</p>
           </>
         ) : null}
@@ -285,9 +220,11 @@ function PaperQuestionView({
   checked: boolean
   flags: boolean[]
 }) {
-  const correct = flags.length > 0 && flags.every(Boolean)
+  const state = itemState(q, answer)
+  const correct = state === 'correct'
+  const incompleteDraw = state === 'pending' || state === 'redo' || state === 'blank'
   return (
-    <div className={`paper-q ${checked ? (correct ? 'q-right' : 'q-wrong') : ''}`}>
+    <div className={`paper-q ${checked ? (correct ? 'q-right' : incompleteDraw ? 'q-pending' : 'q-wrong') : ''}`}>
       <div className="paper-q-title">
         <span className="qno">{index}</span>
         <Stem text={q.q} />
@@ -300,8 +237,16 @@ function PaperQuestionView({
       <QuestionInput q={q} answer={answer} onChange={onChange} flags={flags} checked={checked} />
 
       {checked ? (
-        <div className={`qexplain ${correct ? 'ok' : 'no'}`}>
-          {correct ? '✅ 答对了！' : `❌ 再想想看——正确答案：${correctText(q)}。`}
+        <div className={`qexplain ${correct ? 'ok' : incompleteDraw ? 'pending' : 'no'}`}>
+          {correct
+            ? '✅ 答对了！'
+            : state === 'pending'
+              ? '⏳ 这道动手题等待家长确认，暂不计分，也不判错。'
+              : state === 'redo'
+                ? '↩ 家长要求重做，暂不计分。'
+                : state === 'blank'
+                  ? '⏳ 这道动手题还没有完成，暂不计分，也不判错。'
+                  : `❌ 再想想看——正确答案：${correctText(q)}。`}
           {q.explain}
         </div>
       ) : null}
@@ -400,12 +345,30 @@ function QuestionInput({
     }
     case 'draw': {
       const done = answer === 'done'
+      const confirmed = answer === 'confirmed'
+      const needRedo = answer === 'redo'
       return (
         <div className="paper-draw">
           {q.guide ? <div className="draw-guide">🖍 {q.guide}</div> : null}
-          <button className={`btn ${done ? 'primary' : 'ghost'}`} onClick={() => onChange(done ? null : 'done')} disabled={checked}>
-            {done ? '✓ 我做完了' : '我做完了'}
+          <button
+            className={`btn ${done || confirmed ? 'primary' : 'ghost'}`}
+            onClick={() => onChange(done || confirmed ? null : 'done')}
+            disabled={checked}
+          >
+            {confirmed ? '✓ 已完成，家长已确认' : done ? '✓ 我做完了（待家长确认）' : needRedo ? '重新做了一遍，我做完了' : '我做完了'}
           </button>
+          {done && !checked ? (
+            <div className="draw-parent" role="group" aria-label="家长确认">
+              <p>👨‍👩‍👧 家长请检查：孩子的操作是否符合题目要求？确认后才计入有效分数。</p>
+              <div className="ml-actions">
+                <button className="btn primary" onClick={() => onChange('confirmed')}>家长已确认 ✓</button>
+                <button className="btn ghost" onClick={() => onChange('redo')}>需要重做</button>
+              </div>
+            </div>
+          ) : null}
+          {needRedo && !checked ? (
+            <p className="draw-redo-note">家长要求重做：让孩子重新完成后点上面的按钮，再请家长确认。</p>
+          ) : null}
         </div>
       )
     }

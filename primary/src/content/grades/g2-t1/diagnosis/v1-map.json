@@ -2,7 +2,7 @@
   "version": "1.0",
   "gradeId": "g2-t1",
   "source": "design/数学二年级教学大纲.md、design/语文二年级教学大纲.md、kp-catalog.json、lessons-kp.json",
-  "note": "教材归属与能力层级用于二上第一轮诊断与六周计划；补齐状态表示经典版二上内容而系统内暂无对应课时（MA-NUM-008、MA-GEO-001/002/003、MA-MEA-007/008、MA-LOG-003、MA-REL-004），学校教材版本确认前诊断只作了解。",
+  "note": "教材基线已确认：浙江省人教版 2025 新版二年级上册（数学 26 节、语文 35 节）。数学 track=sync 为 2025 新版同步知识点；track=supplement 为经典版补充或前置衔接（如 100 以内加减、角与观察物体、认识时间、搭配），不计入教材同步掌握度与复习计划，只作了解与补充练习。",
   "domains": {
     "chinese": [
       {
@@ -394,8 +394,7 @@
       "ability": "理解",
       "levelNow": 2,
       "prerequisites": [
-        "CN-WRD-004",
-        "CN-SEN-001"
+        "CN-WRD-004"
       ],
       "chapters": [
         {
@@ -592,7 +591,7 @@
       "ability": "运用",
       "levelNow": 3,
       "prerequisites": [
-        "CN-WRD-005",
+        "CN-WRD-004",
         "CN-FOU-005"
       ],
       "chapters": [
@@ -971,6 +970,10 @@
         {
           "id": "c17",
           "title": "葡萄沟"
+        },
+        {
+          "id": "c25",
+          "title": "难忘的泼水节"
         },
         {
           "id": "c29",
@@ -1402,7 +1405,7 @@
       "name": "100 以内进位加法/退位减的位值理解",
       "domain": "数与运算",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "运用",
       "prerequisites": [
         "MA-NUM-002",
@@ -1420,7 +1423,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "进位忘加 1、退位忘减 1，说不清算理。",
-      "remedy": "小棒捆十演示进位；每天 5 道并说先个位再十位。"
+      "remedy": "小棒捆十演示进位；每天 5 道并说先个位再十位。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-002",
@@ -1439,7 +1443,8 @@
       ],
       "importance": "重点",
       "commonError": "读数写作混淆、比较大小只看个位。",
-      "remedy": "计数器摆数，读写分离；比较先比十位。"
+      "remedy": "计数器摆数，读写分离；比较先比十位。",
+      "track": "sync"
     },
     {
       "kpId": "MA-NUM-003",
@@ -1447,7 +1452,7 @@
       "name": "整十数加减与不进位/不退位两位数加减",
       "domain": "数与运算",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "理解",
       "prerequisites": [
         "MA-NUM-002"
@@ -1464,7 +1469,8 @@
       ],
       "importance": "重点",
       "commonError": "整十数加减把十位和个位混算。",
-      "remedy": "整十数只算十位，添 0 得结果；口算说过程。"
+      "remedy": "整十数只算十位，添 0 得结果；口算说过程。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-004",
@@ -1472,7 +1478,7 @@
       "name": "两位数进位加法竖式算法",
       "domain": "数与运算",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "运用",
       "prerequisites": [
         "MA-NUM-001"
@@ -1485,7 +1491,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "数位没对齐、忘记进位。",
-      "remedy": "竖式三检查：对齐、个位起算、进位标记。"
+      "remedy": "竖式三检查：对齐、个位起算、进位标记。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-005",
@@ -1493,7 +1500,7 @@
       "name": "两位数退位减法竖式算法",
       "domain": "数与运算",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "运用",
       "prerequisites": [
         "MA-NUM-001"
@@ -1506,7 +1513,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "退位后十位忘减 1、被减数中间处理错。",
-      "remedy": "退位点标记；用小棒拆十验证。"
+      "remedy": "退位点标记；用小棒拆十验证。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-006",
@@ -1514,7 +1522,7 @@
       "name": "连加、连减的运算顺序",
       "domain": "数与运算",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "运用",
       "prerequisites": [
         "MA-NUM-004",
@@ -1528,7 +1536,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "运算顺序乱、中间结果记错。",
-      "remedy": "从左往右，中间结果写下来。"
+      "remedy": "从左往右，中间结果写下来。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-007",
@@ -1536,7 +1545,7 @@
       "name": "加减混合与小括号",
       "domain": "数与运算",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "理解",
       "prerequisites": [
         "MA-NUM-006"
@@ -1549,7 +1558,8 @@
       ],
       "importance": "重点",
       "commonError": "小括号先算被忽略。",
-      "remedy": "先看有没有括号，有括号先算括号里的。"
+      "remedy": "先看有没有括号，有括号先算括号里的。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-008",
@@ -1565,7 +1575,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "估算方法不清，验算流于形式。",
-      "remedy": "四舍五入到整十估一估，再用逆运算验算。"
+      "remedy": "四舍五入到整十估一估，再用逆运算验算。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-009",
@@ -1581,7 +1592,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "数位顺序错、中间有 0 不会读。",
-      "remedy": "数位表摆数，从高位读起，中间 0 要读。"
+      "remedy": "数位表摆数，从高位读起，中间 0 要读。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-010",
@@ -1597,7 +1609,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "位数多先看最高位，近似数不知看哪一位。",
-      "remedy": "先比位数再比最高位；近似数看尾数最高位。"
+      "remedy": "先比位数再比最高位；近似数看尾数最高位。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-NUM-011",
@@ -1613,7 +1626,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "连续进位/退位出错。",
-      "remedy": "竖式分步标记进位退位，先估后算。"
+      "remedy": "竖式分步标记进位退位，先估后算。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-MUL-001",
@@ -1625,7 +1639,7 @@
       "ability": "理解",
       "prerequisites": [
         "MA-NUM-002",
-        "MA-MUL-003"
+        "MA-NUM-003"
       ],
       "chapters": [
         {
@@ -1639,7 +1653,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "口诀混记、乘法与加法意义混淆。",
-      "remedy": "几个几画图列式，口诀按组每天读背。"
+      "remedy": "几个几画图列式，口诀按组每天读背。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-002",
@@ -1660,7 +1675,8 @@
       ],
       "importance": "重点",
       "commonError": "读作写成符号、各部分名称混。",
-      "remedy": "读算式、写算式对照；说各部分名称。"
+      "remedy": "读算式、写算式对照；说各部分名称。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-003",
@@ -1681,7 +1697,8 @@
       ],
       "importance": "重点",
       "commonError": "5 的口诀不熟，五五二十五写错。",
-      "remedy": "5 个 5 个数，口诀接龙。"
+      "remedy": "5 个 5 个数，口诀接龙。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-004",
@@ -1702,7 +1719,8 @@
       ],
       "importance": "重点",
       "commonError": "2、3、4 的口诀颠倒、得数错。",
-      "remedy": "对口令，每天 5 分钟口诀卡。"
+      "remedy": "对口令，每天 5 分钟口诀卡。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-005",
@@ -1724,7 +1742,8 @@
       ],
       "importance": "重点",
       "commonError": "6 的口诀与加减法混淆。",
-      "remedy": "6 个 6 个数；口诀配点子图。"
+      "remedy": "6 个 6 个数；口诀配点子图。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-006",
@@ -1753,7 +1772,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "7、8、9 口诀不熟，七八五十六记错。",
-      "remedy": "分块记忆：7 的口诀 → 8 → 9，每天复习错题。"
+      "remedy": "分块记忆：7 的口诀 → 8 → 9，每天复习错题。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-007",
@@ -1774,7 +1794,8 @@
       ],
       "importance": "重点",
       "commonError": "乘加乘减顺序错，先算加减。",
-      "remedy": "先乘后加减，画图看多几少几。"
+      "remedy": "先乘后加减，画图看多几少几。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-008",
@@ -1799,7 +1820,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "等分除与包含除分不清。",
-      "remedy": "小棒两种分法对比：平均分成几份 vs 每份几个。"
+      "remedy": "小棒两种分法对比：平均分成几份 vs 每份几个。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-009",
@@ -1824,7 +1846,8 @@
       ],
       "importance": "重点",
       "commonError": "用口诀求商找错口诀。",
-      "remedy": "想乘法算除法：几乘 6 得 24。"
+      "remedy": "想乘法算除法：几乘 6 得 24。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-010",
@@ -1845,7 +1868,8 @@
       ],
       "importance": "重点",
       "commonError": "7～9 口诀求商慢或错。",
-      "remedy": "口诀表倒背，每天 10 道限时口算。"
+      "remedy": "口诀表倒背，每天 10 道限时口算。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-011",
@@ -1867,7 +1891,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "两步问题只算一步。",
-      "remedy": "先求什么再求什么；画两步关系图。"
+      "remedy": "先求什么再求什么；画两步关系图。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MUL-012",
@@ -1883,7 +1908,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "余数比除数大、竖式商错。",
-      "remedy": "余数必须比除数小；用小棒分验证。"
+      "remedy": "余数必须比除数小；用小棒分验证。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-MEA-001",
@@ -1906,7 +1932,8 @@
       ],
       "importance": "一般",
       "commonError": "不知道统一单位的必要，测量结果不统一。",
-      "remedy": "用不同物体量同一张桌，体会结果不同。"
+      "remedy": "用不同物体量同一张桌，体会结果不同。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MEA-002",
@@ -1931,7 +1958,8 @@
       ],
       "importance": "重点",
       "commonError": "尺子 0 刻度没对齐、读数不估读。",
-      "remedy": "测量三步：对齐 0、看另一端、读刻度。"
+      "remedy": "测量三步：对齐 0、看另一端、读刻度。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MEA-003",
@@ -1950,13 +1978,18 @@
           "title": "认识米"
         },
         {
+          "id": "m26",
+          "title": "复习与关联"
+        },
+        {
           "id": "p-math-w01",
           "title": "第一周闯关测评卷（长度单位）"
         }
       ],
       "importance": "重点",
       "commonError": "米和厘米换算出错，单位选错。",
-      "remedy": "1 米 = 100 厘米；用身高、门高建立参照。"
+      "remedy": "1 米 = 100 厘米；用身高、门高建立参照。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MEA-004",
@@ -1981,7 +2014,8 @@
       ],
       "importance": "一般",
       "commonError": "线段画不直、端点漏标、长度不对。",
-      "remedy": "线段两要素：直的、两个端点；用尺画定长。"
+      "remedy": "线段两要素：直的、两个端点；用尺画定长。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MEA-005",
@@ -2006,7 +2040,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "单位选择凭感觉、不会估测。",
-      "remedy": "先估再量，建立 1 厘米、1 米参照。"
+      "remedy": "先估再量，建立 1 厘米、1 米参照。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MEA-006",
@@ -2027,7 +2062,8 @@
       ],
       "importance": "一般",
       "commonError": "拃长不固定，估计偏差大。",
-      "remedy": "量一拃实际长度，用固定身体尺估。"
+      "remedy": "量一拃实际长度，用固定身体尺估。",
+      "track": "sync"
     },
     {
       "kpId": "MA-MEA-007",
@@ -2043,7 +2079,8 @@
       "chapters": [],
       "importance": "重点",
       "commonError": "时针读数看错、半时读成整时。",
-      "remedy": "拨钟面：分针指 12 整时，指 6 半时。"
+      "remedy": "拨钟面：分针指 12 整时，指 6 半时。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-MEA-008",
@@ -2059,7 +2096,8 @@
       "chapters": [],
       "importance": "重点",
       "commonError": "分针读成几时、时和分进率错。",
-      "remedy": "分针走一小格 1 分、一大格 5 分；1 时 = 60 分。"
+      "remedy": "分针走一小格 1 分、一大格 5 分；1 时 = 60 分。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-MEA-009",
@@ -2075,7 +2113,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "克与千克进率混，估重无参照。",
-      "remedy": "1 千克 = 1000 克；掂一掂 1 千克物品。"
+      "remedy": "1 千克 = 1000 克；掂一掂 1 千克物品。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-GEO-001",
@@ -2096,7 +2135,8 @@
       ],
       "importance": "一般",
       "commonError": "角的大小与边长混淆，找不准顶点和边。",
-      "remedy": "摸角：一个顶点两条边；用活动角比大小。"
+      "remedy": "摸角：一个顶点两条边；用活动角比大小。",
+      "track": "sync"
     },
     {
       "kpId": "MA-GEO-002",
@@ -2112,7 +2152,8 @@
       "chapters": [],
       "importance": "难点",
       "commonError": "直角辨认不出、锐角钝角弄反。",
-      "remedy": "三角尺直角去比，比直角小是锐角、大是钝角。"
+      "remedy": "三角尺直角去比，比直角小是锐角、大是钝角。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-GEO-003",
@@ -2128,7 +2169,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "视角混淆，把正面看成上面。",
-      "remedy": "实物从不同方向看并画下来。"
+      "remedy": "实物从不同方向看并画下来。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-GEO-004",
@@ -2155,7 +2197,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "方向相对关系乱，图上方向错。",
-      "remedy": "上北下南左西右东；说「A 在 B 的哪面」并验证。"
+      "remedy": "上北下南左西右东；说「A 在 B 的哪面」并验证。",
+      "track": "sync"
     },
     {
       "kpId": "MA-GEO-005",
@@ -2172,7 +2215,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "平移旋转分不清，轴对称图形找错。",
-      "remedy": "动手转一转、折一折；判断沿直线移动还是绕点转。"
+      "remedy": "动手转一转、折一折；判断沿直线移动还是绕点转。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-GEO-006",
@@ -2186,7 +2230,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "平面图形认错、边数不清。",
-      "remedy": "摸一摸、数一数边和角，分类摆放。"
+      "remedy": "摸一摸、数一数边和角，分类摆放。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-GEO-007",
@@ -2202,7 +2247,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "拼组时漏数或多数小图形。",
-      "remedy": "拼一拼再数，按形状分类计数。"
+      "remedy": "拼一拼再数，按形状分类计数。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-REL-001",
@@ -2223,7 +2269,8 @@
       ],
       "importance": "重点",
       "commonError": "几个几说不清，加法改乘法出错。",
-      "remedy": "相同加数连加写乘法；画图数一数。"
+      "remedy": "相同加数连加写乘法；画图数一数。",
+      "track": "sync"
     },
     {
       "kpId": "MA-REL-002",
@@ -2244,7 +2291,8 @@
       ],
       "importance": "重点",
       "commonError": "等分除与包含除混淆。",
-      "remedy": "动手分：平均分成几份 / 每几个一份，说区别。"
+      "remedy": "动手分：平均分成几份 / 每几个一份，说区别。",
+      "track": "sync"
     },
     {
       "kpId": "MA-REL-003",
@@ -2252,7 +2300,7 @@
       "name": "相差关系：比多、比少",
       "domain": "数量关系",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "运用",
       "prerequisites": [
         "MA-NUM-001"
@@ -2265,7 +2313,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "看见「多」「少」套口诀，弄错谁多谁少。",
-      "remedy": "画线段图，先问谁和谁比、谁多。"
+      "remedy": "画线段图，先问谁和谁比、谁多。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-REL-004",
@@ -2281,7 +2330,8 @@
       "chapters": [],
       "importance": "重点",
       "commonError": "倍数关系不会找标准量。",
-      "remedy": "是几倍 = 有几个这样的一份；画图对比。"
+      "remedy": "是几倍 = 有几个这样的一份；画图对比。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-REL-005",
@@ -2302,7 +2352,8 @@
       ],
       "importance": "重点",
       "commonError": "单价、数量、总价关系混。",
-      "remedy": "购物情境：买几件多少钱，总价 = 单价 × 数量。"
+      "remedy": "购物情境：买几件多少钱，总价 = 单价 × 数量。",
+      "track": "sync"
     },
     {
       "kpId": "MA-REL-006",
@@ -2325,7 +2376,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "两步题只做一步、中间量找错。",
-      "remedy": "分步说先求什么再求什么，写中间问题。"
+      "remedy": "分步说先求什么再求什么，写中间问题。",
+      "track": "sync"
     },
     {
       "kpId": "MA-REL-007",
@@ -2341,7 +2393,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "余数如何处理不理解。",
-      "remedy": "分一分看余下几个，商和余数分别表示什么。"
+      "remedy": "分一分看余下几个，商和余数分别表示什么。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-LOG-001",
@@ -2368,7 +2421,8 @@
       ],
       "importance": "重点",
       "commonError": "分类标准不明确、重复遗漏。",
-      "remedy": "先定标准再分类，检查每样东西只进一类。"
+      "remedy": "先定标准再分类，检查每样东西只进一类。",
+      "track": "sync"
     },
     {
       "kpId": "MA-LOG-002",
@@ -2393,7 +2447,8 @@
       ],
       "importance": "重点",
       "commonError": "多维分类漏层，不会换标准。",
-      "remedy": "按颜色/形状/用途逐层分，说分类标准。"
+      "remedy": "按颜色/形状/用途逐层分，说分类标准。",
+      "track": "sync"
     },
     {
       "kpId": "MA-LOG-003",
@@ -2409,7 +2464,8 @@
       "chapters": [],
       "importance": "难点",
       "commonError": "列举无序，重复或遗漏。",
-      "remedy": "固定十位、按顺序写，做到不重不漏。"
+      "remedy": "固定十位、按顺序写，做到不重不漏。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-LOG-004",
@@ -2439,7 +2495,8 @@
       ],
       "importance": "重点",
       "commonError": "只找差值，不验证后面。",
-      "remedy": "看相邻两数差或倍数，验证后再填。"
+      "remedy": "看相邻两数差或倍数，验证后再填。",
+      "track": "sync"
     },
     {
       "kpId": "MA-LOG-005",
@@ -2468,7 +2525,8 @@
       ],
       "importance": "重点",
       "commonError": "条件漏用、推理无依据。",
-      "remedy": "列出条件逐条用，说清「因为…所以…」。"
+      "remedy": "列出条件逐条用，说清「因为…所以…」。",
+      "track": "sync"
     },
     {
       "kpId": "MA-LOG-006",
@@ -2484,7 +2542,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "数据不会整理，图表读不懂。",
-      "remedy": "先数一数再制表，看表回答问题。"
+      "remedy": "先数一数再制表，看表回答问题。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-EXP-001",
@@ -2513,7 +2572,8 @@
       ],
       "importance": "一般",
       "commonError": "图式和算式对不上。",
-      "remedy": "先画图分类，再写数；图表与算式互相解释。"
+      "remedy": "先画图分类，再写数；图表与算式互相解释。",
+      "track": "sync"
     },
     {
       "kpId": "MA-EXP-002",
@@ -2521,7 +2581,7 @@
       "name": "竖式规范表达计算过程",
       "domain": "数学应用",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "运用",
       "prerequisites": [
         "MA-NUM-003"
@@ -2542,7 +2602,8 @@
       ],
       "importance": "重点",
       "commonError": "竖式格式不规范，数位错位。",
-      "remedy": "写竖式三对齐：相同数位、等号、进位标记。"
+      "remedy": "写竖式三对齐：相同数位、等号、进位标记。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-EXP-003",
@@ -2575,7 +2636,8 @@
       ],
       "importance": "重点",
       "commonError": "会算不会说，说不清算理。",
-      "remedy": "每天 1 题说算法：先…再…因为…。"
+      "remedy": "每天 1 题说算法：先…再…因为…。",
+      "track": "sync"
     },
     {
       "kpId": "MA-EXP-004",
@@ -2604,7 +2666,8 @@
       ],
       "importance": "一般",
       "commonError": "口诀会背但不会用符号表达规律。",
-      "remedy": "观察口诀表规律，用算式写出来。"
+      "remedy": "观察口诀表规律，用算式写出来。",
+      "track": "sync"
     },
     {
       "kpId": "MA-EXP-005",
@@ -2620,7 +2683,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "数据收集不完整、图表表示错。",
-      "remedy": "先收集再整理，按类计数画图。"
+      "remedy": "先收集再整理，按类计数画图。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-APP-001",
@@ -2632,8 +2696,8 @@
       "ability": "理解",
       "prerequisites": [
         "MA-REL-001",
-        "MA-APP-002",
-        "MA-APP-003",
+        "MA-REL-002",
+        "MA-REL-003",
         "MA-EXP-003"
       ],
       "chapters": [
@@ -2648,7 +2712,8 @@
       ],
       "importance": "重点·难点",
       "commonError": "读题不清，拿数就加或减。",
-      "remedy": "五步法：读题 → 提取已知问题 → 画图 → 列式 → 检查。"
+      "remedy": "五步法：读题 → 提取已知问题 → 画图 → 列式 → 检查。",
+      "track": "sync"
     },
     {
       "kpId": "MA-APP-002",
@@ -2673,7 +2738,8 @@
       ],
       "importance": "重点",
       "commonError": "单位不统一、测量结果无法比较。",
-      "remedy": "先统一单位再计算，写清单位。"
+      "remedy": "先统一单位再计算，写清单位。",
+      "track": "sync"
     },
     {
       "kpId": "MA-APP-003",
@@ -2681,7 +2747,7 @@
       "name": "购物与生活两步问题",
       "domain": "数学应用",
       "textbook": "二上",
-      "status": "已有",
+      "status": "补齐",
       "ability": "迁移",
       "prerequisites": [
         "MA-REL-005"
@@ -2689,7 +2755,8 @@
       "chapters": [],
       "importance": "重点·难点",
       "commonError": "两步购物问题只算一步。",
-      "remedy": "先求总价再求找零，分步列式。"
+      "remedy": "先求总价再求找零，分步列式。",
+      "track": "supplement"
     },
     {
       "kpId": "MA-APP-004",
@@ -2710,7 +2777,8 @@
       ],
       "importance": "一般",
       "commonError": "路线顺序乱、方向说错。",
-      "remedy": "画路线图，按方向词描述。"
+      "remedy": "画路线图，按方向词描述。",
+      "track": "sync"
     },
     {
       "kpId": "MA-APP-005",
@@ -2731,7 +2799,8 @@
       ],
       "importance": "一般",
       "commonError": "估计与实际差太多。",
-      "remedy": "先估再量，记录误差。"
+      "remedy": "先估再量，记录误差。",
+      "track": "sync"
     },
     {
       "kpId": "MA-APP-006",
@@ -2747,7 +2816,8 @@
       "chapters": [],
       "importance": "一般",
       "commonError": "图表数据读错、统计结论无依据。",
-      "remedy": "看图找数据，结论要有数据支撑。"
+      "remedy": "看图找数据，结论要有数据支撑。",
+      "track": "supplement"
     }
   ]
 }

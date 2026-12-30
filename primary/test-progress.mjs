@@ -105,6 +105,19 @@ ok('导入恢复错题本', p.wrongOf('math').length === 1 && p.wrongOf('chinese
 p.resetWrong()
 ok('清空全部错题', p.allWrong().length === 0)
 
+// —— 数学实验室：备份与恢复 ——
+p.saveMathLab({ units: { 1: 'checked', 6: 'practiced' }, measures: { zha: 13.5, bu: 48, jiao: 21 } })
+ok('数学实验室保存', p.getMathLab().units['1'] === 'checked' && p.getMathLab().measures.zha === 13.5)
+const labBackup = p.exportRecs()
+ok('备份含数学实验室', JSON.parse(labBackup).mathlab.units['6'] === 'practiced')
+p.resetMathLab()
+ok('重置数学实验室', Object.keys(p.getMathLab().units).length === 0)
+p.importRecs(labBackup)
+ok('导入恢复数学实验室', p.getMathLab().units['1'] === 'checked' && p.getMathLab().measures.bu === 48)
+throws('坏数学实验室数据', () =>
+  p.previewRecs(JSON.stringify({ format: 'zj-primary-progress', version: 3, records: { m01: { done: true } }, mathlab: { units: { 1: 'bad' } } })),
+'数学实验室')
+
 // 校验失败时不得改动现有进度
 const before = JSON.stringify(p.allRecs())
 try { p.importRecs('{"format":"zj-primary-progress","version":1,"records":{"m01":{"score":-5}}}') } catch {}

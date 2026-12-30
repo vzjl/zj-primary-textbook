@@ -84,7 +84,8 @@
       ],
       "answer": 1,
       "explain": "3×4=12，口诀三四十二。",
-      "kpId": "MA-MUL-004"
+      "kpId": "MA-MUL-004",
+      "tier": "basic"
     },
     {
       "q": "二二得（　）",
@@ -95,7 +96,8 @@
       ],
       "answer": 1,
       "explain": "2×2=4，口诀二二得四。",
-      "kpId": "MA-MUL-004"
+      "kpId": "MA-MUL-004",
+      "tier": "basic"
     },
     {
       "q": "根据口诀“二三得六”，可以写出哪两道乘法算式？",
@@ -106,7 +108,8 @@
       ],
       "answer": 0,
       "explain": "两个乘数交换位置，积不变。",
-      "kpId": "MA-EXP-004"
+      "kpId": "MA-EXP-004",
+      "tier": "variant"
     }
   ],
   "tip": "记口诀时想一想：几个几相加，积是多少。"

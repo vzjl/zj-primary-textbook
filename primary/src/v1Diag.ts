@@ -40,6 +40,8 @@ export function recordV1Run(run: V1Run): V1Run {
 function syncRunToDiagnosis(run: V1Run): void {
   for (const rec of run.items) {
     if (!rec.kpId || !rec.at) continue
+    // 映射到当前教材课时的知识点进入同步学情；补充/衔接知识点由 recordAnswer 自动分流到补充轨道，
+    // 保留独立掌握度与复习计划，不混入同步统计。
     const full = rec.got >= rec.points - 0.001
     const difficulty = rec.difficulty ?? 'basic'
     recordAnswer({

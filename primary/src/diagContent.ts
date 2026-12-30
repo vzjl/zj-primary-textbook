@@ -33,6 +33,8 @@ export function kpsOfLesson(lessonId: string): string[] {
   return lessonKp[s][lessonId] || []
 }
 
+export { kpInLessons } from './kpSync'
+
 export interface D0Passage {
   id: string
   title: string

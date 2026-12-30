@@ -46,7 +46,6 @@ try {
   const ref = await api('GET', `/repos/${REPO}/git/ref/heads/${BRANCH}`)
   parent = ref.object.sha
 } catch { /* 空仓库 */ }
-const parentCommit = parent ? await api('GET', `/repos/${REPO}/git/commits/${parent}`) : null
 
 const tree = []
 for (const rel of files) {
@@ -59,10 +58,11 @@ for (const rel of files) {
   tree.push({ path: rel, mode: '100644', type: 'blob', sha: blob.sha })
   console.log('上传 blob', rel, buf.length, isText ? 'text' : 'bin')
 }
-const newTree = await api('POST', `/repos/${REPO}/git/trees`, { tree, ...(parentCommit ? { base_tree: parentCommit.tree.sha } : {}) })
+// 发布树按 site/ 全量快照提交，不挂 base_tree，避免已从 site/ 删除的旧文件残留。
+const newTree = await api('POST', `/repos/${REPO}/git/trees`, { tree })
 const now = new Date().toISOString()
 const commit = await api('POST', `/repos/${REPO}/git/commits`, {
-  message: `发布：拾阶小学·二年级上册（语文+数学）互动教材（${now.slice(0, 16).replace('T', ' ')} UTC）`,
+  message: `发布：拾阶小学·二年级上册（语文+数学）互动教材 V1.7.3（${now.slice(0, 16).replace('T', ' ')} UTC）`,
   tree: newTree.sha,
   parents: parent ? [parent] : [],
 })

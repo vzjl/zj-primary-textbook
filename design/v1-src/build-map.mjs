@@ -64,13 +64,14 @@ function expandMathPre(id, pre) {
   if (!pre || pre === '—' || pre === '-') return []
   const out = []
   const prefix = id.slice(0, 6) // MA-NUM
+  let lastPrefix = ''
   for (const part of pre.split(/[，,、/或]/)) {
     const p = part.trim()
     if (!p) continue
     let m
-    if ((m = p.match(/MA-[A-Z]{3}-\d{3}/))) out.push(m[0])
-    else if ((m = p.match(/^([A-Z]{3})-(\d{3})/))) out.push(`MA-${m[1]}-${m[2]}`)
-    else if ((m = p.match(/^(\d{3})/))) out.push(`${prefix}-${m[1]}`)
+    if ((m = p.match(/MA-[A-Z]{3}-\d{3}/))) { out.push(m[0]); lastPrefix = m[0].slice(0, 6) }
+    else if ((m = p.match(/^([A-Z]{3})-(\d{3})/))) { out.push(`MA-${m[1]}-${m[2]}`); lastPrefix = `MA-${m[1]}` }
+    else if ((m = p.match(/^(\d{3})/))) out.push(`${lastPrefix || prefix}-${m[1]}`)
   }
   return [...new Set(out)].filter((x) => x !== id)
 }
@@ -87,10 +88,10 @@ const CN_PREREQ = {
   'CN-FOU-001': [], 'CN-FOU-002': ['CN-FOU-001'], 'CN-FOU-003': ['CN-FOU-001', 'CN-FOU-002'], 'CN-FOU-004': ['CN-FOU-003'],
   'CN-FOU-005': ['CN-FOU-001', 'CN-FOU-002'], 'CN-FOU-006': ['CN-FOU-005'], 'CN-FOU-007': ['CN-FOU-005', 'CN-FOU-006'], 'CN-FOU-008': ['CN-FOU-005'],
   'CN-WRD-001': ['CN-FOU-001'], 'CN-WRD-002': ['CN-FOU-002', 'CN-FOU-003', 'CN-WRD-001'], 'CN-WRD-003': ['CN-WRD-001'],
-  'CN-WRD-004': ['CN-WRD-003'], 'CN-WRD-005': ['CN-WRD-004', 'CN-SEN-001'], 'CN-WRD-006': ['CN-WRD-001', 'CN-WRD-003'],
+  'CN-WRD-004': ['CN-WRD-003'], 'CN-WRD-005': ['CN-WRD-004'], 'CN-WRD-006': ['CN-WRD-001', 'CN-WRD-003'],
   'CN-WRD-007': ['CN-WRD-001', 'CN-WRD-003'], 'CN-WRD-008': ['CN-WRD-001', 'CN-WRD-003'], 'CN-WRD-009': ['CN-WRD-003', 'CN-WRD-004'],
   'CN-WRD-010': ['CN-WRD-009'], 'CN-WRD-011': ['CN-WRD-004'], 'CN-WRD-012': ['CN-WRD-004', 'CN-WRD-005'],
-  'CN-SEN-001': ['CN-WRD-005', 'CN-FOU-005'], 'CN-SEN-002': ['CN-REA-002', 'CN-WRD-003'], 'CN-SEN-003': ['CN-SEN-001', 'CN-WRD-012'],
+  'CN-SEN-001': ['CN-WRD-004', 'CN-FOU-005'], 'CN-SEN-002': ['CN-REA-002', 'CN-WRD-003'], 'CN-SEN-003': ['CN-SEN-001', 'CN-WRD-012'],
   'CN-SEN-004': ['CN-SEN-001'], 'CN-SEN-005': ['CN-SEN-001', 'CN-SEN-003'], 'CN-SEN-006': ['CN-SEN-001'],
   'CN-SEN-007': ['CN-SEN-001', 'CN-SEN-006'], 'CN-SEN-008': ['CN-SEN-001'], 'CN-SEN-009': ['CN-SEN-001', 'CN-WRD-012'],
   'CN-SEN-010': ['CN-SEN-001', 'CN-SEN-005'],
@@ -317,6 +318,15 @@ for (const p of points) {
   p.prerequisites = p.prerequisites.filter((x) => ids.has(x) && x !== p.kpId)
 }
 
+// 学校教材已确认：浙江省人教版 2025 新版二年级上册。
+// 数学知识点中未出现在 26 节同步课时映射里的，均标为 supplement（经典版补充或前置衔接），不参与同步诊断。
+const mathMapped = new Set(Object.values(lessonsKp.math).flat())
+for (const p of points) {
+  if (p.subject !== 'math') continue
+  p.track = mathMapped.has(p.kpId) ? 'sync' : 'supplement'
+  if (p.track === 'supplement' && p.status !== '衔接' && p.status !== '二下') p.status = '补齐'
+}
+
 const DOMAINS = {
   chinese: [
     { no: '01', name: '识字写字', desc: '拼音与字音、常用字认读、笔画与偏旁、形近字与同音字、生字规范书写', priority: '常用字认读与书写 → 词语理解与语境运用' },
@@ -340,7 +350,7 @@ const out = {
   version: '1.0',
   gradeId: 'g2-t1',
   source: 'design/数学二年级教学大纲.md、design/语文二年级教学大纲.md、kp-catalog.json、lessons-kp.json',
-  note: '教材归属与能力层级用于二上第一轮诊断与六周计划；补齐状态表示经典版二上内容而系统内暂无对应课时（MA-NUM-008、MA-GEO-001/002/003、MA-MEA-007/008、MA-LOG-003、MA-REL-004），学校教材版本确认前诊断只作了解。',
+  note: '教材基线已确认：浙江省人教版 2025 新版二年级上册（数学 26 节、语文 35 节）。数学 track=sync 为 2025 新版同步知识点；track=supplement 为经典版补充或前置衔接（如 100 以内加减、角与观察物体、认识时间、搭配），不计入教材同步掌握度与复习计划，只作了解与补充练习。',
   domains: DOMAINS,
   points,
 }

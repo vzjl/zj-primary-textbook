@@ -26,6 +26,8 @@ export interface Quiz {
   hint?: string
   /** 本题直接对应的知识点（必须在课时知识点映射中） */
   kpId: string
+  /** 题目难度分层：由内容编写时显式标注，不再按题目位置推断 */
+  tier?: 'basic' | 'variant' | 'transfer'
 }
 
 export interface Lesson {
@@ -51,6 +53,12 @@ interface PaperQuestionBase {
   explain: string
   label?: string
   hint?: string
+  /** 关联知识点 ID，用于把测评结果接回知识点诊断（可逐步补齐）。 */
+  kpId?: string
+  /** 难度层次，由内容显式标注，而不是按题目位置推断。 */
+  tier?: 'basic' | 'variant' | 'transfer'
+  /** 评价方式：自动判分，或家长确认。 */
+  assess?: 'auto' | 'parent'
 }
 
 export type PaperQuestion =
@@ -74,4 +82,8 @@ export interface Paper {
   intro: string
   sections: PaperSection[]
   tip?: string
+  /** 课程轨道：sync=当前教材同步测评；supplement=跨版本补充/前置能力练习。 */
+  track?: 'sync' | 'supplement'
+  /** 教材版本与定位说明，展示在试卷顶部。 */
+  textbookNote?: string
 }
